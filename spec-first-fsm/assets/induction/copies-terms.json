@@ -1,0 +1,9 @@
+{
+  "lookups":{
+    "fallible":["fact:paper","fact:screen"],
+    "failures":1,
+    "basis":"演练假设两份名单只有一份可能无法查看，已获准按姓名核实。"
+  },
+  "costs":{"fact:paper":1,"fact:screen":2,"policy":3},
+  "cost_basis":"演练用点数。前台核对一点，请老师核对两点，重新决定规则三点。"
+}

@@ -25,6 +25,8 @@ def version(work=None):
         names += ('memory_questions', *LEARNER)
     if work and work['target'] == 'balance':
         names += ('balance_rules',)
+    if work and 'lookups' in work:
+        names += ('missing_strategy',)
     return {k: sha(here / (k + '.py')) for k in names}
 
 
@@ -105,6 +107,11 @@ def _plan(m, report, dossier, b, *, reuse=None):
     model = _remaining(dossier['work'], dossier['left'], set(dossier['deferred']))
     budget = dossier['max_cost']
     room = None if budget is None else budget - dossier['spent']
+    lookups = dossier['work'].get('lookups')
+    missed = {e['question'] for e in dossier['history'] if e['effect']=='missing'}
+    if lookups:
+        for q in missed:
+            del model['questions'][q]
     if reuse:
         policy, here = reuse
         node = policy[here]
@@ -114,11 +121,19 @@ def _plan(m, report, dossier, b, *, reuse=None):
         plan = dict(mode='exact', policy=policy, at=here, status=status,
                     next=node['next'], worst_cost=node['worst_cost'])
     else:
-        plan = select(model, b, mode=dossier['mode'], max_cost=room)
+        if lookups:
+            import missing_strategy
+            plan = missing_strategy.select(model,b,fallible=sorted(set(lookups['fallible'])-missed),
+                                           failures=lookups['failures']-len(missed),max_cost=room)
+        else:
+            plan = select(model, b, mode=dossier['mode'], max_cost=room)
         _skip_filler(plan, model, dossier['work'], report, room, b)
         plan.update(at='0' if plan['policy'] else None)
     dossier.update(plan=plan, status=plan['status'], shown=None)
+    if lookups:
+        plan.update(missed=sorted(missed),remaining_failures=lookups['failures']-len(missed))
     if plan['next']:
+        require(plan['next'] not in missed,'不能重复查问已确认无法核实的记录')
         s = scene(m, report, dossier['work'], dossier['left'], plan['next'], b,
                   deferred=dossier['deferred'])
         if s['prompt']['kind'] == 'policy':
@@ -132,6 +147,8 @@ def _plan(m, report, dossier, b, *, reuse=None):
             return _write_seal(dossier)
         if any(e['origin'] == 'exercise' for e in dossier['history']):
             s['prefix'] = '本轮含模拟答复，结论仅作演练。\n\n'
+        if missed:
+            s['prefix'] = s.get('prefix','')+'上次未能查到的项目仍保留为未知。\n\n'
         s['text'] = page(s)
         s['cost'] = model['questions'][plan['next']].get('cost', 1)
         dossier['shown'] = s
@@ -145,6 +162,7 @@ def _plan(m, report, dossier, b, *, reuse=None):
 
 def start(m, report, b, *, terms=None, mode='exact', max_cost=None, capacity=2048):
     work = translate(m, report, b, terms=terms, capacity=capacity)
+    require('lookups' not in work or mode=='exact','缺档规划只支持 exact 模式')
     data = dict(format='interview-1', report=digest(report), modules=version(work),
                 mode=mode, max_cost=max_cost, capacity=capacity, spent=0, work=work,
                 deferred=sorted(k for k, x in work['model']['questions'].items() if x.get('deferred')),
@@ -170,6 +188,9 @@ def _effect(reply, s):
     kind = s['prompt']['kind']
     if ' '.join(reply['shown'].split()) != ' '.join(s['text'].split()):
         return 'review'
+    if value=='unknown' and kind in ('fact','record') and reply['origin'] in ('user','record','exercise'):
+        if text.strip(' ，,！!。.\t\n') in ('未查到','没查到','查不到','查无记录','无法查证','没有查到','查不到记录'):
+            return 'missing'
     if reply['origin'] in ('reported', 'uncertain') or value in ('other', 'revise', 'unknown'):
         return 'review'
     if reply['origin'] == 'record' and kind not in ('fact', 'record'):
@@ -217,6 +238,14 @@ def continue_with(m, report, prev, reply, b):
     s = prev['shown']
     effect = _effect(reply, s)
     mode, plan, key, work = prev['mode'], prev['plan'], reply['question'], prev['work']
+    missing_child=None
+    if effect=='missing':
+        if key in work.get('lookups',{}).get('fallible',[]):
+            node=plan['policy'][plan['at']]
+            require(node['next']==key,'缺档记录不对应当前提问')
+            missing_child=node['missing']
+        if missing_child is None:
+            effect='review'
     require(not prev['adopted'] and not prev['frozen'] and key not in prev['deferred'],
             '项目结论或暂缓内容不能混入试算')
     question = work['model']['questions'][key]
@@ -233,6 +262,9 @@ def continue_with(m, report, prev, reply, b):
     reuse = None
     if effect == 'defer':
         data['deferred'] = sorted([*data['deferred'], key])
+    elif effect == 'missing':
+        # Record the attempt, but do not learn a negative, nor any other fact.
+        reuse = (plan['policy'],missing_child)
     else:
         value = reply['meaning']
         event['label'] = s['prompt'][value]
@@ -258,6 +290,8 @@ def render(m, dossier):
         return ('按现有材料和可问范围，无法保证把重要的分歧问清。'
                 '请核对是否缺少可查记录、共同经过或办理方式，保留暂缓内容。\n')
     prefix = ('这轮包含模拟答复。' if any(e['origin'] == 'exercise' for e in dossier['history']) else '')
+    if any(e['effect']=='missing' for e in dossier['history']):
+        prefix += '此前缺少的记录仍未查到。'
     if 'attributes' in m:
         line = '关于这一次，各候选给出的结果一致。' + m['ask'][dossier['result']] + '。'
     elif dossier['work']['target'] == 'balance':

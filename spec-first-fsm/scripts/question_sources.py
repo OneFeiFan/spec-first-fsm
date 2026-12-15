@@ -184,7 +184,7 @@ def translate(m, r, b, *, terms=None, capacity=2048):
     require(type(capacity) is int and capacity > 0, '组合上限须为正整数')
     if terms is None:
         terms = {}
-    keys(terms, '', 'deferred omit consult costs cost_basis' + (' deferred_traces' if memory else ''))
+    keys(terms, '', 'deferred omit consult costs cost_basis lookups' + (' deferred_traces' if memory else ''))
     parked, omit, consult = [_ids(terms.get(k, [])) for k in ('deferred', 'omit', 'consult')]
     if balance:
         import balance_rules
@@ -205,6 +205,15 @@ def translate(m, r, b, *, terms=None, capacity=2048):
     table['questions'] = {q: v for q, v in table['questions'].items() if q not in omit}
     for q in parked:
         table['questions'][q]['deferred'] = True
+    if 'lookups' in terms:
+        cfg=terms['lookups']
+        keys(cfg,'fallible failures basis')
+        pool=_ids(cfg['fallible'])
+        require(label(cfg['basis']) and type(cfg['failures']) is int and 0<=cfg['failures']<=len(pool)
+                and pool and pool<=table['questions'].keys() and not pool & parked
+                and all(work['scenes'][q]['kind'] in ('fact','record') for q in pool),
+                '只给能实际查证的事实或旧记录登记缺档次数和依据，不含暂缓或已排除题')
+        work['lookups']=dict(fallible=sorted(pool),failures=cfg['failures'],basis=cfg['basis'])
     if 'costs' in terms or 'cost_basis' in terms:
         costs = terms.get('costs')
         require(label(terms.get('cost_basis')) and isinstance(costs, dict) and

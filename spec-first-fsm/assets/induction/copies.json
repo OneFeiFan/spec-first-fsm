@@ -1,0 +1,13 @@
+{
+  "source":"周五晚课只收有预约的学员。纸名单上列了全部已预约的人，没预约的人都不在名单上。有预约就能进，没有就不让进。前台纸质名单和老师的电子名单完全相同，两份都是当晚最终版。小周来上课，得核对名单。",
+  "attributes":{"paper":["纸名单有小周","纸名单没有小周"],"screen":["电子名单有小周","电子名单没有小周"]},
+  "ask":{"anchor":"进","question":"小周能进教室吗？","yes":"可以进","no":"不能进"},
+  "rules":[
+    {"id":"sameA","when":{"paper":true,"screen":false},"then":null,"quote":"前台纸质名单和老师的电子名单完全相同"},
+    {"id":"sameB","when":{"paper":false,"screen":true},"then":null,"quote":"前台纸质名单和老师的电子名单完全相同"},
+    {"id":"in","when":{"paper":true},"then":true,"quote":"纸名单上列了全部已预约的人，没预约的人都不在名单上。有预约就能进"},
+    {"id":"out","when":{"paper":false},"then":false,"quote":"纸名单上列了全部已预约的人，没预约的人都不在名单上。有预约就能进，没有就不让进"}
+  ],
+  "records":[],
+  "case":{"known":{},"quote":"小周来上课，得核对名单"}
+}
