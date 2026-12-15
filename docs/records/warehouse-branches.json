@@ -1,0 +1,56 @@
+{
+  "scope": "模拟回答，摘录自既有独立枚举。observed.minima 仅记录仍能区分的最短步数。origin 为原记录 SHA-256。",
+  "rows": [
+    {
+      "new_examples": [],
+      "observed": {
+        "consistent_worlds": 3,
+        "minima": {
+          "load.checked": 2
+        },
+        "status": "conditional"
+      },
+      "origin": "f33a10c4dca8f76b43ff89abda162e0ec22d4847c053a358e8f48d3ef6462329"
+    },
+    {
+      "new_examples": [
+        {
+          "id": "answer",
+          "quote": "没复核也能装。",
+          "trace": [
+            "pick",
+            "load"
+          ],
+          "allow": true,
+          "status": "given"
+        }
+      ],
+      "observed": {
+        "consistent_worlds": 1,
+        "minima": {},
+        "status": "conditional"
+      },
+      "origin": "b561139011ab1e72e1f7c33e4e231e40f1fe76ffa48942f53bd1a9c02861180d"
+    },
+    {
+      "new_examples": [
+        {
+          "id": "answer",
+          "quote": "没复核不给装。",
+          "trace": [
+            "pick",
+            "load"
+          ],
+          "allow": false,
+          "status": "given"
+        }
+      ],
+      "observed": {
+        "consistent_worlds": 2,
+        "minima": {},
+        "status": "conditional"
+      },
+      "origin": "622b9ff61bbc9fd21096ead7bdb02253728a2ee24922fde8b90b8b1e8cfdffec"
+    }
+  ]
+}

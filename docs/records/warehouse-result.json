@@ -1,0 +1,222 @@
+{
+  "frozen": false,
+  "adopted": false,
+  "input": "531523461bba5cfc68ed56ce683b73943246800e498c3deac377ce641f02eadf",
+  "language": "固定布尔写入和文字合取前提，拒绝无变化",
+  "assumptions": [],
+  "premises": "事实选择、缺省初值、前提语言、动作集合与写入均为建模假说",
+  "issues": [],
+  "status": "conditional",
+  "guards": {
+    "pick": {
+      "required_by_model": [],
+      "forced_by_examples": [],
+      "optional": [],
+      "one_or_more": [],
+      "yes": [
+        {
+          "facts": [],
+          "example": "full",
+          "prefix": []
+        },
+        {
+          "facts": [],
+          "example": "once",
+          "prefix": []
+        }
+      ],
+      "no": []
+    },
+    "check": {
+      "required_by_model": [
+        "picked"
+      ],
+      "forced_by_examples": [],
+      "optional": [],
+      "one_or_more": [],
+      "yes": [
+        {
+          "facts": [
+            "picked"
+          ],
+          "example": "full",
+          "prefix": [
+            "pick"
+          ]
+        },
+        {
+          "facts": [
+            "picked"
+          ],
+          "example": "once",
+          "prefix": [
+            "pick"
+          ]
+        }
+      ],
+      "no": []
+    },
+    "load": {
+      "required_by_model": [],
+      "forced_by_examples": [
+        "!loaded"
+      ],
+      "optional": [
+        "checked",
+        "picked"
+      ],
+      "one_or_more": [
+        [
+          "checked",
+          "picked"
+        ]
+      ],
+      "yes": [
+        {
+          "facts": [
+            "checked",
+            "picked"
+          ],
+          "example": "full",
+          "prefix": [
+            "pick",
+            "check"
+          ]
+        },
+        {
+          "facts": [
+            "checked",
+            "picked"
+          ],
+          "example": "once",
+          "prefix": [
+            "pick",
+            "check"
+          ]
+        }
+      ],
+      "no": [
+        {
+          "facts": [],
+          "example": "empty",
+          "prefix": []
+        },
+        {
+          "facts": [
+            "checked",
+            "loaded",
+            "picked"
+          ],
+          "example": "once",
+          "prefix": [
+            "pick",
+            "check",
+            "load"
+          ]
+        }
+      ]
+    }
+  },
+  "states": 5,
+  "histories": 6,
+  "queries": [
+    {
+      "id": "6f7c87d184e65b",
+      "steps": [
+        "pick",
+        "load"
+      ],
+      "action": "load",
+      "risk": 3,
+      "possible_followers": [],
+      "differences": [
+        {
+          "action": "load",
+          "condition": "checked",
+          "risk": 3,
+          "prefix": [
+            "pick",
+            "load"
+          ],
+          "before": [
+            "picked"
+          ],
+          "condition_changers": [
+            "check"
+          ],
+          "potential_followers": [],
+          "anchor": "装车",
+          "allow_guard": {
+            "pick": [],
+            "check": [
+              "picked"
+            ],
+            "load": [
+              "!loaded",
+              "picked"
+            ]
+          },
+          "deny_guard": {
+            "pick": [],
+            "check": [
+              "picked"
+            ],
+            "load": [
+              "!loaded",
+              "checked",
+              "picked"
+            ]
+          },
+          "allow_trace": [
+            {
+              "action": "pick",
+              "allow": true,
+              "after": [
+                "picked"
+              ]
+            },
+            {
+              "action": "load",
+              "allow": true,
+              "after": [
+                "loaded",
+                "picked"
+              ]
+            }
+          ],
+          "deny_trace": [
+            {
+              "action": "pick",
+              "allow": true,
+              "after": [
+                "picked"
+              ]
+            },
+            {
+              "action": "load",
+              "allow": false,
+              "after": [
+                "picked"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "uncertain_states": [
+    {
+      "action": "load",
+      "before": [
+        "picked"
+      ]
+    }
+  ],
+  "unreachable_actions": [],
+  "caveat": "最短性限定在单独增删对应必要条件、成功前缀和当前写入假设内。多条件同场出现时一次回答不能确定是哪一条条件。",
+  "stats": {
+    "work": 50,
+    "ms": 1.751
+  },
+  "seal": "ff4ecc513ec7d0e9a9c359a8b8f338dcda382416bff77c2df48633e2b675cda3"
+}

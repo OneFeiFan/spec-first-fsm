@@ -1,0 +1,91 @@
+{
+  "note": "本地留存记录中的数值摘要。original_sha256 对应各份原始文件。seen_edges 只保留条数。时间单位为毫秒。bounds 与 worst 依次列出模型时长和操作步数，stop 只看步数。",
+  "shop": {
+    "input_rows": 1701,
+    "reachable_under_any_example": 603,
+    "named_sequences": 11,
+    "original_sha256": "16d5243ff2734c52d84306e332dceaf612ec7ae2e18dd06f248e4459a8d5ac8b"
+  },
+  "library": {
+    "paths": 31,
+    "verified_actions": 55,
+    "seen_edges": 30,
+    "original_sha256": "798b022fc0228cc8628da509a22a87f9dd46a7c8b73e69b926bd86113e9fe992"
+  },
+  "revision": {
+    "verified_traces": 10,
+    "verified_actions": 19,
+    "historical_traces": 21,
+    "historical_actions": 36,
+    "original_sha256": "86ed8bde9641464dfdefa6fe351a5638820d3840c6c4e8c2cc2a378525ad2729"
+  },
+  "pump": {
+    "stats": {
+      "ms": 81.316,
+      "work": 30708
+    },
+    "original_sha256": "233d6cefee29025471d5e33a6872393b5315228e0cfe09b0f7ee7580fef7d66d",
+    "compressed_domain": 2193360,
+    "states": 454,
+    "bounds": {
+      "possible": [
+        370,
+        112
+      ],
+      "strategy": [
+        370,
+        112
+      ],
+      "inevitable": [
+        382,
+        115
+      ],
+      "stop": [
+        115,
+        115
+      ],
+      "observable": [
+        370,
+        112
+      ]
+    }
+  },
+  "pump_roles": {
+    "stats": {
+      "ms": 53.956,
+      "work": 3856
+    },
+    "original_sha256": "fc8232ed613022b94b1e5db49135cf8d16c39cfc77a270c2cc49a1ddfe58a7fc",
+    "worst": [
+      382,
+      115
+    ]
+  },
+  "independent": {
+    "small": {
+      "proof": "01f087ff68e3309980f268db8c4e5c7f602dbebd7d275b3ff550a06dab61ccfb",
+      "ordered_jobs": 46,
+      "states": 46,
+      "stats": {
+        "calls": 2,
+        "unsat": 0,
+        "check_ms": 13.38,
+        "elapsed_ms": 107.54
+      },
+      "z3": "5.5.0"
+    },
+    "partial": {
+      "proof": "1bd51b32c0022f81122754a08459c6ae40e6876ee3764eb5e201fc4634627f4d",
+      "ordered_jobs": 37,
+      "states": 37,
+      "stats": {
+        "calls": 2,
+        "unsat": 0,
+        "check_ms": 12.13,
+        "elapsed_ms": 84.73
+      },
+      "z3": "5.5.0"
+    },
+    "original_sha256": "2fb9af7f6391119df41607112a1a859d13ce747716c149ae0c952e59bc6608d8"
+  }
+}
