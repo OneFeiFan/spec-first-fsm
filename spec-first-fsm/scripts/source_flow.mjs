@@ -54,12 +54,34 @@ const position=(n)=>{
 }
 const snippet=n=>n.getText(n.getSourceFile()).slice(0,200)
 const idOf=n=>{const p=position(n);return p.file+'#'+p.line+'.'+p.column}
-const nodes={},ids=new Map()
+const nodes={},ids=new Map(),reassigned=new Map()
 const isBody=n=>ts.isFunctionLike(n)&&!!n.body
+const moduleId=file=>file+'#module'
+const assignment=n=>ts.isBinaryExpression(n)&&n.operatorToken.kind>=K.FirstAssignment&&n.operatorToken.kind<=K.LastAssignment
+const update=n=>(ts.isPrefixUnaryExpression(n)||ts.isPostfixUnaryExpression(n))&&[K.PlusPlusToken,K.MinusMinusToken].includes(n.operator)
+// Resolve write targets before following any calls, including in earlier files.
+// An assignment to a property of a function does not replace its binding.
+function noteWrite(n){
+  if(ts.isIdentifier(n)){
+    const sym=ts.isShorthandPropertyAssignment(n.parent)?checker.getShorthandAssignmentValueSymbol(n.parent):checker.getSymbolAtLocation(n)
+    const decl=symbol(sym)?.valueDeclaration
+    if(!decl||!ts.isFunctionDeclaration(decl))return
+    if(!reassigned.has(decl))reassigned.set(decl,[])
+    reassigned.get(decl).push(position(n))
+  }else if(ts.isArrayLiteralExpression(n))n.elements.forEach(noteWrite)
+  else if(ts.isObjectLiteralExpression(n))n.properties.forEach(noteWrite)
+  else if(ts.isPropertyAssignment(n))noteWrite(n.initializer)
+  else if(ts.isShorthandPropertyAssignment(n))noteWrite(n.name)
+  else if(ts.isSpreadElement(n)||ts.isSpreadAssignment(n)||ts.isParenthesizedExpression(n)
+          ||ts.isAsExpression(n)||ts.isNonNullExpression(n)||ts.isTypeAssertionExpression(n))noteWrite(n.expression)
+}
 function register(n,parent){
   let owner=parent
+  if(assignment(n))noteWrite(n.left)
+  else if(update(n))noteWrite(n.operand)
+  else if(ts.isForOfStatement(n)||ts.isForInStatement(n))noteWrite(n.initializer)
   if(ts.isSourceFile(n)||isBody(n)){
-    owner=ts.isSourceFile(n)?rel(n.fileName)+'#module':idOf(n)
+    owner=ts.isSourceFile(n)?moduleId(rel(n.fileName)):idOf(n)
     if(Object.hasOwn(nodes,owner))throw Error('重复声明位置 '+owner)
     ids.set(n,owner)
     const name=ts.isSourceFile(n)?'(module)':n.name?snippet(n.name):ts.isConstructorDeclaration(n)?'constructor':
@@ -72,6 +94,7 @@ for(const f of modules){
   if(!files[rel(f.fileName)])throw Error('unexpected file')
   register(f,null)
 }
+for(const [decl,writes] of reassigned)if(ids.has(decl))nodes[ids.get(decl)].reassignments=writes
 function symbol(sym){
   const visited=new Set()
   while(sym&&sym.flags&ts.SymbolFlags.Alias&&!visited.has(sym)){
@@ -90,6 +113,7 @@ function follow(sym,seen=new Set()){
   const defs=(sym.declarations||[]).filter(n=>ids.has(n)||n.initializer||ts.isClassDeclaration(n))
   if(defs.length!==1)return null
   const n=defs[0]
+  if(reassigned.has(n))return null
   if(ids.has(n))return ids.get(n)
   if(ts.isClassDeclaration(n)){
     const ct=n.members.find(ts.isConstructorDeclaration)
@@ -134,10 +158,10 @@ function describe(n,owner){
     add('guards',{condition:snippet(n.expression||n.condition),kind:K[n.kind]})
   }else if(ts.isBinaryExpression(n)){
     const op=n.operatorToken.kind
-    if(op>=K.FirstAssignment&&op<=K.LastAssignment)add('writes',{target:snippet(n.left),value:snippet(n.right),operator:snippet(n.operatorToken)})
+    if(assignment(n))add('writes',{target:snippet(n.left),value:snippet(n.right),operator:snippet(n.operatorToken)})
     else if([K.AmpersandAmpersandToken,K.BarBarToken,K.QuestionQuestionToken].includes(op))add('guards',{condition:snippet(n.left),kind:K[op]})
   }else if(ts.isDeleteExpression(n))add('writes',{target:snippet(n.expression),operator:'delete'})
-  else if((ts.isPrefixUnaryExpression(n)||ts.isPostfixUnaryExpression(n))&&[K.PlusPlusToken,K.MinusMinusToken].includes(n.operator))
+  else if(update(n))
     add('writes',{target:snippet(n.operand),operator:ts.tokenToString(n.operator)})
   if(ts.isReturnStatement(n)||ts.isThrowStatement(n)){
     const value=n.expression?snippet(n.expression):'undefined'
@@ -181,9 +205,8 @@ for(const f of modules){
   }
 }
 
-for(const [file,row] of Object.entries(files))for(const [label,point] of Object.entries(row.exports)){
-  if(!point.target)continue
-  const reachable=new Set(),todo=[point.target],affected=new Set([file]),open=[]
+function trace(start,affected,reachable,open){
+  const todo=[start]
   while(todo.length){
     const id=todo.pop()
     if(reachable.has(id))continue
@@ -194,12 +217,23 @@ for(const [file,row] of Object.entries(files))for(const [label,point] of Object.
     for(const variable of fn.captures)affected.add(variable.declaration.file)
     if(fn.issues.length)open.push(id)
   }
-  // Static import closure matters even for side-effect imports unrelated to the function body.
-  for(const path of affected)for(const imp of files[path].imports)if(imp.path)affected.add(imp.path)
+}
+for(const [file,row] of Object.entries(files))for(const point of Object.values(row.exports)){
+  if(!point.target)continue
+  const affected=new Set([file]),reachable=new Set(),open=[]
+  trace(point.target,affected,reachable,open)
+  // Module evaluation can call helpers and load side-effect imports. Keep its
+  // possible calls separate from the work of invoking the exported function.
+  const initial=new Set(),initialOpen=[]
+  for(const path of affected){
+    for(const imp of files[path].imports)if(imp.path)affected.add(imp.path)
+    trace(moduleId(path),affected,initial,initialOpen)
+  }
   point.functions=[...reachable].sort()
   point.modules=[...affected].sort()
   point.review=open
-  point.status=open.length||point.modules.some(f=>files[f].issues.length||nodes[ids.get(modules.find(x=>rel(x.fileName)===f))].issues.length)?'partial':'static-only'
+  point.initialization={functions:[...initial].filter(id=>nodes[id].parent!==null).sort(),review:initialOpen}
+  point.status=open.length||initialOpen.length||point.modules.some(f=>files[f].issues.length)?'partial':'static-only'
 }
 const data={compiler:ts.version,typescript:sha(readFileSync(compiler)),mapper:sha(readFileSync(fileURLToPath(import.meta.url))),
   scope:'Symbols and possible effects only. Branch feasibility, runtime dispatch and side effects require separate evidence.',

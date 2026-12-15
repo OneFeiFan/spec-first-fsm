@@ -64,14 +64,21 @@ def bind(root,record,static,sample):
             found.append(fn)
         traces.append(dict(tag=row['tag'],bundle_functions=sorted(set(found))))
     public={}
-    def locate(point):
+    def locate(point,entry,table):
         if not point or not point.get('target'):return None
         fn=nodes[point['target']]
+        # A static map may cover additional files outside this build. Check
+        # the source and emitted module sets independently, even for re-exports.
+        deps=point.get('modules')
+        require(isinstance(deps,list) and entry in deps and fn['file'] in deps,
+                '入口或重导出目标不在静态依赖中 '+entry)
+        for dep in deps:
+            require(dep in record[table],f'{entry} 的依赖未在构建 {table} 中核实 {dep}')
         return dict(id=point['target'],name=fn['name'],file=fn['file'],line=fn['line'],column=fn['column'],
-                    static=point['status'],dependencies=point['modules'])
+                    static=point['status'],dependencies=deps)
     for key in sorted(set(source)|set(output)):
-        left=locate(source.get(key))
-        right=locate(output.get(key))
+        left=locate(source.get(key),src,'inputs')
+        right=locate(output.get(key),artifact,'outputs')
         observed=executed.get(right['id'],[]) if right else []
         status='unresolved'
         if left and right:status='observed_function' if observed else 'not_seen'
