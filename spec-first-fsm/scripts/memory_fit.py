@@ -37,7 +37,7 @@ class Checks:
 
 class Fit:
     """The table is total on potential decisions, even where no trace has visited yet."""
-    def __init__(self, m, h, visible, size, checks):
+    def __init__(self, m, h, visible, size, checks, *, tag=''):
         b = checks.b
         self.k, self.target, self.fields = size, h['target'], h['features']
         self.updates = h['update_fields']
@@ -58,16 +58,16 @@ class Fit:
             entries = {(a, '') for a in self.events}
         for i, a in enumerate(sorted(entries)):
             b.check(size)
-            ds = [z.Int(f'd{i}_{q}') for q in range(size)]
+            ds = [z.Int(f'{tag}d{i}_{q}') for q in range(size)]
             self.delta[a] = ds
             s.add(*(z.And(d >= 0, d < size) for d in ds))
         self.allow = {}
         for i, bits in enumerate(columns):
             b.check(size)
-            self.allow[bits] = [z.Bool(f'o{i}_{q}') for q in range(size)]
+            self.allow[bits] = [z.Bool(f'{tag}o{i}_{q}') for q in range(size)]
         # Symmetry breaking follows first use *in training prefixes*. Other
         # memory states stay unconstrained, including when probing larger k.
-        states = [z.Int(f'p{i}') for i in range(len(h['prefixes']))]
+        states = [z.Int(f'{tag}p{i}') for i in range(len(h['prefixes']))]
         s.add(states[0] == 0)
         maximum = z.IntVal(0)
         for i in range(len(states)):
@@ -75,7 +75,7 @@ class Fit:
             if i:
                 x = states[i]
                 s.add(x >= 0, x < size, x <= maximum + 1)
-                updated = z.Int(f'max{i}')
+                updated = z.Int(f'{tag}max{i}')
                 s.add(updated == z.If(x > maximum, x, maximum))
                 maximum = updated
             for event, child in h['edges'][i].items():
@@ -86,9 +86,10 @@ class Fit:
                     s.add(z.Implies(states[i] == q, allow == h['observations'][j]['allow']))
         b.check()
 
-    def candidate(self):
+    def candidate(self, model=None):
         b = self.b
-        model = self.solver.model()
+        if model is None:
+            model = self.solver.model()
 
         def values(items, convert):
             b.check(len(items))
