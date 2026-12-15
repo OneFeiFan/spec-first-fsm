@@ -29,7 +29,13 @@ Codex 读取 [SKILL.md](../spec-first-fsm/SKILL.md)，根据当前问题组织�
 | 核对逻辑约束、策略和终止性 | [prove.py](../spec-first-fsm/scripts/prove.py)、[proof_matrix.py](../spec-first-fsm/scripts/proof_matrix.py) | 完整证明入口使用 Z3。只查一定深度的反例可另用 [dual.py](../spec-first-fsm/scripts/dual.py) |
 | 核对 JS 与 TS 工程 | [source_flow.mjs](../spec-first-fsm/scripts/source_flow.mjs)、[local_coverage.mjs](../spec-first-fsm/scripts/local_coverage.mjs)、[runtime_link.py](../spec-first-fsm/scripts/runtime_link.py) | Node.js 加载指定的 TypeScript 编译器分析源码，用 V8 Inspector 观察获准执行的产物。仅做需求推演时用不到 |
 
-12.7 的技能目录有 257 个文件。63 个 Python 脚本、5 个 JavaScript 工具在 scripts 里。另有 5 个 JavaScript 文件属于教学示例。150 个 JSON 文件包括样例、约束和证明输入。其余为 29 份 Markdown、4 份文本和 1 份 YAML 配置。Python、Node.js 和 Z3 环境单独安装。
+公开 v12.7 的技能目录有 257 个文件。本地研究快照 `66507ff` 的技能目录有 380 个文件，含 114 个 Python 脚本和 5 个 JavaScript 工具。Python、Node.js 和 Z3 环境单独准备。这里没有训练新的语言模型。业务里的小模型由事实、关系、动作、可见结果和候选规则构成。
+
+### 哪些答案可以由程序提出
+
+助手先判断原文中的“人”“团”“谱”是什么关系。给定关系和正反例后，[关系归纳](../spec-first-fsm/references/join-rules.md)可以自己找出“必须同团”和“可以分属两团”的分歧。缺少具体事实时，[属性探索](../spec-first-fsm/references/attributes.md)保留多种补全结果。连当前事实都一样却必须有不同后果时，[记忆学习](../spec-first-fsm/references/memory.md)会尝试区分更早发生的事。
+
+有些前提连原文都没提。遇到“登记场次，检查撞期”，脚本会试着引入“已登记、还未敲定”这一步。这个猜想来自人工设计的检查方法。[区间调度](../spec-first-fsm/references/intake-effect.md)能算出在哪一种排期中，两种做法给出不同提醒。判断现实里究竟允不允许暂排，仍要找实际经手人。
 
 ## 从原话里找出一个能计算的问题
 
@@ -105,10 +111,14 @@ Z3 找到一组满足条件的取值，就有了候选反例。若完整编码�
 | 数理逻辑、可满足性与 SMT | 多条限制能否同时成立，反例是否存在 | [符号编码](../spec-first-fsm/scripts/symbolic.py)、[公理审查](../spec-first-fsm/scripts/axiom_audit.py) |
 | 图论、自动机与模型检测 | 哪些状态可达，最短反例在哪里，流程会不会循环 | [矩阵证明](../spec-first-fsm/scripts/proof_matrix.py) |
 | 归纳推理、约束学习 | 有哪些前提能同时解释成功和拒绝 | [候选前提](../spec-first-fsm/scripts/premises.py) |
+| 形式概念分析、归纳逻辑编程 | 哪些条件总是一起成立，哪几条关系要指向同一对象 | [属性探索](../spec-first-fsm/scripts/attribute_explore.py)、[关系归纳](../spec-first-fsm/scripts/join_rules.py) |
+| 主动学习、决策树与动态规划 | 能否用更少的查证成本确定一个结果 | [选题](../spec-first-fsm/scripts/question_cost.py)、[查不到的分支](../spec-first-fsm/scripts/missing_strategy.py) |
+| 线性代数与 Petri 网 | 能从转交动作中找出哪些守恒式，单位和业务约定是否相符 | [不变量](../spec-first-fsm/scripts/place_invariants.py) |
+| 归纳证明与良基关系 | 不能展开整张矩阵时，如何证明安全、停止或最终完成 | [PDR](../spec-first-fsm/scripts/pdr_check.py)、[进度检查](../spec-first-fsm/scripts/progress_check.py) |
 | 博弈与离散事件控制 | 自己能做哪些决定，外部改变计划后还有没有保证 | [控制权](../spec-first-fsm/scripts/control.py)、[部分观察](../spec-first-fsm/scripts/belief.py) |
 | 并发理论与算法复杂度 | 操作交错是否改变结果，能否合并同类对象 | [组合检查](../spec-first-fsm/scripts/compose.py)、[计数模型](../spec-first-fsm/scripts/count_network.py) |
 | 程序分析与软件工程 | 哪些调用真的执行过，变更后哪些结论仍成立 | [运行位置](../spec-first-fsm/references/flow.md)、[变更影响](../spec-first-fsm/scripts/trace_impact.py) |
 
-这里用到的是有限领域里的具体算法。时间分析覆盖声明的时长和进度目标，提问排序考虑损失、可区分的后果和依赖。没有通用时序逻辑语言或保证最少提问次数的求解器。
+这里用到的是有限领域里的具体算法。部分模型可以精确求出指定问题集合里的最小最坏成本。开放访谈中的新想法、改口、问题难度和真实耗时没有这样的保证。对时序性质的证明也只覆盖相应入口支持的表达。参见[已做的对照与限制](research/methods.md)。
 
 [返回首页](../README.md) · [实测与边界](evidence.md) · [维护指南](../CONTRIBUTING.md)
