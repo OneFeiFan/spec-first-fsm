@@ -54,13 +54,18 @@ python -I -B -X utf8 scripts/trace_impact.py previous.json current.json receipt.
 | 字段 | 旧验收的依据 |
 |---|---|
 | runtime | actual.json 的 runtime 数组，含运行程序摘要 |
-| artifact | actual.json 的 sha256，核对采集入口路径和文件 |
+| entry | 将 actual.json 的绝对入口路径解析到授权构建根目录内，记录相对路径，如 `dist/box.mjs`。用正斜线 |
+| artifact | actual.json 的 sha256，须与 entry 指向的实际产物字节相符 |
 | build | comparison.json 的 identity.graph，即 bundle.json 的文件 SHA-256 |
 | driver | actual.json 的 observer，即 observe_calls.mjs 的文件 SHA-256 |
 | collector | comparison.json 的 identity.static，即 paths.json 的文件 SHA-256 |
 | comparator | comparison.json 的 identity.comparer，即 compare_calls.py 的文件 SHA-256 |
 | oracle | 产生独立预期的规则或程序的非空版本标识。需另查来源和版本 |
 
-receipt.json 的 plan 填 `spec_only.digest(previous)`，result 填旧 comparison.json 的 seal，passed 是允许考虑的旧序列数组，例如 `[[],["peek"],["peek","peek"]]`。筛选器核对旧计划、原始预期、实际步骤和依赖，并用原比较器逐项重算报告。只有原报告整体匹配且结果一致，才会从 passed 中筛选。只提供旧回执时所有序列标为 unverified。归档不全、依据冲突或比较未通过时退出 2，先检查原始材料，不能据此缩小范围。
+即使两个目录下的入口字节一致，它们也可能加载不同的相对依赖。入口变化时全部复核。任一版缺少 entry 时，清单会标记 missing_entry，全部序列保留为 unverified。旧回执中的 `spec_only.digest(previous)` 只用于辨认缺少入口的历史记录。
+
+receipt.json 的 plan 填 `trace_impact.plan_digest(trace_impact.read(path))`，其中 path 是指向 previous.json 的 Python Path。该函数按读取顺序紧凑序列化 JSON，再对所得字符串调用 `spec_only.digest`。保留对象键顺序，防止把参数键顺序不同的调用当成同一版本。不要提前排序或将负零改成零。筛选器拒绝负零以及会解析为非有限数的值。
+
+result 填旧 comparison.json 的 seal，passed 是允许考虑的旧序列数组，例如 `[[],["peek"],["peek","peek"]]`。筛选器核对旧计划、原始预期、实际步骤和依赖，并用原比较器逐项重算报告。只有原报告整体匹配且结果一致，才会从 passed 中筛选。只提供旧回执时所有序列标为 unverified。已记录入口但归档不全、依据冲突或比较未通过时退出 2，先检查原始材料，不能据此缩小范围。
 
 changes.json 的 archive 标明入口、比较报告、原始证据摘要和排除的返回。reuse 每项含整条路径的指纹和 evidence，row 是 actual.json 中 rows 的零基下标，digest 是该行的 `spec_only.digest`。两版须独立、全局条件一致、本条所用命令和完整预期一致。run 保留待核对的序列及原因，retired 列出已退出范围的旧序列。先查已有证据再决定补验。退出 0 只表示已生成清单，不能说明分支、内部调用、未观察的返回、实际权限或更长路径已经验证。

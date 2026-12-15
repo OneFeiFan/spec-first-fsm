@@ -16,9 +16,9 @@ import unittest
 SCRIPTS = Path(__file__).resolve().parents[1] / 'spec-first-fsm/scripts'
 sys.path.insert(0, str(SCRIPTS))
 from compare_calls import report
-from contrast import read, sha
+from contrast import sha
 from spec_only import digest
-from trace_impact import impact
+from trace_impact import impact, plan_digest, read
 
 OUT = EXISTING = None
 BOX = """import {add} from './step.mjs'
@@ -87,7 +87,8 @@ def fixture(folder):
     save(archive/'comparison.json', result)
     sample = read(archive/'actual.json')
     identity = result['identity']
-    environment = dict(runtime=sample['runtime'], artifact=sample['sha256'], build=identity['graph'],
+    environment = dict(runtime=sample['runtime'], entry=entry.relative_to(root).as_posix(),
+                       artifact=sample['sha256'], build=identity['graph'],
                        driver=sample['observer'], collector=identity['static'], comparator=identity['comparer'],
                        oracle='teaching-counter-v1')
     plan['maxSteps'] = plan.pop('depth')
@@ -97,7 +98,7 @@ def fixture(folder):
     current = deepcopy(previous)
     current['protocol']['actions']['a']['args'] = [2]
     current['assertions']['cases'] = examples(2,'sequence')
-    receipt = dict(plan=digest(previous), result=result['seal'],
+    receipt = dict(plan=plan_digest(previous), result=result['seal'],
                    passed=[row['sequence'] for row in previous['assertions']['cases']])
     save(folder/'previous.json', previous)
     save(folder/'current.json', current)
@@ -117,8 +118,21 @@ class TraceEvidence(unittest.TestCase):
         if not EXISTING:
             fixture(cls.folder)
         cls.archive, cls.root = cls.folder/'archive', cls.folder/'local'
-        cls.previous, cls.current, cls.receipt = [read(cls.folder/f) for f in
-                                                ('previous.json','current.json','receipt.json')]
+        names = ('previous.json','current.json','receipt.json')
+        cls.plans = cls.folder
+        cls.previous, cls.current, cls.receipt = [read(cls.folder/f) for f in names]
+        if EXISTING and 'entry' not in cls.previous['environment']:
+            # Explicitly adapt this teaching fixture only. Keep the original files unchanged.
+            temp = tempfile.TemporaryDirectory(dir=cls.folder)
+            cls.addClassCleanup(temp.cleanup)
+            cls.plans = Path(temp.name)
+            sample = read(cls.archive/'actual.json')
+            entry = Path(sample['entry']).relative_to(cls.root).as_posix()
+            for plan in (cls.previous,cls.current):
+                plan['environment']['entry'] = entry
+            cls.receipt['plan'] = plan_digest(cls.previous)
+            for name, value in zip(names, (cls.previous,cls.current,cls.receipt)):
+                save(cls.plans/name, value)
 
     def check(self, prev=None, curr=None, receipt=None, archive=None):
         return impact(prev or self.previous, curr or self.previous, receipt or self.receipt,
@@ -128,7 +142,7 @@ class TraceEvidence(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=self.folder) as temp:
             out = Path(temp)/'changes.json' if EXISTING else self.folder/'changes.json'
             subprocess.run([sys.executable,'-I','-B','-X','utf8', SCRIPTS/'trace_impact.py',
-                            self.folder/'previous.json', self.folder/'current.json', self.folder/'receipt.json',
+                            self.plans/'previous.json', self.plans/'current.json', self.plans/'receipt.json',
                             '--archive', self.archive, '--root', self.root, '--out', out], check=True)
             r = read(out)
         self.assertEqual([x['sequence'] for x in r['reuse']], [[],['b'],['b','b']])
@@ -162,7 +176,92 @@ class TraceEvidence(unittest.TestCase):
         prev = deepcopy(self.previous)
         prev['environment']['artifact'] = '0'*64
         with self.assertRaisesRegex(ValueError, '运行环境|旧计划环境'):
-            self.check(prev=prev,curr=prev,receipt=dict(self.receipt,plan=digest(prev)))
+            self.check(prev=prev,curr=prev,receipt=dict(self.receipt,plan=plan_digest(prev)))
+
+    def test_entry_identity_and_legacy(self):
+        # Derive a temporary two-entry fixture from the existing teaching sample.
+        # No new calls or evidence about the alternate entry are manufactured.
+        with tempfile.TemporaryDirectory(dir=self.folder) as tmp:
+            local = shutil.copytree(self.root,Path(tmp)/'local')
+            archive = shutil.copytree(self.archive,Path(tmp)/'archive')
+            shutil.copytree(local/'dist',local/'alt')
+            (local/'alt/step.mjs').write_text(STEP.replace('+','-'),encoding='utf8')
+            bundle = read(local/'bundle.json')
+            outputs = bundle['outputs']
+            outputs['alt/box.mjs'] = dict(outputs['dist/box.mjs'],imports=['alt/step.mjs'])
+            outputs['alt/step.mjs'] = dict(outputs['dist/step.mjs'],sha256=sha(local/'alt/step.mjs'))
+            save(local/'bundle.json',bundle)
+            sample = read(archive/'actual.json')
+            sample['entry'] = str(local/'dist/box.mjs')
+            save(archive/'actual.json',sample)
+            static = read(archive/'paths.json')
+            for item in static['files']:
+                item['file'] = str(local/Path(item['file']).relative_to(self.root))
+            save(archive/'paths.json',static)
+            comparison = report(local, archive/'plan.json', archive/'expected.json',
+                                archive/'actual.json', archive/'paths.json', ['b'])
+            save(archive/'comparison.json',comparison)
+            prev = deepcopy(self.previous)
+            prev['environment'].update(build=sha(local/'bundle.json'),collector=sha(archive/'paths.json'))
+            switched = deepcopy(prev)
+            switched['environment']['entry'] = 'alt/box.mjs'
+            receipt = dict(self.receipt,plan=plan_digest(prev),result=comparison['seal'])
+            result = impact(prev,switched,receipt,archive=archive,root=local)
+            self.assertEqual((result['reuse'],len(result['run'])), ([],7))
+            self.assertTrue(all(r['because'] == ['environment'] for r in result['run']))
+            with self.assertRaisesRegex(ValueError, '入口'):
+                impact(switched,prev,dict(receipt,plan=plan_digest(switched)),archive=archive,root=local)
+        legacy = deepcopy(self.previous)
+        legacy['environment'].pop('entry')
+        for prev, curr, receipt in [(legacy,self.previous,dict(self.receipt,plan=digest(legacy))),
+                                   (self.previous,legacy,self.receipt)]:
+            result = self.check(prev=prev,curr=curr,receipt=receipt)
+            self.assertTrue(result['missing_entry'])
+            self.assertEqual(result['reuse'], [])
+            self.assertTrue(all('unverified' in r['because'] for r in result['run']))
+
+    def test_number_tokens(self):
+        with tempfile.TemporaryDirectory(dir=self.folder) as folder:
+            archive = Path(folder)/'archive'
+            shutil.copytree(self.archive, archive)
+            for file in ('plan.json','actual.json','expected.json'):
+                src = read(self.archive/file)
+                if file == 'plan.json':
+                    src['actions']['a']['args'] = ['TOKEN']
+                elif file == 'actual.json':
+                    src['rows'][1]['steps'][0]['return'] = 'TOKEN'
+                else:
+                    src[0]['initial']['value'] = 'TOKEN'
+                (archive/file).write_text(json.dumps(src).replace('"TOKEN"', '-0'), encoding='utf8')
+                with self.subTest(file=file), self.assertRaisesRegex(ValueError, '负零'):
+                    self.check(archive=archive)
+                shutil.copyfile(self.archive/file, archive/file)
+            for token in ('-0.0','-0e3','-1e-900','1e900','-Infinity','NaN'):
+                path = Path(folder)/'bad.json'
+                path.write_text(token,encoding='utf8')
+                with self.subTest(token=token), self.assertRaisesRegex(ValueError, '非有限数'):
+                    read(path)
+
+    def test_argument_order(self):
+        first, second = deepcopy(self.previous), deepcopy(self.previous)
+        first['protocol']['actions']['a']['args'] = [{'x':1,'y':2}]
+        second['protocol']['actions']['a']['args'] = [{'y':2,'x':1}]
+        self.assertEqual(digest(first),digest(second))
+        receipt = dict(self.receipt,plan=plan_digest(first))
+        result = impact(first,second,receipt)
+        self.assertNotEqual(result['previous'],result['current'])
+        self.assertEqual([x['sequence'] for x in result['run'] if 'commands' in x['because']],
+                         [['a'],['a','a'],['a','b'],['b','a']])
+        with self.assertRaisesRegex(ValueError, '旧计划不匹配'):
+            self.check(prev=second,receipt=receipt)
+        with tempfile.TemporaryDirectory(dir=self.folder) as folder:
+            archive = Path(folder)/'archive'
+            shutil.copytree(self.archive, archive)
+            plan = read(archive/'plan.json')
+            plan['actions'] = second['protocol']['actions']
+            save(archive/'plan.json',plan)
+            with self.assertRaisesRegex(ValueError, '调用协议不符'):
+                self.check(prev=first,receipt=receipt,archive=archive)
 
     def test_invalid_path_evidence(self):
         for fault in ('input','step','initial','extra','prefix','return'):

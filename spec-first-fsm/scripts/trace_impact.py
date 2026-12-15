@@ -2,14 +2,29 @@
 import argparse
 from itertools import product
 import json
-from pathlib import Path
+import math
+from pathlib import Path, PurePosixPath
 import re
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bundle_inputs
 import compare_calls
-from contrast import read, sha
-from spec_only import canonical, digest, keys, label, require
+from contrast import sha
+from spec_only import canonical, digest, keys, label, require, unique
+
+
+def number(text):
+    # JS observes -0 even when its JSON token has no decimal point. Reject
+    # overflow to infinity and negative underflow to zero on this boundary too.
+    value = float(text)
+    require(math.isfinite(value) and not (value == 0 and text.startswith('-')),
+            '调用证据含负零或非有限数')
+    return value if any(c in text for c in '.eE') else int(text)
+
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf-8-sig'), object_pairs_hook=unique,
+                      parse_int=number, parse_float=number, parse_constant=number)
 
 
 def sequence(value):
@@ -22,11 +37,20 @@ def ordered(value):
     return json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
 
 
+def plan_digest(plan):
+    return digest(ordered(plan))
+
+
 def index(plan):
     keys(plan, 'protocol assertions environment independent')
     protocol, env = plan['protocol'], plan['environment']
-    keys(env, 'runtime artifact build driver collector comparator oracle')
+    keys(env, 'runtime artifact build driver collector comparator oracle', 'entry')
     require(all(env.values()) and type(plan['independent']) is bool, '缺少隔离判断或运行环境')
+    if 'entry' in env:
+        name = env['entry']
+        require(label(name) and not any(ch in name for ch in ('\\', ':', '\0'))
+                and not name.startswith('/') and name == str(PurePosixPath(name))
+                and name != '.' and '..' not in PurePosixPath(name).parts, '入口须为构建内的相对路径')
     cmds, depth = protocol['actions'], protocol['maxSteps']
     require(type(depth) is int and 0 <= depth <= 40 and isinstance(cmds, dict) and cmds
             and all(map(label, cmds)) and sum(len(cmds)**i for i in range(depth+1)) <= 25000,
@@ -119,6 +143,7 @@ def verify_archive(archive, root, prev, curr, receipt):
     require(sealed['seal'] == receipt['result'] == digest({k:v for k,v in sealed.items() if k != 'seal'}),
             '比较记录与回执摘要不符')
     plan, sample = read(protocol), read(actual)
+    read(static)  # Apply the same numeric checks before invoking the original comparator.
     require(set(prior) == set(plan) and all(ordered(prior[k]) == ordered(plan[k]) for k in prior),
             '旧计划与调用协议不符')
     obs = set(prior['observations'])
@@ -134,6 +159,8 @@ def verify_archive(archive, root, prev, curr, receipt):
     require(set(observed) == set(refs), '运行序列与旧计划不一致')
     entry = Path(sample['entry'])
     require(entry.is_absolute() and entry.resolve().is_relative_to(root), '实际入口不在指定构建内')
+    relative = entry.resolve().relative_to(root).as_posix()
+    require(prev['environment']['entry'] == relative, '旧计划入口与实际采集路径不符')
     graph = bundle_inputs.capture(read(root/'bundle.json'), root, '')
     require(not any(row['issues'] for row in graph['files'].values()), '构建来源、依赖或文件字节不符')
     result = compare_calls.report(root, protocol, expected, actual, static, ignored)
@@ -146,7 +173,7 @@ def verify_archive(archive, root, prev, curr, receipt):
     require(label(env['oracle']) and all(canonical(env[k]) == canonical(v) for k,v in bindings.items()),
             '旧计划环境与归档证据不符')
     source = dict(comparison=sha(comparison), seal=result['seal'], identity=identity,
-                  entry=entry.resolve().relative_to(root).as_posix(), ignored_returns=ignored)
+                  entry=relative, artifact=sample['sha256'], ignored_returns=ignored)
     evidence = {tuple(r['input']):dict(row=i, digest=digest(r)) for i,r in enumerate(sample['rows'])}
     return source, evidence
 
@@ -154,13 +181,16 @@ def verify_archive(archive, root, prev, curr, receipt):
 def impact(prev, curr, receipt, *, archive=None, root=None):
     a, b = index(prev), index(curr)
     keys(receipt, 'plan result passed')
-    require(receipt['plan'] == digest(prev) and label(receipt['result']) and isinstance(receipt['passed'], list),
+    previous, current = plan_digest(prev), plan_digest(curr)
+    missing_entry = any('entry' not in p['environment'] for p in (prev,curr))
+    old_receipt = 'entry' not in prev['environment'] and receipt['plan'] == digest(prev)
+    require((receipt['plan'] == previous or old_receipt) and label(receipt['result']) and isinstance(receipt['passed'], list),
             '验收与旧计划不匹配')
     passed = {sequence(s) for s in receipt['passed']}
     require(passed <= set(a) and len(passed) == len(receipt['passed']), '旧验收包含额外或重复记录')
     require((archive is None) == (root is None), '请同时指定归档和构建根目录')
     source, verified = None, {}
-    if archive is not None:
+    if archive is not None and not missing_entry:
         source, verified = verify_archive(archive, root, prev, curr, receipt)
     keep, rerun = [], []
     for seq, key in b.items():
@@ -175,7 +205,7 @@ def impact(prev, curr, receipt, *, archive=None, root=None):
             rerun.append(dict(sequence=list(seq), because=why))
         else:
             keep.append(dict(sequence=list(seq), snapshot=digest(key), evidence=verified[seq]))
-    out = dict(previous=digest(prev), current=digest(curr), receipt=digest(receipt),
+    out = dict(previous=previous, current=current, receipt=digest(receipt), missing_entry=missing_entry,
                prior=source['seal'] if source else None, archive=source, selector=sha(Path(__file__)),
                reuse=keep, run=rerun, retired=sorted(set(a)-set(b)),
                assumption='仅筛选所列观察。每条从相同初态开始，无跨条状态，不读取未用命令。来源、隔离、环境和图外依赖仍需独立核实。')
