@@ -7,6 +7,7 @@ import argparse
 from collections import deque
 import json
 from pathlib import Path
+import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -22,23 +23,27 @@ def permitted(action, state):
                for k in action.get('requires', ()))
 
 
-def check_quote(source, quote):
+def check_quote(source, quote, budget):
     """Inspect surrounding words as well as the citation. This is a cue, not an NLP proof."""
+    budget.check()
     pos = source.find(quote)
     require(pos >= 0, '缺少连续引文')
     while pos >= 0:
+        budget.check(1 + len(source) // 512)
         context = clause(source, pos, pos + len(quote))
-        require(not tentative_text(context), '引文所在分句含未定措辞，不能当作已知结果')
+        question = re.match(r'[^，。；？！,;?!\n]*[?？]', source[pos + len(quote):])
+        require(not (tentative_text(context) or question or re.search('[?？]', quote)),
+                '引文所在分句含问题或未定措辞，不能当作已知结果')
         pos = source.find(quote, pos + 1)
 
 
-def target_of(model):
+def target_of(model, budget):
+    budget.check()
     validate(model)
     targets = [a for a, row in model['actions'].items() if not row.get('fixed')]
     require(len(targets) == 1, '只学习一个动作。其余动作须明确标记 fixed，不能猜测同时变化的写入或权限')
-    for e in model['examples']:
-        if e['status'] == 'given':
-            check_quote(model['source'], e['quote'])
+    for quote in sorted({e['quote'] for e in model['examples'] if e['status'] == 'given'}):
+        check_quote(model['source'], quote, budget)
     return targets[0]
 
 
@@ -156,29 +161,31 @@ def implication_review(attrs, rows, evidence, worlds, budget):
                 note='仅在各自的表内成立。样例不含的一组前提可能让蕴含空真。映射省略硬前提失败处。')
 
 
-def lost_permissions(common, graph, index, worlds, target, budget):
+def lost_permissions(common, graph, index, worlds, budget):
     """Adding a fact may remove permission. This is a question, never a violation."""
     changes = []
     for state in common:
         if state not in index:
             continue
         for a, nxt in graph[state].items():
-            if a == target or nxt not in index or not state < nxt:
+            if not state < nxt:
                 continue
             budget.check(len(worlds) + 1)
-            first, second = index[state], index[nxt]
+            first, second = index[state], index.get(nxt)
             loss, stays = [], []
             for w in worlds:
                 if w['decisions'][first]:
-                    (stays if w['decisions'][second] else loss).append(w['id'])
+                    allowed = second is not None and w['decisions'][second]
+                    (stays if allowed else loss).append(w['id'])
             if loss:
                 changes.append(dict(before=first, after=second, added=sorted(nxt - state),
+                                    post=sorted(nxt), fails_required=second is None,
                                     prefix=path_to(state, common), action=a, lose=loss, retain=stays))
     return changes
 
 
 def solve(model, budget, *, width=2, branches=2, implications=True):
-    target = target_of(model)
+    target = target_of(model, budget)
     action = model['actions'][target]
     attrs = sorted(action.get('test', model['facts']))
     result = dict(input=digest(model), target=target, fields=attrs,
@@ -190,6 +197,7 @@ def solve(model, budget, *, width=2, branches=2, implications=True):
     evidence, issues = observe(model, target, index, budget)
     result.update(contexts=[sorted(row) for row in rows], observations=evidence, issues=issues)
     hard = [e for e in evidence if e['status'] == 'given']
+    soft = [e for e in evidence if e['status'] == 'assumed']
     labels = [{e['index'] for e in hard if e['allow'] == ok} for ok in (False, True)]
     for i in sorted(labels[0] & labels[1]):
         issues.append(dict(status='given', before=sorted(rows[i]),
@@ -223,7 +231,8 @@ def solve(model, budget, *, width=2, branches=2, implications=True):
         for e in hard:
             budget.check()
             require(decisions[e['index']] == e['allow'], '候选规则未覆盖已知样例')
-        conditional = not issues and all(decisions[e['index']] == e['allow'] for e in evidence)
+        budget.check(len(soft))
+        conditional = not issues and all(decisions[e['index']] == e['allow'] for e in soft)
         ident = digest([target, decisions, result['contexts']])[:16]
         worlds.append(dict(id=ident, rule=rule, decisions=decisions,
                            predicate=predicate([hard_tests + clause for clause in rule]),
@@ -253,7 +262,7 @@ def solve(model, budget, *, width=2, branches=2, implications=True):
                               allow_trace=left, deny_trace=right))
     require(len(worlds) == 1 or questions, '不同的行为没有可重放的区别')
     result.update(status='conditional', worlds=worlds, questions=questions, mask_count=len(rules),
-                  potential_losses=lost_permissions(common, graph, index, worlds, target, budget),
+                  potential_losses=lost_permissions(common, graph, index, worlds, budget),
                   also_fit_assumed=sum(w['fits_also_assumed'] for w in worlds))
     if implications:
         result['implications'] = implication_review(attrs, rows, evidence, worlds, budget)
@@ -295,17 +304,17 @@ def main():
     ap.add_argument('--work', type=int, default=600000)
     ap.add_argument('--ms', type=int, default=6000)
     args = ap.parse_args()
-    budget = Budget(args.work, args.ms)
     try:
         model = read(args.input)
+        budget = Budget(args.work, args.ms)
         try:
             r = solve(model, budget, width=args.width, branches=args.branches,
                       implications=not args.no_basis)
         except (Limit, RecursionError) as ex:
             r = dict(status='unknown', reason=str(ex), input=digest(model), frozen=False, adopted=False)
+        r['stats'] = budget.stats()
         r['format'] = 'learn-rules-1'
         r['modules'] = modules()
-        r['stats'] = budget.stats()
         r['seal'] = digest(r)
         human = page(model, r)
         args.out.mkdir(exist_ok=False, parents=True)

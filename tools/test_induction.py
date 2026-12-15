@@ -143,6 +143,33 @@ class ReadingGroup(unittest.TestCase):
         with self.assertRaises(Limit):
             solve(self.m, Budget(work=4))
 
+    def test_loss_by_self_or_required(self):
+        m = dict(source='第一次可以运行。', facts={'x': '完成过'}, initial=[],
+                 actions={'go': dict(text='运行', anchor='运行', set=['x'], clear=[])},
+                 examples=[dict(id='a', quote='第一次可以运行', trace=['go'], status='given', allow=True)])
+        changes = solve(m, Budget())['potential_losses']
+        self.assertEqual([(c['action'], c['fails_required'], len(c['lose']), len(c['retain']))
+                          for c in changes], [('go', False, 1, 1)])
+        m['actions']['add'] = dict(m['actions']['go'], fixed=True)
+        m['actions']['go'].update(set=[], requires=['!x'])
+        loss, = solve(m, Budget())['potential_losses']
+        self.assertEqual((loss['action'], loss['post'], loss['fails_required']), ('add', ['x'], True))
+        self.assertIsNone(loss['after'])
+
+    def test_source_and_matching_budget(self):
+        from learn_rules import check_quote
+        for text in ('可以办吗？', '可以办?', '可以办吧。'):
+            with self.assertRaises(ValueError):
+                check_quote(text, '可以办', Budget())
+        with self.assertRaises(Limit):
+            check_quote('可以办。可以办。可以办。', '可以办', Budget(work=2))
+        b = Budget()
+        before = solve(self.m, b, implications=False)
+        self.m['examples'].append(dict(self.m['examples'][-1], id='soft', status='assumed'))
+        after = Budget()
+        solve(self.m, after, implications=False)
+        self.assertGreaterEqual(after.used - b.used, 1 + len(before['worlds']))
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
