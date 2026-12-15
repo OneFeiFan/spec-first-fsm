@@ -1,0 +1,15 @@
+{
+  "source": "我们婚纱店的套餐含十二张精修，客人可以在相册里自己选片、换片。修片师从选中的照片里领活，修好就发给客人。",
+  "count": 12,
+  "unit": "张",
+  "quantity": "十二张精修",
+  "actions": {
+    "select": {
+      "quote": "自己选片",
+      "verb": "选择",
+      "granularity": "unit"
+    }
+  },
+  "extra": "select",
+  "observations": []
+}

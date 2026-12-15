@@ -1,0 +1,14 @@
+{
+  "starta": "self",
+  "firsta": "self",
+  "lasta": "self",
+  "startb": "self",
+  "firstb": "self",
+  "lastb": "self",
+  "startc": "self",
+  "firstc": "self",
+  "lastc": "self",
+  "refill": "outside",
+  "cancelQueued": "outside",
+  "cancelPaused": "outside"
+}

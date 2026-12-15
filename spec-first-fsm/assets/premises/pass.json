@@ -1,0 +1,20 @@
+{
+  "source": "我们游船卖四人套票，一张套票给一个登船码，码头扫码放人上船。开船前有人来不了，买票的能按人头退钱。",
+  "count": 4,
+  "unit": "人",
+  "quantity": "四人套票",
+  "actions": {
+    "board": {
+      "quote": "扫码放人上船",
+      "verb": "登船",
+      "granularity": "open",
+      "credential": "一个登船码"
+    },
+    "refund": {
+      "quote": "按人头退钱",
+      "verb": "退钱",
+      "granularity": "unit"
+    }
+  },
+  "observations": []
+}

@@ -1,0 +1,664 @@
+{
+  "name": "按固定先后浇水，保留中断进度，B为手动，A为可取消的今日定时",
+  "groups": {
+    "controller": {
+      "total": 1,
+      "places": [
+        "free",
+        "aLock",
+        "bLock",
+        "cLock"
+      ]
+    },
+    "sensor": {
+      "total": 1,
+      "places": [
+        "normal",
+        "dry",
+        "returned"
+      ]
+    },
+    "a": {
+      "total": 1,
+      "places": [
+        "aQ",
+        "aFull",
+        "aHalf",
+        "aDone",
+        "aCancel"
+      ]
+    },
+    "b": {
+      "total": 1,
+      "places": [
+        "bQ",
+        "bFull",
+        "bHalf",
+        "bDone"
+      ]
+    },
+    "c": {
+      "total": 2,
+      "places": [
+        "cQ",
+        "cFull",
+        "cHalf",
+        "cDone"
+      ]
+    }
+  },
+  "starts": [
+    {
+      "free": 1,
+      "aLock": 0,
+      "bLock": 0,
+      "cLock": 0,
+      "normal": 1,
+      "dry": 0,
+      "returned": 0,
+      "aQ": 1,
+      "aFull": 0,
+      "aHalf": 0,
+      "aDone": 0,
+      "aCancel": 0,
+      "bQ": 1,
+      "bFull": 0,
+      "bHalf": 0,
+      "bDone": 0,
+      "cQ": 2,
+      "cFull": 0,
+      "cHalf": 0,
+      "cDone": 0
+    }
+  ],
+  "definitions": {
+    "water": [
+      "eq",
+      "$dry",
+      0
+    ],
+    "aEnd": [
+      "or",
+      [
+        "gt",
+        "$aDone",
+        0
+      ],
+      [
+        "gt",
+        "$aCancel",
+        0
+      ]
+    ]
+  },
+  "visible": [
+    "free",
+    "aLock",
+    "bLock",
+    "cLock",
+    "normal",
+    "dry",
+    "returned",
+    "aQ",
+    "aFull",
+    "aHalf",
+    "aDone",
+    "aCancel",
+    "bQ",
+    "bFull",
+    "bHalf",
+    "bDone",
+    "cQ",
+    "cFull",
+    "cHalf",
+    "cDone"
+  ],
+  "safety": {
+    "aAgreement": [
+      "eq",
+      [
+        "add",
+        "$aFull",
+        "$aHalf"
+      ],
+      "$aLock"
+    ],
+    "bAgreement": [
+      "eq",
+      [
+        "add",
+        "$bFull",
+        "$bHalf"
+      ],
+      "$bLock"
+    ],
+    "cAgreement": [
+      "eq",
+      [
+        "add",
+        "$cFull",
+        "$cHalf"
+      ],
+      "$cLock"
+    ],
+    "capacity": [
+      "le",
+      [
+        "add",
+        [
+          "add",
+          "$aFull",
+          "$aHalf"
+        ],
+        [
+          "add",
+          "$bFull",
+          "$bHalf"
+        ],
+        [
+          "add",
+          "$cFull",
+          "$cHalf"
+        ]
+      ],
+      1
+    ],
+    "manualAfterPlan": [
+      "implies",
+      [
+        "gt",
+        "$bDone",
+        0
+      ],
+      "?aEnd"
+    ],
+    "tailAfterManual": [
+      "implies",
+      [
+        "gt",
+        "$cDone",
+        0
+      ],
+      [
+        "gt",
+        "$bDone",
+        0
+      ]
+    ]
+  },
+  "goal": [
+    "and",
+    "?aEnd",
+    [
+      "gt",
+      "$bDone",
+      0
+    ],
+    [
+      "eq",
+      "$cDone",
+      2
+    ],
+    [
+      "gt",
+      "$free",
+      0
+    ]
+  ],
+  "handlers": {
+    "controller": {
+      "starta": [
+        {
+          "if": [
+            "and",
+            "?water",
+            [
+              "gt",
+              "$free",
+              0
+            ]
+          ],
+          "delta": {
+            "free": -1,
+            "aLock": 1
+          }
+        }
+      ],
+      "firsta": [
+        {
+          "if": [
+            "and",
+            [
+              "gt",
+              "$aLock",
+              0
+            ],
+            "?water"
+          ],
+          "delta": {}
+        }
+      ],
+      "lasta": [
+        {
+          "if": [
+            "and",
+            [
+              "gt",
+              "$aLock",
+              0
+            ],
+            "?water"
+          ],
+          "delta": {
+            "aLock": -1,
+            "free": 1
+          }
+        }
+      ],
+      "startb": [
+        {
+          "if": [
+            "and",
+            "?water",
+            [
+              "gt",
+              "$free",
+              0
+            ],
+            "?aEnd"
+          ],
+          "delta": {
+            "free": -1,
+            "bLock": 1
+          }
+        }
+      ],
+      "firstb": [
+        {
+          "if": [
+            "and",
+            [
+              "gt",
+              "$bLock",
+              0
+            ],
+            "?water"
+          ],
+          "delta": {}
+        }
+      ],
+      "lastb": [
+        {
+          "if": [
+            "and",
+            [
+              "gt",
+              "$bLock",
+              0
+            ],
+            "?water"
+          ],
+          "delta": {
+            "bLock": -1,
+            "free": 1
+          }
+        }
+      ],
+      "startc": [
+        {
+          "if": [
+            "and",
+            "?water",
+            [
+              "gt",
+              "$free",
+              0
+            ],
+            "?aEnd",
+            [
+              "gt",
+              "$bDone",
+              0
+            ]
+          ],
+          "delta": {
+            "free": -1,
+            "cLock": 1
+          }
+        }
+      ],
+      "firstc": [
+        {
+          "if": [
+            "and",
+            [
+              "gt",
+              "$cLock",
+              0
+            ],
+            "?water"
+          ],
+          "delta": {}
+        }
+      ],
+      "lastc": [
+        {
+          "if": [
+            "and",
+            [
+              "gt",
+              "$cLock",
+              0
+            ],
+            "?water"
+          ],
+          "delta": {
+            "cLock": -1,
+            "free": 1
+          }
+        }
+      ],
+      "cancelPaused": [
+        {
+          "if": [
+            "gt",
+            "$aLock",
+            0
+          ],
+          "delta": {
+            "aLock": -1,
+            "free": 1
+          }
+        }
+      ]
+    },
+    "sensor": {
+      "firsta": [
+        {
+          "if": [
+            "gt",
+            "$normal",
+            0
+          ],
+          "delta": {}
+        },
+        {
+          "if": [
+            "gt",
+            "$normal",
+            0
+          ],
+          "delta": {
+            "normal": -1,
+            "dry": 1
+          }
+        }
+      ],
+      "refill": [
+        {
+          "if": [
+            "gt",
+            "$dry",
+            0
+          ],
+          "delta": {
+            "dry": -1,
+            "returned": 1
+          }
+        }
+      ]
+    },
+    "a": {
+      "starta": [
+        {
+          "if": [
+            "gt",
+            "$aQ",
+            0
+          ],
+          "delta": {
+            "aQ": -1,
+            "aFull": 1
+          }
+        }
+      ],
+      "firsta": [
+        {
+          "if": [
+            "gt",
+            "$aFull",
+            0
+          ],
+          "delta": {
+            "aFull": -1,
+            "aHalf": 1
+          }
+        }
+      ],
+      "lasta": [
+        {
+          "if": [
+            "gt",
+            "$aHalf",
+            0
+          ],
+          "delta": {
+            "aHalf": -1,
+            "aDone": 1
+          }
+        }
+      ],
+      "cancelQueued": [
+        {
+          "if": [
+            "gt",
+            "$aQ",
+            0
+          ],
+          "delta": {
+            "aQ": -1,
+            "aCancel": 1
+          }
+        }
+      ],
+      "cancelPaused": [
+        {
+          "if": [
+            "and",
+            [
+              "gt",
+              "$dry",
+              0
+            ],
+            [
+              "gt",
+              "$aHalf",
+              0
+            ]
+          ],
+          "delta": {
+            "aHalf": -1,
+            "aCancel": 1
+          }
+        }
+      ]
+    },
+    "b": {
+      "startb": [
+        {
+          "if": [
+            "gt",
+            "$bQ",
+            0
+          ],
+          "delta": {
+            "bQ": -1,
+            "bFull": 1
+          }
+        }
+      ],
+      "firstb": [
+        {
+          "if": [
+            "gt",
+            "$bFull",
+            0
+          ],
+          "delta": {
+            "bFull": -1,
+            "bHalf": 1
+          }
+        }
+      ],
+      "lastb": [
+        {
+          "if": [
+            "gt",
+            "$bHalf",
+            0
+          ],
+          "delta": {
+            "bHalf": -1,
+            "bDone": 1
+          }
+        }
+      ]
+    },
+    "c": {
+      "startc": [
+        {
+          "if": [
+            "gt",
+            "$cQ",
+            0
+          ],
+          "delta": {
+            "cQ": -1,
+            "cFull": 1
+          }
+        }
+      ],
+      "firstc": [
+        {
+          "if": [
+            "gt",
+            "$cFull",
+            0
+          ],
+          "delta": {
+            "cFull": -1,
+            "cHalf": 1
+          }
+        }
+      ],
+      "lastc": [
+        {
+          "if": [
+            "gt",
+            "$cHalf",
+            0
+          ],
+          "delta": {
+            "cHalf": -1,
+            "cDone": 1
+          }
+        }
+      ]
+    }
+  },
+  "channels": {
+    "starta": {
+      "duration": 0,
+      "participants": [
+        "controller",
+        "a"
+      ]
+    },
+    "firsta": {
+      "duration": 5,
+      "participants": [
+        "a",
+        "controller",
+        "sensor"
+      ]
+    },
+    "lasta": {
+      "duration": 5,
+      "participants": [
+        "controller",
+        "a"
+      ]
+    },
+    "startb": {
+      "duration": 0,
+      "participants": [
+        "controller",
+        "b"
+      ]
+    },
+    "firstb": {
+      "duration": 5,
+      "participants": [
+        "b",
+        "controller"
+      ]
+    },
+    "lastb": {
+      "duration": 5,
+      "participants": [
+        "controller",
+        "b"
+      ]
+    },
+    "startc": {
+      "duration": 0,
+      "participants": [
+        "controller",
+        "c"
+      ]
+    },
+    "firstc": {
+      "duration": 5,
+      "participants": [
+        "c",
+        "controller"
+      ]
+    },
+    "lastc": {
+      "duration": 5,
+      "participants": [
+        "controller",
+        "c"
+      ]
+    },
+    "refill": {
+      "duration": 2,
+      "participants": [
+        "sensor"
+      ]
+    },
+    "cancelQueued": {
+      "duration": 0,
+      "participants": [
+        "a"
+      ]
+    },
+    "cancelPaused": {
+      "duration": 0,
+      "participants": [
+        "a",
+        "controller"
+      ]
+    }
+  },
+  "pairs": [
+    [
+      "starta",
+      "cancelQueued"
+    ],
+    [
+      "cancelPaused",
+      "refill"
+    ]
+  ]
+}

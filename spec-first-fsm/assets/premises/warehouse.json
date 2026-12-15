@@ -1,0 +1,75 @@
+{
+  "source": "仓库按单拣货，复核以后能装车。没拣好不能装车。同一单不能装两次。",
+  "facts": {
+    "picked": "已拣好",
+    "checked": "已复核",
+    "loaded": "已装车"
+  },
+  "initial": [],
+  "actions": {
+    "pick": {
+      "text": "按单拣货",
+      "anchor": "拣货",
+      "set": [
+        "picked"
+      ],
+      "clear": [],
+      "fixed": true
+    },
+    "check": {
+      "text": "复核",
+      "anchor": "复核",
+      "set": [
+        "checked"
+      ],
+      "clear": [],
+      "fixed": true,
+      "requires": [
+        "picked"
+      ]
+    },
+    "load": {
+      "text": "装车",
+      "anchor": "装车",
+      "set": [
+        "loaded"
+      ],
+      "clear": [],
+      "risk": 3
+    }
+  },
+  "examples": [
+    {
+      "id": "full",
+      "quote": "复核以后能装车",
+      "trace": [
+        "pick",
+        "check",
+        "load"
+      ],
+      "allow": true,
+      "status": "given"
+    },
+    {
+      "id": "empty",
+      "quote": "没拣好不能装车",
+      "trace": [
+        "load"
+      ],
+      "allow": false,
+      "status": "given"
+    },
+    {
+      "id": "once",
+      "quote": "同一单不能装两次",
+      "trace": [
+        "pick",
+        "check",
+        "load",
+        "load"
+      ],
+      "allow": false,
+      "status": "given"
+    }
+  ]
+}

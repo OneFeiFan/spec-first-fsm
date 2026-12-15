@@ -1,0 +1,47 @@
+{
+  "basis": "假设一套供讨论的办公室领用记录。先核对同一版本的资料能否重复领。",
+  "stage": "prior",
+  "decision": "能否再领一份",
+  "fields": {
+    "supply": {
+      "meaning": "当前有库存",
+      "use": "known"
+    },
+    "today": {
+      "meaning": "今天领过",
+      "use": "candidate"
+    },
+    "edition": {
+      "meaning": "领过同一版",
+      "use": "candidate"
+    },
+    "stamp": {
+      "meaning": "受理之后的回执",
+      "use": "unavailable"
+    }
+  },
+  "records": [
+    {
+      "id": "0",
+      "source": "假设中的两笔领用",
+      "values": {
+        "supply": true,
+        "today": false,
+        "edition": false,
+        "stamp": true
+      },
+      "outcome": true
+    },
+    {
+      "id": "1",
+      "source": "假设中的两笔领用",
+      "values": {
+        "supply": true,
+        "today": true,
+        "edition": true,
+        "stamp": false
+      },
+      "outcome": false
+    }
+  ]
+}

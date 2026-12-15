@@ -1,0 +1,36 @@
+{
+  "source": "我们干洗店想让一家人共用一张次卡，收衣服时一件扣一次。还没开洗的衣服能撤回，扣的次数也得退。",
+  "pair": "假设一次交了两件，同一单，均已扣次。此次只看各件的开洗与撤回。",
+  "initial": "received",
+  "states": {
+    "received": "已扣次，还没开洗",
+    "washing": "开洗，不再能撤",
+    "withdrawn": "衣服撤回，退一次"
+  },
+  "actions": {
+    "wash": {
+      "quote": "开洗",
+      "verb": "这一件开始洗",
+      "changes": {
+        "received": "washing"
+      }
+    },
+    "withdraw": {
+      "quote": "撤回",
+      "verb": "撤回并退一次",
+      "changes": {
+        "received": "withdrawn"
+      }
+    }
+  },
+  "observations": [],
+  "promises": [
+    {
+      "reason": "演练前提。已经收下的两件如果都未撤，应当能分别开洗。",
+      "pair": [
+        "washing",
+        "washing"
+      ]
+    }
+  ]
+}

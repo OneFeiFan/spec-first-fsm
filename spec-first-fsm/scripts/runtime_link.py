@@ -1,0 +1,76 @@
+"""Match V8 ranges to audited bundle declarations. Source links use export names, not guessed name similarity."""
+from pathlib import Path
+import argparse,json,sys
+from collections import defaultdict
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from spec_only import digest,require,canonical
+from contrast import read,sha
+
+def bind(root,record,static,sample):
+    here=Path(__file__).resolve().parent
+    require(sha(here/'source_flow.mjs')==static['mapper'] and
+            sha(here/'local_coverage.mjs')==sample['collector'],'工具版本不符')
+    matches=[k for k,x in record['outputs'].items() if x.get('entry') and x['sha256']==sample['sha256']]
+    require(len(matches)==1 and not record['issues'],'构建入口不唯一或构建证据有缺口')
+    artifact=matches[0]
+    src=record['outputs'][artifact]['entry']
+    for name,x in {**record['inputs'],**record['outputs']}.items():
+        p=(root/name).resolve()
+        require(p.is_relative_to(root.resolve()) and sha(p)==x['sha256']==static['files'][name]['hash'],'模块或产物字节不匹配 '+name)
+    nodes=static['nodes']
+    source=static['files'][src]['exports']
+    output=static['files'][artifact]['exports']
+    names=defaultdict(list)
+    for k,x in nodes.items():
+        if x['file']==artifact and x['parent'] is not None:names[x['start'],x['end']].append(k)
+    executed=defaultdict(list)
+    uncertain=[]
+    markers=set()
+    traces=[]
+    for i,row in enumerate(sample['records']):
+        tag=canonical(row['tag'])
+        require(tag not in markers,'检查点标识重复')
+        markers.add(tag)
+        found=[]
+        for f in row['functions']:
+            start,end,n=f['spans'][0]
+            require(type(n) is int and n>0 and 0<=start<end,'缺少有效的函数执行范围')
+            choices=names[start,end]
+            if len(choices)!=1:
+                uncertain.append(dict(checkpoint=i,name=f['name'],range=[start,end]))
+                continue
+            fn=choices[0]
+            executed[fn].append(i)
+            found.append(fn)
+        traces.append(dict(tag=row['tag'],bundle_functions=sorted(set(found))))
+    public={}
+    def locate(point):
+        if not point or not point.get('target'):return None
+        fn=nodes[point['target']]
+        return dict(id=point['target'],name=fn['name'],file=fn['file'],line=fn['line'],column=fn['column'],
+                    static=point['status'],dependencies=point['modules'])
+    for key in sorted(set(source)|set(output)):
+        left=locate(source.get(key))
+        right=locate(output.get(key))
+        observed=executed.get(right['id'],[]) if right else []
+        status='unresolved'
+        if left and right:status='observed_function' if observed else 'not_seen'
+        if key not in source:status='bundle_only'
+        if key not in output:status='source_only'
+        aliases=sorted(n for n,x in output.items() if right and n!=key and x.get('target')==right['id'])
+        public[key]=dict(source=left,bundle=right,status=status,other_names=aliases,checkpoints=observed)
+    return dict(scope='函数范围完全重合才计命中。公开名用于跨文件索引，内部调用也可能到达同一函数。不能据此推断具体调用边、分支或权限已验证。',
+        input_hashes=dict(bundle=digest(record),static=digest(static),coverage=digest(sample),binder=sha(Path(__file__))),
+        output=artifact,source=src,public=public,seen=dict(executed),unresolved=uncertain,traces=traces)
+
+if __name__=='__main__':
+    ap=argparse.ArgumentParser(description=__doc__)
+    for name in ('root','static','sample','out'):ap.add_argument(name,type=Path)
+    a=ap.parse_args()
+    try:
+        raw=read(a.sample)
+        result=bind(a.root,read(a.root/'bundle.json'),read(a.static),raw.get('coverage',raw))
+        result['seal']=digest(result)
+        with a.out.open('x',encoding='utf8') as f:json.dump(result,f,ensure_ascii=False,indent=1)
+        print(len(result['public']),'exports',len(result['seen']),'identified functions',len(result['unresolved']),'unmatched samples')
+    except (OSError,ValueError,TypeError,AttributeError,KeyError,IndexError) as e:sys.exit('证据不足。'+str(e))

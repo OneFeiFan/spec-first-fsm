@@ -1,0 +1,177 @@
+{
+  "data": {
+    "id": "radio",
+    "opening": "我们电台把听众投来的祝福语交给编辑审核，过了审就照投稿先后念给大家听，听众还可以改词和撤稿。",
+    "turns": [
+      {
+        "id": "1",
+        "question": "补充",
+        "reply": "一改词就得重新审，旧稿也不能再念了。主持人开口前都可以撤。我们还想收几个人一起投的祝福，几位投稿人一起署名。"
+      },
+      {
+        "id": "2",
+        "question": "补充",
+        "reply": "几个人合投的事先放一放。改过的稿子照头一次投稿的时间排。以后有些祝福要提前录好再放，撤稿改成正式播出前都算数。"
+      }
+    ]
+  },
+  "axes": {
+    "moved": "甲因改词而改排后面",
+    "passed": "两份稿都过审",
+    "skip": "后投稿的乙先播",
+    "edit": "甲改过词",
+    "ready": "乙的录音先备好",
+    "choice": "是否等待甲的录音",
+    "pair": "讨论合投的做法",
+    "alias": "以联合署名的处理代问合投"
+  },
+  "rules": [
+    {
+      "id": "order",
+      "basis": [
+        {
+          "turn": "opening",
+          "quote": "过了审就照投稿先后念给大家听"
+        }
+      ],
+      "test": [
+        "implies",
+        [
+          "and",
+          "$passed",
+          [
+            "not",
+            "$moved"
+          ]
+        ],
+        [
+          "not",
+          "$skip"
+        ]
+      ],
+      "status": "given",
+      "replaces": []
+    },
+    {
+      "id": "hold",
+      "basis": [
+        {
+          "turn": "2",
+          "quote": "几个人合投的事先放一放"
+        }
+      ],
+      "test": "$pair",
+      "status": "defer",
+      "replaces": []
+    },
+    {
+      "id": "original",
+      "basis": [
+        {
+          "turn": "2",
+          "quote": "改过的稿子照头一次投稿的时间排"
+        }
+      ],
+      "test": [
+        "implies",
+        "$edit",
+        [
+          "not",
+          "$moved"
+        ]
+      ],
+      "status": "given",
+      "replaces": []
+    }
+  ],
+  "questions": {
+    "skip": {
+      "scene": "假如先投的甲改过词，两份稿均已过审。乙录好了，甲的新录音还没做好。",
+      "ask": "先放乙吗？",
+      "yes": "先放乙",
+      "no": "仍先播甲",
+      "test": "$skip",
+      "risk": 2,
+      "when": [
+        "and",
+        "$edit",
+        "$ready",
+        "$passed"
+      ],
+      "effects": [
+        "$skip",
+        [
+          "not",
+          "$skip"
+        ]
+      ]
+    },
+    "bad_reason": {
+      "scene": "假如先投的甲改过词，两份稿均已过审。乙录好了，甲的新录音还没做好。",
+      "ask": "甲要等录音做好吗？",
+      "yes": "等甲录好，先播乙",
+      "no": "等不到就现场念甲",
+      "test": "$choice",
+      "risk": 2,
+      "when": [
+        "and",
+        "$edit",
+        "$ready",
+        "$passed"
+      ],
+      "effects": [
+        [
+          "and",
+          "$choice",
+          "$skip"
+        ],
+        [
+          "and",
+          [
+            "not",
+            "$choice"
+          ],
+          [
+            "not",
+            "$skip"
+          ]
+        ]
+      ]
+    },
+    "wait": {
+      "scene": "假如先投的甲改过词，两份稿均已过审。乙录好了，甲的新录音还没做好。",
+      "ask": "甲的录音没做好，到了播出时间怎么办？",
+      "yes": "等录好再按原顺序播",
+      "no": "允许现场念甲，先后照旧",
+      "test": "$choice",
+      "risk": 2,
+      "when": [
+        "and",
+        "$edit",
+        "$ready",
+        "$passed"
+      ],
+      "effects": [
+        [
+          "and",
+          "$choice",
+          [
+            "not",
+            "$skip"
+          ]
+        ],
+        [
+          "and",
+          [
+            "not",
+            "$choice"
+          ],
+          [
+            "not",
+            "$skip"
+          ]
+        ]
+      ]
+    }
+  }
+}

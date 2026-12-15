@@ -1,0 +1,66 @@
+{
+  "source": "我们影楼一单有好几张照片，客人同意后，店员就能挑片排好日子发到作品墙上。客人随时能撤回授权。",
+  "facts": {
+    "yes": "授权有效",
+    "booked": "原排期仍然有效",
+    "live": "这张照片在作品墙上可见"
+  },
+  "initial": [],
+  "actions": {
+    "grant": {
+      "say": "客人同意这次展示",
+      "quote": "客人同意",
+      "needs": [],
+      "adds": [
+        "yes"
+      ],
+      "loses": [],
+      "unless": [
+        "yes"
+      ]
+    },
+    "plan": {
+      "say": "店员为这张照片排好日期",
+      "quote": "排好日子",
+      "needs": [
+        "yes"
+      ],
+      "adds": [
+        "booked"
+      ],
+      "loses": [],
+      "unless": [
+        "booked",
+        "live"
+      ]
+    },
+    "post": {
+      "say": "到了排期，照片已发到作品墙",
+      "quote": "发到作品墙上",
+      "needs": [
+        "yes",
+        "booked"
+      ],
+      "adds": [
+        "live"
+      ],
+      "loses": [
+        "booked"
+      ],
+      "unless": []
+    },
+    "undo": {
+      "say": "客人撤回授权",
+      "quote": "撤回授权",
+      "needs": [
+        "yes"
+      ],
+      "adds": [],
+      "loses": [
+        "yes"
+      ],
+      "unless": []
+    }
+  },
+  "observations": []
+}
