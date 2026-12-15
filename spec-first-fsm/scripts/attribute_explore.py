@@ -207,6 +207,11 @@ def evidence_routes(m, rows, worlds, recs, options, b):
     routes = []
     if not options:
         return routes
+    b.check(len(worlds) * len(options))
+    current = {w['id']: tuple(w['decisions'][i] for i in options) for w in worlds}
+    groups = set(current.values())
+    if len(groups) < 2:
+        return routes
     for sample in m['records']:
         item = recs[sample['id']]
         for field in item['unknown']:
@@ -215,25 +220,34 @@ def evidence_routes(m, rows, worlds, recs, options, b):
                 b.check(len(item['completions']) + 1)
                 choices = [i for i in item['completions'] if (field in rows[i]) == value]
                 b.check(len(worlds) * (len(choices) + len(options) + 1))
-                keep = [w for w in worlds if any(w['decisions'][i] == sample['outcome'] for i in choices)]
-                outcomes = {w['decisions'][i] for w in keep for i in options}
-                require(outcomes, '历史补证分支缺少见证')
-                branches.append(dict(value=value, remaining=len(keep), outcomes=sorted(outcomes),
-                                     witnesses={str(v): next(w['id'] for w in keep if
-                                         any(w['decisions'][i] == v for i in options)) for v in outcomes}))
+                keep, witnesses = [], {}
+                for w in worlds:
+                    prior = next((i for i in choices if w['decisions'][i] == sample['outcome']), None)
+                    if prior is None:
+                        continue
+                    keep.append(w['id'])
+                    for i in options:
+                        outcome = w['decisions'][i]
+                        if outcome not in witnesses:
+                            witnesses[outcome] = dict(world=w['id'], record_index=prior, case_index=i)
+                require(witnesses, '历史补证分支缺少见证')
+                branches.append(dict(value=value, remaining=len(keep), outcomes=sorted(witnesses),
+                                     case_profiles=len({current[k] for k in keep}),
+                                     witnesses={str(v): x for v, x in witnesses.items()}))
             useful = sum(len(x['outcomes']) == 1 for x in branches)
             worst = max(x['remaining'] for x in branches)
-            if useful or worst < len(worlds):
+            worst_cases = max(x['case_profiles'] for x in branches)
+            if useful or worst_cases < len(groups):
                 routes.append(dict(record=sample['id'], field=field, branches=branches,
-                                   settles=useful, worst=worst))
-    return sorted(routes, key=lambda x: (-x['settles'], x['worst'], x['record'], x['field']))
+                                   settles=useful, worst=worst, worst_cases=worst_cases))
+    return sorted(routes, key=lambda x: (-x['settles'], x['worst_cases'], x['record'], x['field']))
 
 
-def explore(m, rows, worlds, completions, width, b):
+def explore(m, rows, worlds, width, b):
     """Supported but unconfirmed universal implications, with a refuting example.
 
-    A record supports a premise only if all of its still possible completions
-    have these attributes. It cannot turn an unknown condition into evidence.
+    Only attributes explicitly present in a record count as direct support.
+    Facts implied by the grammar must not be used as independent evidence.
     """
     attrs = sorted(m['attributes'])
     candidate_masks = [mask_of(i for i, val in enumerate(w['decisions']) if val) for w in worlds]
@@ -251,7 +265,7 @@ def explore(m, rows, worlds, completions, width, b):
                 for outcome in (True, False):
                     b.check(len(m['records']) + len(result) + 1)
                     support = [r['id'] for r in m['records']
-                               if r['outcome'] == outcome and not completions[r['id']] & ~extent]
+                               if r['outcome'] == outcome and when.items() <= r['known'].items()]
                     if not support:
                         continue
                     if any(x['then'] == outcome and x['when'].items() <= when.items() for x in result):
@@ -299,8 +313,8 @@ def solve(m, b, *, width=2, branches=2):
     records = summarize_records(m, rows, completions, b)
     decision, questions = classify(m, rows, worlds, b)
     evidence = (evidence_routes(m, rows, worlds, records, decision['rows'], b)
-                if len(decision.get('possible', [])) > 1 else [])
-    detail = explore(m, rows, worlds, completions, width, b)
+                if decision['kind'] == 'policy' else [])
+    detail = explore(m, rows, worlds, width, b)
     for q in questions:
         b.check(len(detail['candidates']) + 1)
         q['tests'] = [i for i, rule in enumerate(detail['candidates'])
@@ -340,8 +354,15 @@ def evidence_page(m, r):
     lines = ['# 先查什么记录', '']
     if r['status'] != 'conditional':
         return '\n'.join([*lines, r['reason'], ''])
+    kind = r['case']['kind']
+    if kind != 'policy':
+        reason = {'same': '本例各套解释给出相同结果。',
+                  'impossible': '先复核排除本例的依据。',
+                  'mixed': '先核实本次缺少的事实，缩小这次的情境后再判断。',
+                  'facts': '先核实本次缺少的事实，当前分歧不需要另定规则。'}[kind]
+        return '\n'.join([*lines, reason + '本轮未筛选旧记录。', ''])
     if not r['evidence']:
-        return '\n'.join([*lines, '在给出的记录中，没有找到单独查一项就能确定本例或无论答案如何都能缩小候选的办法。', ''])
+        return '\n'.join([*lines, '未找到单独核实旧记录中的一个字段就有机会决定本例的办法。', ''])
     route = r['evidence'][0]
     rec = next(x for x in m['records'] if x['id'] == route['record'])
     lines.extend(['如果有独立记录可查，先看“' + rec['quote'] + '”这次。', ''])

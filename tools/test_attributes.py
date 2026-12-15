@@ -80,8 +80,7 @@ class PartialRecords(unittest.TestCase):
         self.assertEqual(now['records']['qiu']['model_only'], {'key': True})
         self.assertEqual(now['questions'], [])
 
-    def test_narrow_language_not_business_policy(self):
-        # With small enough grammar there is no evidence of a dispute.
+    def test_same_facts_match(self):
         m = self.m
         m['records'][0]['known']['key'] = False
         m['records'][0]['quote'] = '小邱也明确没带钥匙'
@@ -91,6 +90,21 @@ class PartialRecords(unittest.TestCase):
         self.assertEqual(r['case']['possible'], [True])
         self.assertFalse(r['questions'] or r['evidence'])
         self.assertFalse(r['adopted'])
+
+    def test_grammar_does_not_create_its_own_support(self):
+        m = dict(source='教学判例。', attributes={k: [k, '非' + k] for k in 'abcd'},
+                 ask=dict(anchor='判例', question='准吗？', yes='允许', no='拒绝'),
+                 rules=[], records=[dict(id='u', quote='判例', known={}, outcome=True)],
+                 case=dict(quote='判例', known={}))
+        for s in ('0000', '0011', '0101', '0110'):
+            values = dict(zip('abcd', (x == '1' for x in s)))
+            m['records'].append(dict(id=s, quote='判例', known=values, outcome=False))
+        for width, total, inferred in ((2, 7, {'a': True}), (3, 23, {})):
+            r = solve(m, Budget(), width=width, branches=1)
+            self.assertEqual(len(r['worlds']), total)
+            self.assertEqual(r['records']['u']['model_only'], inferred)
+            self.assertFalse(any('u' in x['support'] and x['when']
+                                 for x in r['implications']['candidates']))
 
     def test_forbidden_is_not_impossible(self):
         query = self.m['case']['known']
@@ -115,6 +129,36 @@ class PartialRecords(unittest.TestCase):
         self.m['records'][0]['known']['key'] = None
         with self.assertRaises(ValueError):
             solve(self.m, Budget())
+
+    def test_prefer_local_facts_and_show_actual_witness(self):
+        m = dict(source='条件甲可以申请。旧件获准。本次办理。',
+                 attributes={'a': ['是甲', '非甲']},
+                 ask=dict(anchor='申请', question='申请能过吗？', yes='允许', no='拒绝'),
+                 rules=[], records=[dict(id='prior', quote='旧件获准', known={}, outcome=True)],
+                 case=dict(quote='本次办理', known={'a': True}))
+        r = solve(m, Budget())
+        worlds = {w['id']: w for w in r['worlds']}
+        for branch in r['evidence'][0]['branches']:
+            for outcome, example in branch['witnesses'].items():
+                w = worlds[example['world']]
+                i = example['record_index']
+                self.assertEqual('a' in r['contexts'][i], branch['value'])
+                self.assertTrue(w['decisions'][i])
+                self.assertEqual(str(w['decisions'][example['case_index']]), outcome)
+        m['attributes']['b'] = ['乙', '非乙']
+        m['records'][0]['known']['a'] = True
+        m['case']['known']['a'] = False
+        m['rules'] = [dict(id=str(x), quote='条件甲', when=dict(a=False, b=x), then=x)
+                      for x in (True, False)]
+        for expected in ['facts', 'same', 'impossible']:
+            r = solve(m, Budget())
+            self.assertEqual(r['case']['kind'], expected)
+            self.assertFalse(r['evidence'])
+            self.assertIn('未筛选旧记录', evidence_page(m, r))
+            if expected == 'facts':
+                m['case']['known']['b'] = True
+            else:
+                m['rules'].append(dict(id='ban', quote='条件甲', when=dict(a=False), then=None))
 
 
 if __name__ == '__main__':
