@@ -5,7 +5,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from spec_only import keys,require,label,digest,unique
 from contrast import read,sha
 
-PENDING=r'先(?:别|不|不要|暂不)(?:做?决[定策]|定[下来]?|拍板|确认|选|处理|下结论)|暂(?:缓|时?不定|时?不确认|时?搁置)|等[我他她]?想想|(?:回头|以后|稍后|改天|下次)再[说定议看]|还没(?:定|想好|决定)|待(?:确认|讨论)|再商量'
+HOLD=r'先(?:别|不|不要|暂不)(?:做?决[定策]|定[下来]?|拍板|确认|选|处理|下结论)|暂(?:缓|时?不定|时?不确认|时?搁置)|等[我他她]?想想|(?:回头|以后|稍后|改天|下次)再[说定议看]|再商量'
+PENDING=HOLD+r'|还没(?:定|想好|决定)|待(?:确认|讨论)'
 HESITANT=r'应该|可能|大概|好像|我猜|似乎|没想好|不确定|听说|据说|拿不准|没把握|没定|没想过|再议|吧[。，？！!?]?$'
 CUES={
  '条件或例外':r'只[有要]|除非|要是|如果|(?<!假)如遇|但是|不过|特殊|单独|例外|(?<!刚)才|前提|除了|除外|的情况',
@@ -23,7 +24,41 @@ def clause(text,start,end):
     left='' if re.match(mark,text[start]) else re.split(mark,text[:start])[-1]
     right='' if re.match(mark,text[end-1]) else re.split(mark,text[end:])[0]
     return left+text[start:end]+right
+
+# Keep trailing question marks with the clause they qualify. Match only the
+# body for overlap, so a quote starting at a comma cannot inherit earlier doubt.
+_CLAUSE=re.compile(r'([^，。；？！,;?!.\r\n]+)[！!？?]*')
+_IMPOSSIBLE=re.compile(r'(?<![不没非未])(?<!不是)(?<!没有)(?<!未必)(?<!不能)不可能(?![不没非未])')
+_PAUSE=re.compile(r'(?<![不没非别])(?<!不是)(?<!不要)(?<!不能)(?<!无需)(?:'+HOLD+r')')
+
+def _fragments(text,quote):
+    """Yield the quote and each clause touched by any occurrence, including overlaps."""
+    pos=text.find(quote)
+    require(quote and pos>=0,'需要原话中的非空连续引文')
+    yield quote
+    for part in _CLAUSE.finditer(text):
+        if pos+len(quote)<=part.start():
+            # A later occurrence can start before this clause and extend into it.
+            pos=text.find(quote,part.start()-len(quote)+1)
+            if pos<0:break
+        if pos<part.end(1):
+            yield part.group()
+
+def _doubt(fragment):
+    return bool(re.search(r'[？?]',fragment)) or tentative_text(_IMPOSSIBLE.sub('不…',fragment.rstrip('！!')))
+
+def tentative_quote(text,quote) -> bool:
+    """Flag visible uncertainty cues. Meaning and the scope of negation still require review."""
+    return any(_doubt(part) for part in _fragments(text,quote))
+
+def _explicit_hold(facts,refs):
+    # A user can pause a question. Merely labelling an uncertain answer "defer" cannot do so.
+    return bool(_PAUSE.search(refs[0]['quote'])) and not any(
+        _doubt(_PAUSE.sub('…',part)) for ref in refs
+        for part in _fragments(facts[ref['turn']]['original'],ref['quote']))
+
 KINDS={'stated','uncertain','reported','outside','scope','proposal','withdraw','defer','context'}
+DECISIONS=('stated','outside','scope')
 def prefix(data,n=None):
     keys(data,'id opening turns')
     require(label(data['id']) and label(data['opening']) and isinstance(data['turns'],list),'需要原始要求和按顺序的回答')
@@ -52,7 +87,7 @@ def verify_record(record):
 def make(data,annot,previous=None,*,archive=None):
     keys(annot,'claims questions','followup compatible')
     require(isinstance(annot['claims'],list) and isinstance(annot['questions'],list),'声明和问题需要按顺序写入')
-    facts=intake(data)
+    facts=intake(prefix(data))
     ids=list(facts)
     old=[]
     if previous:
@@ -65,6 +100,7 @@ def make(data,annot,previous=None,*,archive=None):
     replaced={}
     covered=set()
     origins={}
+    doubtful=set()
     for i,item in enumerate(annot['claims']):
         keys(item,'id turn quote topic kind statement','replaces also')
         cid=item['id']
@@ -88,8 +124,16 @@ def make(data,annot,previous=None,*,archive=None):
         require(item['kind']!='withdraw' or prior,'撤回应指明范围')
         require(not prior or item['kind'] in ('withdraw','stated','outside','scope','defer'),
                 '猜测、转述或不确定的说法不能自动替代原有条件')
+        if item['kind'] in (*DECISIONS,'withdraw') and any(
+                tentative_quote(facts[o['turn']]['original'],o['quote']) for o in origins[cid]):
+            doubtful.add(cid)
+        if item['kind']=='defer' and not _explicit_hold(facts,origins[cid]):
+            doubtful.add(cid)
+        require(not prior or cid not in doubtful,'未定的引文不能撤回或替代已有声明')
         for key in prior:
             require(key in active and table[key]['topic']==item['topic'],'只能精确替代同一问题上尚有效的声明')
+            require(item['kind']!='defer' or active[key]['kind'] not in DECISIONS,
+                    '暂缓不能撤销已确认的决定')
             del active[key]
             replaced[key]=cid
         table[cid]=item
@@ -98,13 +142,13 @@ def make(data,annot,previous=None,*,archive=None):
     by_topic={}
     for key,row in active.items():
         if row['kind']!='context':by_topic.setdefault(row['topic'],[]).append(key)
-    conflicts={k:v for k,v in by_topic.items() if sum(active[a]['kind'] in ('stated','outside','scope') for a in v)>1}
+    conflicts={k:v for k,v in by_topic.items() if sum(active[a]['kind'] in DECISIONS for a in v)>1}
     compatible=annot.get('compatible',{})
     require(isinstance(compatible,dict),'请逐项说明为何可以并存')
     for topic,pair in compatible.items():
         keys(pair,'refs reason')
         require(topic in conflicts and pair['refs']==conflicts[topic] and label(pair['reason']) and
-                all(active[x]['kind']=='stated' for x in pair['refs']),'只能解释仍生效且均已明确的互补条件')
+                all(active[x]['kind']=='stated' and x not in doubtful for x in pair['refs']),'只能解释仍生效且均已明确的互补条件')
         del conflicts[topic]
     topics=set()
     prompts=set()
@@ -115,7 +159,7 @@ def make(data,annot,previous=None,*,archive=None):
         key=q['topic']
         symptom=normalize(q['question'])
         require(symptom and key not in topics and symptom not in prompts,'请合并重复问题')
-        require(not any(active[x]['kind'] in ('stated','outside','scope','defer') for x in by_topic.get(key,[]))
+        require(not any(active[x]['kind'] in (*DECISIONS,'defer') and x not in doubtful for x in by_topic.get(key,[]))
                 or key in conflicts,'不要重问明确给定、排除或暂缓的同一件事')
         require(isinstance(q['options'],list) and len(q['options'])>=2 and all(map(label,q['options'])) and
                 len({normalize(k) for k in q['options']})==len(q['options']),'备选做法必须有不同后果')
@@ -125,6 +169,7 @@ def make(data,annot,previous=None,*,archive=None):
     if previous:
         moves=annot.get('followup',{})
         earlier={q['topic']:q for q in previous['questions']}
+        new_turns={t['id'] for t in data['turns'][len(previous['data']['turns']):]}
         require(isinstance(moves,dict) and set(moves)<=set(earlier),'请按上次问题编号处理')
         for topic,q in earlier.items():
             change=moves.get(topic)
@@ -137,19 +182,15 @@ def make(data,annot,previous=None,*,archive=None):
                 require(change['to'] in topics,'合并后仍须保留问题')
             else:
                 refs=change['claims']
-                require(isinstance(refs,list) and refs and set(refs)<=set(active)
-                        and any(x not in previous['active'] for x in refs)
-                        and all(active[x]['kind'] in ('stated','outside','scope','defer') for x in refs),
-                        '结束追问需要新的明确回答、排除或暂缓依据')
+                require(isinstance(refs,list) and refs and set(refs)<=set(active) and
+                        all(active[x]['topic']==topic and active[x]['kind'] in (*DECISIONS,'defer')
+                            and x not in doubtful for x in refs),
+                        '结束追问只能引用同一主题的明确回答、排除或暂缓依据')
+                require(any(active[x]['turn'] in new_turns for x in refs),'结束追问需要新增轮次的回答')
+                require(topic not in conflicts,'同一主题仍有冲突，请保留问题')
             prior.append(dict(previous=previous['seal'],question=q,move=change))
     else:require(not annot.get('followup'),'没有前一轮问题可处理')
-    tentative=[]
-    for cid,row in active.items():
-        o=origins[cid][0]
-        text=facts[row['turn']]['original']
-        fragment=clause(text,o['start'],o['end'])
-        if row['kind'] in ('stated','outside','scope') and (tentative_text(row['quote']) or tentative_text(fragment)):
-            tentative.append(cid)
+    tentative=[cid for cid in active if cid in doubtful]
     unquoted={}
     for turn,fact in facts.items():
         mentioned=set()
