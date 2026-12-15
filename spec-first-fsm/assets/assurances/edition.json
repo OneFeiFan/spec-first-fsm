@@ -1,0 +1,27 @@
+{
+  "source": "这两份登记里只取一份，可能是甲版也可能是乙版。柜台只看到统一的补印标记。按送印时的版本打出一份样张，印错一次就作废。可以印甲版，也可以印乙版。",
+  "fields": {"editionA":"送印的是甲版", "printed":"已经打样", "wrong":"打错版本"},
+  "visible": ["printed"],
+  "start": {"first":"当初送印甲版", "second":"当初送印乙版"},
+  "goal": {"quote":"打出一份样张", "test":"$printed"},
+  "bad": {"quote":"印错一次就作废", "test":"$wrong"},
+  "actions": {
+    "a": {"say":"印甲版","quote":"印甲版","kind":"base"},
+    "b": {"say":"印乙版","quote":"印乙版","kind":"base"}
+  },
+  "causes": {},
+  "states": {
+    "first": {
+      "values":{"editionA":true,"printed":false,"wrong":false},
+      "moves":{"a":[{"to":"aOK","reply":"打样成功"}],"b":[{"to":"badA","reply":"错版"}]}
+    },
+    "second": {
+      "values":{"editionA":false,"printed":false,"wrong":false},
+      "moves":{"a":[{"to":"badB","reply":"错版"}],"b":[{"to":"bOK","reply":"打样成功"}]}
+    },
+    "aOK":{"values":{"editionA":true,"printed":true,"wrong":false},"moves":{"a":null,"b":null}},
+    "bOK":{"values":{"editionA":false,"printed":true,"wrong":false},"moves":{"a":null,"b":null}},
+    "badA":{"values":{"editionA":true,"printed":true,"wrong":true},"moves":{"a":null,"b":null}},
+    "badB":{"values":{"editionA":false,"printed":true,"wrong":true},"moves":{"a":null,"b":null}}
+  }
+}

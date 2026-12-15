@@ -1,0 +1,33 @@
+{
+  "source": "一笔赠送只交付一份，最后一定要交到。重启后看不到回执，可能根本没交到，也可能已经交过。可以再次发起交付，但请求可能丢失。接收方目前没有承诺按同一个交付号去重。",
+  "fields": {"delivered":"接收方已经完成交付", "duplicate":"同一笔已经交付多份"},
+  "visible": [],
+  "start": {"missing":"首次请求没到", "once":"已经交付了一份，回执没留下"},
+  "goal": {"quote":"最后一定要交到", "test":"$delivered"},
+  "bad": {"quote":"只交付一份", "test":"$duplicate"},
+  "actions": {
+    "send": {"say":"重新发一份","quote":"再次发起交付","kind":"base"},
+    "settle": {"say":"接收方按同一交付号完成一次交付，已交过的只返回原结果","quote":"按同一个交付号去重","kind":"proposal"}
+  },
+  "causes": {"loss":{"say":"重启后的重发请求丢失","quote":"请求可能丢失"}},
+  "states": {
+    "missing": {
+      "values":{"delivered":false,"duplicate":false},
+      "moves":{
+        "send":[{"to":"once","reply":"送达"},{"to":"missing","reply":"没有响应","cause":"loss"}],
+        "settle":[{"to":"once","reply":"确认一份"}]
+      }
+    },
+    "once": {
+      "values":{"delivered":true,"duplicate":false},
+      "moves":{
+        "send":[{"to":"twice","reply":"送达"},{"to":"once","reply":"没有响应","cause":"loss"}],
+        "settle":[{"to":"once","reply":"确认一份"}]
+      }
+    },
+    "twice": {
+      "values":{"delivered":true,"duplicate":true},
+      "moves":{"send":null,"settle":null}
+    }
+  }
+}
