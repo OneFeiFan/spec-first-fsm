@@ -1,0 +1,15 @@
+{
+  "source": "拿同一张新卡开始，每次盖章都能办。没盖章不能领纪念册。只盖一次也不能领。盖两次就能领一本。领完还能不能再拿，得再想想。",
+  "facts": {"card":"使用这张卡"},
+  "initial": ["card"],
+  "actions": {
+    "stamp": {"text":"盖章", "anchor":"每次盖章都能办", "fixed":true, "set":[], "clear":[]},
+    "take": {"text":"领一本纪念册", "anchor":"领纪念册", "test":[], "requires":["card"], "set":[], "clear":[]}
+  },
+  "examples": [
+    {"id":"blank", "quote":"没盖章不能领纪念册", "trace":["take"], "allow":false, "status":"given"},
+    {"id":"one", "quote":"只盖一次也不能领", "trace":["stamp","take"], "allow":false, "status":"given"},
+    {"id":"two", "quote":"盖两次就能领一本", "trace":["stamp","stamp","take"], "allow":true, "status":"given"},
+    {"id":"again", "quote":"领完还能不能再拿", "trace":["stamp","stamp","take","take"], "allow":false, "status":"assumed"}
+  ]
+}
