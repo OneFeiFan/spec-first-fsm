@@ -1,0 +1,24 @@
+{
+  "source":"按同一天、同一位摊主的记录看餐盒，领了多少、还了多少，收摊时还差几个。东西两处都发也都收，大盒和小盒都记。还到站点的先在架上，随后清点。已清点的肯定算归还。昨日甲只有两笔，在东边领一个大盒，还一个小盒到东边。还的小盒已清点，收摊时总共还差一个餐盒，是大盒。",
+  "boundary":"同一天、同一位摊主",
+  "unit":{"name":"个餐盒","anchor":"餐盒"},
+  "need":{"name":"领走","anchor":"领了多少"},
+  "credit":{"name":"交回","anchor":"还了多少"},
+  "fields":{
+    "site":{"name":"站点","anchor":"东西两处"},
+    "size":{"name":"大小","anchor":"大盒和小盒"}
+  },
+  "rows":{
+    "eastBig":{"site":"东边","size":"大盒"},
+    "eastSmall":{"site":"东边","size":"小盒"},
+    "westBig":{"site":"西边","size":"大盒"},
+    "westSmall":{"site":"西边","size":"小盒"}
+  },
+  "stages":{
+    "checked":{"name":"已清点","anchor":"已清点的肯定算归还","count":true},
+    "shelf":{"name":"在架上等待清点","anchor":"先在架上"}
+  },
+  "examples":{
+    "mismatch":{"anchor":"昨日甲只有两笔，在东边领一个大盒，还一个小盒到东边。还的小盒已清点，收摊时总共还差一个餐盒，是大盒","need":[["eastBig",1]],"credit":[["eastSmall","checked",1]],"gap":1}
+  }
+}

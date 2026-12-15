@@ -38,6 +38,7 @@ description: 从零散中文需求推演业务规则与有限状态机，主动�
 | 别名、合并、关联时的遗漏 | [合并检查](references/view-loss.md)查原件和旧关系能否恢复。[关系归纳](references/join-rules.md)查多项条件能否由不同的人或事物分别满足 |
 | 分组计分、连续达标、重新开放 | [分组计量](references/top-scores.md)核对资格、选取顺序、局部加成与并列。[连续次数](references/streaks.md)分开试中断后接续和完成后重开 |
 | 换期、换算后怎么保持原约定 | [跨期分配](references/fair-periods.md)查旧差额何时改变下一期。[计量换算](references/scale.md)区分原件与结果，用原读数检验两项后果 |
+| 对账、统计或查看进度 | [总缺口](references/balance.md)用各一份的记录找哪些可以相抵。先查临时登记是否已计入，再查按谁、哪批或哪次算。查进度时分开看能定位哪件和每件能细看到哪一步 |
 | 多项一起办、额度或人手不够 | [份额](references/units.md)区分一件和整批。[同档分配](references/allocation.md)核对整批能否排下。[资源守恒](references/places.md)发现计量关系，再对照独立业务期望 |
 | 有正反例却说不清规则 | [必要条件](references/premises.md)找单组条件。[多种办成的办法](references/induction.md)推分支和例外。[属性探索](references/attributes.md)分开未知事实与未定政策。[候选导出](references/conditional-rules.md)保留适用边界 |
 | 表面条件相同，下一步却不同 | [历史记忆](references/memory.md)找缺失的信息、最早分歧和可能解释。[可见字段](references/memory-access.md)查哪些动作需要读取旧值 |

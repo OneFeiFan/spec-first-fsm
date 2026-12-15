@@ -178,14 +178,19 @@ def _traces(m, r, b, capacity):
 def translate(m, r, b, *, terms=None, capacity=2048):
     """Only consume a fresh report or a version checked by scoped_rules.load_report."""
     memory = 'behaviors' in r
-    require((memory or r['status'] == 'conditional') and r['input'] == digest(m) and
+    balance = r.get('format') == 'balance-1'
+    require((balance or memory or r['status'] == 'conditional') and r['input'] == digest(m) and
             r['adopted'] is False and r['frozen'] is False, '只比较同一输入上的条件解释')
     require(type(capacity) is int and capacity > 0, '组合上限须为正整数')
     if terms is None:
         terms = {}
     keys(terms, '', 'deferred omit consult costs cost_basis' + (' deferred_traces' if memory else ''))
     parked, omit, consult = [_ids(terms.get(k, [])) for k in ('deferred', 'omit', 'consult')]
-    if memory:
+    if balance:
+        import balance_rules
+        require(not consult, '差额核对没有可查档案')
+        work = balance_rules.translate(m,r,b,capacity)
+    elif memory:
         from memory_questions import build
         require(not consult, '记忆学习没有旧记录补充表')
         work = build(m, r, b, capacity, parked, terms.get('deferred_traces', []))
@@ -248,7 +253,10 @@ def scene(m, r, work, remaining, q, b, *, deferred=()):
         key = next((k for k in sorted(current) if row['replies'][k] == [answer]), None)
         require(key is not None, '在当前实际情况里找不到两种后果')
         witnesses[answer] = dict(world=key, **work['origins'][key])
-    if work['target'] == 'memory_behavior':
+    if work['target'] == 'balance':
+        from balance_rules import describe
+        describe(m,r,prompt,q,witnesses)
+    elif work['target'] == 'memory_behavior':
         from memory_questions import describe
         describe(m, r, detail, prompt, witnesses, b)
     elif detail['kind'] == 'permission':

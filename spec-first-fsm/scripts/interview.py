@@ -23,6 +23,8 @@ def version(work=None):
     if work and work['target'] == 'memory_behavior':
         from memory_questions import LEARNER
         names += ('memory_questions', *LEARNER)
+    if work and work['target'] == 'balance':
+        names += ('balance_rules',)
     return {k: sha(here / (k + '.py')) for k in names}
 
 
@@ -258,6 +260,8 @@ def render(m, dossier):
     prefix = ('这轮包含模拟答复。' if any(e['origin'] == 'exercise' for e in dossier['history']) else '')
     if 'attributes' in m:
         line = '关于这一次，各候选给出的结果一致。' + m['ask'][dossier['result']] + '。'
+    elif dossier['work']['target'] == 'balance':
+        line = '只按所列字段相等分组、按阶段统一计入，组内一份抵一份时，剩余办法给出的总缺口相同。未判断明细、先后或额度。'
     elif dossier['work']['target'] == 'memory_behavior':
         size = dossier['work']['examined_size']
         line = f'按当前起点、动作和可读字段，记忆状态最多为 {size} 个时，剩余解释的可见办理结果一致。'
