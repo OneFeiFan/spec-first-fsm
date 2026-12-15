@@ -1,0 +1,50 @@
+{
+  "data": {
+    "id": "lesson",
+    "opening": "听讲座录音时，我想把自己划的几段连着听两遍，每段前后各带五秒原声。",
+    "turns": [
+      {"id":"speed","question":"对播放速度还有什么要求？","reply":"有一段特别难，我想把那一段单独调到半速，其他段照常。"}
+    ]
+  },
+  "axes": {
+    "also": "难段前后附带的片段也按半速播放",
+    "keep": "两侧保留原声五秒"
+  },
+  "rules": [],
+  "scale": {
+    "links": {"keep":["eq","sample",5]},
+    "fields": {
+      "sample": {"name":"每侧截取的原声","unit":"秒","dimension":"时间"},
+      "heard": {"name":"每侧实际播放时长","unit":"秒","dimension":"时间"}
+    },
+    "facts": [
+      {"id":"five","turn":"opening","quote":"每段前后各带五秒原声","status":"given","term":["eq","sample",5]}
+    ]
+  },
+  "questions": {
+    "shorten": {
+      "scene":"假如难段两侧也按半速播放，且录音足够长。",
+      "ask":"按原声长度保留五秒，还是按听到的时间算五秒？",
+      "yes":"原声五秒，听起来十秒。",
+      "no":"原声两秒半，听起来五秒。",
+      "test":"$keep","when":"$also","risk":3,
+      "measure":{
+        "observe":["sample","heard"],
+        "shared":[["ratio","heard","sample",2]],
+        "options":[[["eq","sample",5]],[["eq","heard",5]]]
+      }
+    },
+    "include": {
+      "scene":"假如难段两侧都有足够的原声，和其他片段也不重叠。",
+      "ask":"这段前后附带的五秒原声，也要一起放慢吗？",
+      "yes":"一起放慢，前后各听十秒。",
+      "no":"只有难段本身放慢，前后各听五秒。",
+      "test":"$also","risk":2,
+      "measure":{
+        "observe":["heard"],
+        "shared":[],
+        "options":[[["ratio","heard","sample",2]],[["ratio","heard","sample",1]]]
+      }
+    }
+  }
+}

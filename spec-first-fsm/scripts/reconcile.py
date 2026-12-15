@@ -1,9 +1,9 @@
 """Review competing Boolean business interpretations across turns without discarding earlier answers."""
 from pathlib import Path
-import json,argparse,itertools,sys
+import json,argparse,itertools,re,sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from spec_only import keys,label,digest,canonical,compile_pred,require
-from reply_review import prefix,tentative_quote,verify_record
+from reply_review import prefix,tentative_quote,verify_record,release_pause,_explicit_hold
 from contrast import read
 from premises import Budget,Limit
 
@@ -13,12 +13,13 @@ def names(expr):
     return set().union(*(names(x) for x in expr[1:]))
 
 def validate(m,old):
-    keys(m,'data axes rules questions')
+    keys(m,'data axes rules questions','scale')
     data=prefix(m['data'])
     sources={'opening':data['opening'],**{t['id']:t['reply'] for t in data['turns']}}
     if old:
         verify_record(old)
         prev=old['model']
+        require('scale' not in prev or 'scale' in m,'修订不可省略先前的数量要求')
         require(prev['data']==prefix(data,len(prev['data']['turns'])),'不可改写原话')
         for field in ('axes','questions'):
             require(all(m[field].get(k)==x for k,x in prev[field].items()),'不可悄悄删除或改变旧问题的含义')
@@ -41,13 +42,25 @@ def validate(m,old):
         turn=max(list(sources).index(ref['turn']) for ref in row['basis'])
         require(turn>=last,'决定需按引入顺序排列')
         last=turn
-        if row['status'] in ('given','withdraw'):
-            require(not any(tentative_quote(sources[ref['turn']],ref['quote']) for ref in row['basis']),
-                    '引文所在分句有疑问或未定措辞，不能直接定论或撤销')
-        conditions[k]=compile_pred(row['test'],dom,'$')
-        require(names(row['test']),'条件没有涉及可变化的决定')
         changes=row.get('replaces',[])
         require(isinstance(changes,list) and (row['status']!='withdraw' or changes),'撤回需要给出被撤销的原规则')
+        if row['status']=='defer':
+            require(_explicit_hold({key:dict(original=v) for key,v in sources.items()},row['basis']),
+                    '缺少明确暂缓原话，请先核实含义')
+        release=row['status']=='withdraw' and any(active.get(c,{}).get('status')=='defer' for c in changes)
+        if release:
+            item=row['basis'][0]
+            require(len(row['basis'])==len(changes)==1 and sources[item['turn']].strip()==item['quote'].strip()
+                    and release_pause(item['quote']),'未明确单独解除本项暂缓，保留原有记录')
+        elif row['status'] in ('given','withdraw'):
+            require(not any(tentative_quote(sources[ref['turn']],ref['quote']) for ref in row['basis']),
+                    '引文所在分句有疑问或未定措辞，不能直接定论或撤销')
+            if row['status']=='withdraw':
+                require(any(re.search(r'撤回|撤销|取消|作废|收回',ref['quote']) and not
+                            re.search(r'没|别|不|如果|假如|是否|考虑',sources[ref['turn']]) for ref in row['basis']),
+                        '撤回依据不清，先保留旧条件')
+        conditions[k]=compile_pred(row['test'],dom,'$')
+        require(names(row['test']),'条件没有涉及可变化的决定')
         for key in changes:
             require(key in active and names(row['test'])&names(active[key]['test']),'只能替代有相同决定的当前规则')
             require(names(active[key]['test'])<=names(row['test']),
@@ -61,7 +74,8 @@ def validate(m,old):
         if row['status']!='withdraw':active[k]=row
     questions={}
     for k,q in m['questions'].items():
-        keys(q,'scene ask yes no test risk','when effects')
+        keys(q,'scene ask yes no test risk','when effects measure')
+        require(('measure' in q)==('scale' in m),'请同时给出数量凭据和各个问题的计量条件')
         if 'effects' in q:
             require(isinstance(q['effects'],list) and len(q['effects'])==2,'分别列出两个选项的全部后果')
             for expr in q['effects']:compile_pred(expr,dom,'$')
@@ -73,11 +87,23 @@ def validate(m,old):
 
 def reconcile(m,budget,old=None):
     funcs,active,replaced,qtests=validate(m,old)
+    scale=joint=None
+    if 'scale' in m:
+        from scale_guard import check_pairs,Projection
+        scale=check_pairs(m,old,budget)
+        joint=Projection(m,scale,budget)
     axes=sorted(m['axes'])
     if len(axes)>18 or 2**len(axes)>budget.work:raise Limit('组合太多，先按相互有关的决定拆分')
     certain=[k for k,r in active.items() if r['status']=='given']
     assumed=[k for k,r in active.items() if r['status']=='interpretation']
     pending=[k for k,r in active.items() if r['status']=='defer']
+    if joint and joint.links:
+        require(not {'@scale','@scale.assumed'}.intersection(funcs),'数量约束的内部编号冲突')
+        funcs['@scale']=joint.fits
+        certain.append('@scale')
+        if joint.assumed:
+            funcs['@scale.assumed']=lambda x:joint.fits(x,assume=True)
+            assumed.append('@scale.assumed')
     all_states=[]
     for bits in itertools.product([False,True],repeat=len(axes)):
         budget.check(len(active)+1)
@@ -97,36 +123,52 @@ def reconcile(m,budget,old=None):
     out=dict(model=m,previous=old['seal'] if old else None,active=list(active),replaced=replaced,
             confirmed_constraints=certain,interpretations=assumed,deferred=pending,world_count=len(known),
             conditional_count=len(hypothetical),adopted=False,frozen=False,decisions={},ask=[])
+    if scale:
+        out['scale']=scale
+        if not scale['derived']['feasible']:
+            return dict(out,status='conflict',scale_core=scale['derived']['conflict'])
+        if not scale['conditional']['feasible']:
+            out['scale_assumption_conflict']=scale['conditional']['conflict']
     if not known:return dict(out,status='conflict',core=minimal(certain,all_states))
     if not hypothetical:out['assumption_conflict']=minimal(certain+assumed,all_states)
     buckets={}
     held=set().union(*(names(active[k]['test']) for k in pending))
+    if joint:
+        held.update(joint.held_axes)
     dom={'$':{k:[False,True] for k in axes}}
-    def consequence_check(q,func):
+    def consequence_check(key,q,func):
         # A verbal alternative may assert much more than the negation of the other.
         effects=q.get('effects',[q['test'],['not',q['test']]])
         yes,no=[compile_pred(t,dom,'$') for t in effects]
         when=compile_pred(q['when'],dom,'$') if 'when' in q else lambda x: True
         budget.check(6*len(all_states))
-        local=[(x,labels) for x,labels in all_states if when(x)]
+        local=[(x,labels) for x,labels in all_states if when(x) and (not joint or joint.fits(x,key))]
         outcomes=[]
-        for pred,val in [(yes,True),(no,False)]:
-            states=[(x,labels) for x,labels in local if pred(x)]
+        def fits(x,i):
+            return (yes if i==0 else no)(x) and (not joint or joint.fits(x,key,i))
+        for i,val in enumerate((True,False)):
+            states=[(x,labels) for x,labels in local if fits(x,i)]
             eligible=[x for x,labels in states if not set(certain)&labels]
             ambiguous=any(func(x)!=val for x in eligible)
             outcomes.append(dict(feasible=len(eligible),witness=eligible[0] if eligible else None,
                 conflicts=[] if eligible else minimal(certain,states),wrong_side=ambiguous))
         either=[x for x,labels in local if not set(certain)&labels]
-        complete=all(yes(x) or no(x) for x in either)
+        complete=all(fits(x,0) or fits(x,1) for x in either)
         return dict(scenario=len(either),results=outcomes,other_outcomes=not complete,
+            **(dict(coverage='boolean_projection_only') if scale else {}),
             supported=all(r['feasible'] and not r['wrong_side'] for r in outcomes))
     for k,func in qtests.items():
         budget.check(len(all_states)+len(known))
         q=m['questions'][k]
-        inspection=consequence_check(q,func) if ('when' in q or 'effects' in q) else None
+        if scale:
+            layer=scale['questions'][k]['status']
+            if layer!='distinct':
+                out['decisions'][k]=dict(status='deferred' if layer=='deferred' else 'revise_scenario',measure=layer)
+                continue
+        inspection=consequence_check(k,q,func) if (scale or 'when' in q or 'effects' in q) else None
         if inspection and not inspection['supported']:
             surviving=[i for i,row in enumerate(inspection['results']) if row['feasible']]
-            if len(surviving)==1 and not inspection['other_outcomes'] and not inspection['results'][surviving[0]]['wrong_side']:
+            if not scale and len(surviving)==1 and not inspection['other_outcomes'] and not inspection['results'][surviving[0]]['wrong_side']:
                 i=surviving[0]
                 effects=q.get('effects',[q['test'],['not',q['test']]])
                 winning=compile_pred(effects[i],dom,'$')
@@ -141,7 +183,11 @@ def reconcile(m,budget,old=None):
         if inspection:
             a,b=[compile_pred(t,dom,'$') for t in q.get('effects',[q['test'],['not',q['test']]])]
             where=compile_pred(q['when'],dom,'$') if 'when' in q else lambda x:True
-            def choose(x):return func(x) if where(x) and (a(x) or b(x)) else None
+            def choose(x):
+                if not where(x) or not (a(x) or b(x)):return None
+                answer=func(x)
+                if joint and not joint.fits(x,k,0 if answer else 1):return None
+                return answer
         else:choose=func
         bits=tuple(choose(x) for x,_ in known)
         yes=[i for i,v in enumerate(bits) if v is True]
@@ -164,11 +210,25 @@ def reconcile(m,budget,old=None):
                set(map(parked,yes))!=all_parked or set(map(parked,no))!=all_parked):
                 record.update(status='deferred',basis=pending)
                 continue
-        possibilities={choose(x) for x,_ in hypothetical}-{None}
+        def hypothesis(x):
+            value=choose(x)
+            if value is not None and joint and joint.assumed and not joint.fits(x,k,0 if value else 1,True):
+                return None
+            return value
+        possibilities={hypothesis(x) for x,_ in hypothetical}-{None}
+        if scale and not possibilities:
+            record.update(status='revise_scenario',measure='no_joint_interpretation')
+            scale['questions'][k]['status']='no_joint_interpretation'
+            continue
         if len(possibilities)==1:
             val=next(iter(possibilities))
-            record['conditional']=dict(value=val,basis=minimal(certain+assumed,
-                   [(x,labels) for x,labels in all_states if choose(x)==(not val)]))
+            contrary=[]
+            for x,labels in all_states:
+                if choose(x)!=(not val):continue
+                if joint and joint.assumed and hypothesis(x) is None:
+                    labels=labels|{'@scale.assumed'}
+                contrary.append((x,labels))
+            record['conditional']=dict(value=val,basis=minimal(certain+assumed,contrary))
         sign=bits if yes[0]<no[0] else tuple(None if b is None else not b for b in bits)
         buckets.setdefault(sign,[]).append(k)
         record.update(status='open')
@@ -180,7 +240,7 @@ def reconcile(m,budget,old=None):
     out['ask'].sort(key=lambda k:(-m['questions'][k]['risk'],-min(out['decisions'][k]['counts']),k))
     if old:
         out['reopened']=[k for k in out['ask'] if old.get('decisions',{}).get(k,{}).get('status') in ('implied','implied_in_scene','deferred','revise_scenario')]
-    out['status']='review' if out.get('assumption_conflict') else 'conditional'
+    out['status']='review' if out.get('assumption_conflict') or out.get('scale_assumption_conflict') else 'conditional'
     return out
 
 def page(r):

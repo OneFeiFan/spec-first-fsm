@@ -30,6 +30,8 @@ python -I -B -X utf8 scripts/reconcile.py assets/premises/table-b.json --prev be
 
 ## 逐一反驳两个备选
 
+有倍率、长度或时长时，将[原始量和换算后的量](scale.md)分别记入 `scale`。在两种做法都满足旧约定时，才拿具体后果给当事人比较。
+
 有多项后果时，questions 可加 when 和 effects。when 写这个具体例子的触发条件，effects 是两个逻辑式组成的数组，依次写明“选一”和“选二”各自需要的**所有**结果，包括伴随的先后、代价和归属。test 表示主要决定。两个选项分别要能推出 test 和它的否定。查看[录播例子](../assets/premises/radio.json)。
 
 若一边已被原话排除，另一边覆盖这个场景下所有剩余可能，implied_in_scene 给出场景内结论和依据。没有可行场景、选项放错边或还可能有其他做法时，先看 revise_scenario、inspection.results 的 conflicts 和 witness。不能倒推用户已经选择另一边。other_outcomes 提醒还有未列做法。条件场景中的见证只在该场景下成立。不能把一次选择扩展到其他条件。旧依据失效时重新检查。暂缓内容若能通过别的问题推出来，同样停问。
