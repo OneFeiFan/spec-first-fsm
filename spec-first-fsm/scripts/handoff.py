@@ -1,5 +1,6 @@
 """Bind an accepted, proved slice to module-level delivery tasks before implementation."""
 from pathlib import Path
+from collections import defaultdict
 import argparse, sys, json, re
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import spec_only as core
@@ -17,6 +18,38 @@ def round_check(folder):
     require(sha(folder/'brief.json')==record['brief_hash'] and
             sha(folder/'review.md')==record['review_hash'],'原话或审阅材料发生变化')
     return record
+
+def impact_scope(c):
+    fields=('first','states','events','inside','outside','duties','channels','effects','engine','kind')
+    return {**{k:core.digest(c[k]) for k in fields},'reply_check':core.digest(c.get('reply_check'))}
+
+def previous_basis(c):
+    return dict(contract=c['seal'],lock=c['lock'],requests=core.digest(sorted(c['rows'])),
+                rows=core.digest(c['rows']),scope=impact_scope(c),impact_bound='impact_sha256' in c)
+
+def scope_changes(previous,c):
+    now=impact_scope(c)
+    before=previous['scope']
+    require(isinstance(before,dict) and before.keys()==now.keys() and type(previous['impact_bound']) is bool,
+            '缺少旧复核范围')
+    changed=[k for k in now if before[k]!=now[k]]
+    if not previous['impact_bound']:changed.append('previous_impact')
+    return changed
+
+def downstream(before,after,direct):
+    # Both versions can contribute successors. A cycle can affect the starting stage.
+    edges=defaultdict(set)
+    affected=set()
+    for table in (before,after):
+        for key,row in table.items():
+            if key in direct and row['reachable']:affected.add(row['to'])
+            if row['decision']=='allow':edges[row['at']].add(row['to'])
+    todo=list(affected)
+    while todo:
+        for dest in edges[todo.pop()]-affected:
+            affected.add(dest)
+            todo.append(dest)
+    return {k for k,row in after.items() if k not in direct and row['at'] in affected}
 
 def impact_groups(build,c):
     rows=c['rows']
@@ -52,9 +85,9 @@ def impact_groups(build,c):
                 ((mode=='delta' and not changed and not retired) or
                  (mode=='review_scope' and changed and not impact['untouched'])),
                 '复核范围与影响分组不一致')
-        # Reconstruct the prior request domain, including removals and additions.
+        # Restore the complete old table before trusting any proposed exclusions.
         pending=set(impact['direct'])|retired
-        prior=set(rows)|retired
+        prior=dict(rows)
         require(isinstance(impact['changes'],list),'变更明细必须为列表')
         for change in impact['changes']:
             key=change['key']
@@ -64,10 +97,19 @@ def impact_groups(build,c):
             old=change['before']
             if old is None:
                 require(key not in retired and mode=='review_scope','新增请求应复核范围，移除项须有旧请求')
-                prior.remove(key)
+                del prior[key]
             else:
                 require(key==old['at']+'.'+old['on'],'旧请求编号与变更明细不符')
+                require(core.canonical(old)!=core.canonical(change['after']),'变更明细中存在未变请求')
+                prior[key]=old
         require(not pending and core.digest(sorted(prior))==previous['requests'],'旧请求范围或变更明细不完整')
+        if not {'rows','scope','impact_bound'}<=previous.keys():
+            return 'review_all',dict.fromkeys(rows,'review_all'),impact['retired']
+        require(core.digest(prior)==previous['rows'],'变更明细无法还原旧请求表')
+        require(changed==scope_changes(previous,c),'复核范围与旧合同不一致')
+        if mode=='delta':
+            tail=downstream(prior,rows,set(impact['direct']))
+            require(tail==set(impact['downstream']),'下游分组与新旧请求路径不符')
     return mode,groups,impact['retired']
 
 def tasks(build,folder,owners):
@@ -120,11 +162,13 @@ def guide(data,c):
            c['inside'],'','不覆盖　'+c['outside'],'','采纳依据　'+c['approval'],'',
            '每一行从列出的阶段发起。拒绝时不改状态、回执或数量。域外输入在入口拒绝并核实来源。权限假定调用方身份已核实。']
     if data['impact_mode']=='review_all':
-        lines+=['','旧合同未绑定变更影响表。本次全量复核，不能据旧表缩减范围。']
+        lines+=['','旧合同缺少影响表或旧请求的核对依据。本次全量复核，不能据旧表缩减范围。']
     if data['impact_mode']=='review_scope':
         lines+=['','复核范围有变或缺少旧版依据。请核对全部请求。']
     if data['retired']:
         lines+=['','已移除的请求也需核对旧入口和下游影响。见 impact.json。','、'.join(data['retired'])]
+    if data['impact_mode'] in ('delta','review_scope') and any(t['impact']=='direct' for t in data['tasks']):
+        lines+=['','按请求编号对照 impact.json 中的新旧规则号。凡编号变化，须重新映射实现位置和验证证据。']
     if 'reply_check' in data:
         lines+=['','## 已审阅的原话与核对项','']
         for key,item in data['reply_check']['bound'].items():

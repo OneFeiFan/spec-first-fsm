@@ -1,6 +1,5 @@
 """Compile an explicitly accepted decision record, prove it, then emit a scoped implementation contract."""
 import argparse
-from collections import deque
 import importlib.util
 from pathlib import Path
 import platform
@@ -16,6 +15,7 @@ sys.path.insert(0,str(HERE))
 import z3
 import reply_binding
 from discover import verify,read,save,sha,answers
+from handoff import downstream,previous_basis,scope_changes
 from synthesis import DENY,walk,target,effects,obligations
 import spec_only as core
 from spec_only import require as check
@@ -136,7 +136,7 @@ def compile_model(folder,kind,document=None,reach=()):
 
 def engine(linked=False):
     modules=("spec_only","prove","prior","symbolic","proof_base","proof_matrix","proof_product","axiom_audit",
-             "synthesis","discover","build_contract")
+             "synthesis","discover","build_contract","handoff")
     if linked:modules+=("reply_binding","reply_review")
     return dict(python=platform.python_version(),z3=z3.get_version_string(),platform=sys.platform,
                 files={k:sha(HERE/(k+".py")) for k in modules})
@@ -184,28 +184,12 @@ def compare(old,new):
     source=dict(new_lock=new["lock"],new_round=new["round"])
     if not old:return dict(**source,mode="first",direct=sorted(new["rows"]),downstream=[],untouched=[],retired=[])
     # Never narrow implementation work on a changed abstraction or proof environment.
-    full=[k for k in ("first","states","events","inside","outside","duties","channels","effects","engine","kind")
-          if old[k]!=new[k]]
-    if old.get("reply_check")!=new.get("reply_check"):full.append("reply_check")
-    if "impact_sha256" not in old:full.append("previous_impact")
+    full=scope_changes(previous_basis(old),new)
     rows=[old["rows"],new["rows"]]
     keys=set(rows[0])|set(rows[1])
-    def meaning(x):
-        return {k:v for k,v in x.items() if k!="rule"} if x else None
-    direct={k for k in keys if meaning(rows[0].get(k))!=meaning(rows[1].get(k))}
-    dirty=set()
-    for table in rows:
-        dirty.update(table[k]["to"] for k in direct if k in table and table[k]["reachable"])
-    todo=deque(dirty)
-    while todo:
-        current=todo.popleft()
-        for table in rows:
-            for row in table.values():
-                if row["at"]==current and row["decision"]=="allow" and row["to"] not in dirty:
-                    dirty.add(row["to"])
-                    todo.append(row["to"])
-    tail={k for k in keys-direct if k.split(".")[0] in dirty}
-    if full:tail=keys-direct
+    # A changed rule number invalidates evidence indexed by that number.
+    direct={k for k in keys if core.canonical(rows[0].get(k))!=core.canonical(rows[1].get(k))}
+    tail=keys-direct if full else downstream(*rows,direct)
     changes=[]
     for k in sorted(direct):
         x=rows[0].get(k)
@@ -232,11 +216,17 @@ def guide(c,impact):
     elif impact["mode"]=="review_scope":lines+=["边界、环境有变或旧版缺少绑定依据，先复核全部请求。不能据局部差异缩减验证。"]
     else:
         lines+=[f"直接变化 {len(impact['direct'])} 项，旧路径和新路径的下游合计另有 {len(impact['downstream'])} 项。"]
-    for d in impact.get("changes",[])[:8]:
+    changes=impact.get("changes",[])
+    if any(d["before"] and d["after"] and d["before"]["rule"]!=d["after"]["rule"] for d in changes):
+        lines+=["规则编号有变。请按请求编号核对 impact.json 中的全部新旧规则号，重新映射实现位置和验证证据。"]
+    for d in changes[:8]:
         old=d["before"]
         new=d["after"]
         if old and new:
-            lines.append("- "+c["states"][new["at"]]+"，"+c["events"][new["on"]]+"。原先“"+old["text"]+"”，现在“"+new["text"]+"”。")
+            if old["rule"]!=new["rule"]:
+                lines.append(f"- {d['key']} 的规则号由 {old['rule']} 改为 {new['rule']}。")
+            if old["text"]!=new["text"]:
+                lines.append("- "+c["states"][new["at"]]+"，"+c["events"][new["on"]]+"。原先“"+old["text"]+"”，现在“"+new["text"]+"”。")
     lines+=["","## 对外承诺",""]
     for g in c["duties"]:
         label=c["effects"][g["value"]] if g["kind"]=="once" else c["states"][g["value"]]
@@ -290,7 +280,7 @@ def main():
     c["verified_requests"]=equivalence(c,proof)
     impact=compare(old,c)
     save(a.out/"impact.json",impact)
-    c["previous"]=dict(contract=old["seal"],lock=old["lock"],requests=core.digest(sorted(old["rows"]))) if old else None
+    c["previous"]=previous_basis(old) if old else None
     c["impact_sha256"]=sha(a.out/"impact.json")
     c["seal"]=core.digest(c)
     save(a.out/"contract.json",c)

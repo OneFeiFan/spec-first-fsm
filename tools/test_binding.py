@@ -12,7 +12,7 @@ SKILL = Path(__file__).resolve().parents[1] / 'spec-first-fsm'
 SCRIPTS = SKILL / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 import build_contract
-from handoff import guide, impact_groups, tasks
+from handoff import guide, impact_groups, previous_basis, tasks
 from discover import read, save, sha
 from spec_only import digest
 
@@ -128,6 +128,75 @@ class Binding(unittest.TestCase):
         impact['changes'] = [x for x in impact['changes'] if x['key'] != lost]
         with self.assertRaisesRegex(ValueError, '旧请求范围'):
             self.check_groups(changed, impact)
+
+    def test_rule_remapping(self):
+        # Reorder the stages without changing any business decisions.
+        changed = deepcopy(self.current)
+        changed['states'] = dict(reversed(list(changed['states'].items())))
+        for j, event in enumerate(changed['events']):
+            for i, state in enumerate(changed['states']):
+                changed['rows'][state+'.'+event]['rule'] = f'B{j}_{i}'
+        impact = build_contract.compare(self.old, changed)
+        mode, groups, _ = self.check_groups(changed, impact)
+        self.assertEqual((mode, set(groups.values())), ('delta', {'direct'}))
+        details = {x['key']:x for x in impact['changes']}
+        self.assertEqual((details['draft.approve']['before']['rule'],
+                          details['draft.approve']['after']['rule']), ('B0_0','B0_3'))
+        self.assertIn('重新映射', build_contract.guide(changed, impact))
+        # Even a rebound table that omits every changed rule must fail.
+        with self.assertRaisesRegex(ValueError, '旧请求表'):
+            self.check_groups(changed, self.delta)
+
+    def test_old_and_new_downstream(self):
+        # Only the version returning to draft can reach fresh again from this change.
+        for reverse in (False, True):
+            old, new = deepcopy(self.old), deepcopy(self.current)
+            (old if reverse else new)['rows']['fresh.edit']['to'] = 'live'
+            new['previous'] = previous_basis(seal(old))
+            impact = build_contract.compare(old, new)
+            mode, groups, _ = self.check_groups(new, impact)
+            self.assertEqual((mode, groups['fresh.edit']), ('delta','direct'))
+            self.assertEqual(groups['stale.approve'], 'untouched')
+            for key in ('draft.approve', 'fresh.publish', 'live.publish'):
+                self.assertEqual(groups[key], 'downstream')
+                wrong = deepcopy(impact)
+                wrong['downstream'].remove(key)
+                wrong['untouched'].append(key)
+                with self.subTest(reverse=reverse, key=key), self.assertRaisesRegex(ValueError, '下游'):
+                    self.check_groups(new, wrong)
+            impact['changes'][0]['before']['to'] = 'fresh'
+            with self.assertRaisesRegex(ValueError, '旧请求表'):
+                self.check_groups(new, impact)
+
+    def test_request_domain_and_scope_basis(self):
+        reduced = deepcopy(self.old)
+        reduced['events'].pop('edit')
+        edited = sorted(key for key in reduced['rows'] if key.endswith('.edit'))
+        for key in edited:
+            reduced['rows'].pop(key)
+        for adding in (True, False):
+            old, new = (reduced, deepcopy(self.current)) if adding else (self.old, deepcopy(reduced))
+            new['previous'] = previous_basis(seal(old))
+            impact = build_contract.compare(old, new)
+            mode, groups, retired = self.check_groups(new, impact)
+            self.assertEqual((mode, retired), ('review_scope', [] if adding else edited))
+            self.assertEqual(impact['direct'], edited if adding else [])
+            self.assertNotIn('untouched', groups.values())
+            with self.assertRaisesRegex(ValueError, '复核范围'):
+                self.check_groups(new, dict(impact, scope_changes=['duties']))
+            with self.assertRaises(ValueError):
+                self.check_groups(new, dict(impact, mode='delta', scope_changes=[]))
+        changed = dict(self.current, inside='扩大核对范围')
+        with self.assertRaisesRegex(ValueError, '复核范围'):
+            self.check_groups(changed, self.delta)
+        incomplete = deepcopy(self.current)
+        for key in ('rows', 'scope', 'impact_bound'):
+            incomplete['previous'].pop(key)
+        mode, groups, _ = self.check_groups(incomplete, self.delta)
+        self.assertEqual((mode, set(groups.values())), ('review_all', {'review_all'}))
+        # Real unchanged builds must carry the stronger basis through to tasks.
+        result = tasks(self.next_build, self.accepted, self.owners)
+        self.assertEqual((result['impact_mode'], {x['impact'] for x in result['tasks']}), ('delta',{'untouched'}))
 
     def test_legacy_full_review(self):
         legacy = seal({k:v for k,v in self.current.items() if k not in ('previous','impact_sha256')})
