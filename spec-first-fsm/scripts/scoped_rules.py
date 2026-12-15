@@ -191,6 +191,13 @@ def bind(m, artifact, b):
 def load_report(folder):
     model = read(folder / 'input.json')
     attrs = 'attributes' in model
+    if (folder / 'memory.json').exists():
+        from memory_questions import verify_source
+        require(not attrs and not any((folder / name).exists() for name in ('rules.json', 'attributes.json')),
+                '不同来源的候选报告请放在各自的目录中')
+        r = read(folder / 'memory.json')
+        verify_source(model, r)
+        return model, r
     r = read(folder / ('attributes.json' if attrs else 'rules.json'))
     version = 'attribute-explore-2' if attrs else 'learn-rules-2'
     expected = modules('attribute_explore') if attrs else modules()

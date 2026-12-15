@@ -15,11 +15,14 @@ from scoped_rules import load_report
 from spec_only import digest, keys, label, require
 
 
-def version():
+def version(work=None):
     here = Path(__file__).resolve().parent
     names = ('interview', 'question_sources', 'question_cost', 'scoped_rules',
              'attribute_explore', 'learn_rules', 'reply_review', 'finite_rules', 'premises',
              'spec_only', 'contrast')
+    if work and work['target'] == 'memory_behavior':
+        from memory_questions import LEARNER
+        names += ('memory_questions', *LEARNER)
     return {k: sha(here / (k + '.py')) for k in names}
 
 
@@ -128,7 +131,7 @@ def _plan(m, report, dossier, b, *, reuse=None):
 
 def start(m, report, b, *, terms=None, mode='exact', max_cost=None, capacity=2048):
     work = translate(m, report, b, terms=terms, capacity=capacity)
-    data = dict(format='interview-1', report=digest(report), modules=version(),
+    data = dict(format='interview-1', report=digest(report), modules=version(work),
                 mode=mode, max_cost=max_cost, capacity=capacity, spent=0, work=work,
                 deferred=sorted(k for k, x in work['model']['questions'].items() if x.get('deferred')),
                 history=[], left=sorted(work['model']['worlds']), parent=None, adopted=False, frozen=False)
@@ -183,7 +186,7 @@ def _effect(reply, s):
 
 def continue_with(m, report, prev, reply, b):
     require(prev['seal'] == digest({k: v for k, v in prev.items() if k != 'seal'}) and
-            prev['modules'] == version() and prev['format'] == 'interview-1' and
+            prev['modules'] == version(prev['work']) and prev['format'] == 'interview-1' and
             prev['report'] == digest(report) and prev['work']['input'] == digest(m),
             '记录、输入或程序已变化，请保留旧记录并另作修订')
     expected = answer_card(prev)
@@ -236,6 +239,9 @@ def render(m, dossier):
     prefix = ('这轮包含模拟答复。' if any(e['origin'] == 'exercise' for e in dossier['history']) else '')
     if 'attributes' in m:
         line = '关于这一次，各候选给出的结果一致。' + m['ask'][dossier['result']] + '。'
+    elif dossier['work']['target'] == 'memory_behavior':
+        size = dossier['work']['examined_size']
+        line = f'按当前起点、动作和可读字段，记忆状态最多为 {size} 个时，剩余解释的可见办理结果一致。'
     else:
         line = '在当前样例、动作和字段范围内，剩余解释对能走到的办理结果没有分歧。'
     return prefix + line + '还需核实范围和原话，尚未采纳。' + (
@@ -252,7 +258,7 @@ def reword(prev, revised):
     require(all(revised[k] == prev['shown']['prompt'][k] for k in ('yes', 'no')),
             '润色只能改场景和问句，不能改动或交换两种后果')
     require(prev['seal'] == digest({k: v for k, v in prev.items() if k != 'seal'}) and
-            prev['modules'] == version(), '原问或程序已变')
+            prev['modules'] == version(prev['work']), '原问或程序已变')
     s = prev['shown']
     require(s['prompt']['kind'] in ('policy', 'permission'), '核实记录时保留原句和两个对应字段')
     require(len(re.findall('[？?]', revised['ask'])) == 1 and not any(

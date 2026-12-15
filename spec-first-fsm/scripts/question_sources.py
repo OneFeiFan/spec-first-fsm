@@ -170,19 +170,24 @@ def _traces(m, r, b, capacity):
 
 def translate(m, r, b, *, terms=None, capacity=2048):
     """Only consume a fresh report or a version checked by scoped_rules.load_report."""
-    require(r['status'] == 'conditional' and r['input'] == digest(m) and
+    memory = 'behaviors' in r
+    require((memory or r['status'] == 'conditional') and r['input'] == digest(m) and
             r['adopted'] is False and r['frozen'] is False, '只比较同一输入上的条件解释')
     require(type(capacity) is int and capacity > 0, '组合上限须为正整数')
     if terms is None:
         terms = {}
-    keys(terms, '', 'deferred omit consult costs cost_basis')
+    keys(terms, '', 'deferred omit consult costs cost_basis' + (' deferred_traces' if memory else ''))
     parked, omit, consult = [_ids(terms.get(k, [])) for k in ('deferred', 'omit', 'consult')]
-    require(not parked & omit, '撤掉的题不能用于代替暂缓，暂缓应保留联动保护')
-    if 'attributes' in m:
+    if memory:
+        from memory_questions import build
+        require(not consult, '记忆学习没有旧记录补充表')
+        work = build(m, r, b, capacity, parked, terms.get('deferred_traces', []))
+    elif 'attributes' in m:
         work = _attributes(m, r, b, consult, parked, omit, capacity)
     else:
         require(not consult, '动作学习没有旧记录补充表')
         work = _traces(m, r, b, capacity)
+    require(not parked & omit, '撤掉的题不能用于代替暂缓，暂缓应保留联动保护')
     require((omit | parked) <= work['scenes'].keys(), '暂缓或撤下的旧题找不到对应场景，请先处理其去向')
     table = work['model']
     table['questions'] = {q: v for q, v in table['questions'].items() if q not in omit}
@@ -218,7 +223,10 @@ def scene(m, r, work, remaining, q, b):
         key = next((k for k in sorted(current) if row['replies'][k] == [answer]), None)
         require(key is not None, '在当前实际情况里找不到两种后果')
         witnesses[answer] = dict(world=key, **work['origins'][key])
-    if detail['kind'] == 'permission':
+    if work['target'] == 'memory_behavior':
+        from memory_questions import describe
+        describe(m, r, detail, prompt, witnesses, b)
+    elif detail['kind'] == 'permission':
         steps = next(t['steps'] for t in detail['leads'] if current <= set(t['worlds']))
         b.check(len(steps) * (len(m['facts']) + 1) * 2 + len(r['worlds']))
         worlds = {w['id']: w for w in r['worlds']}
