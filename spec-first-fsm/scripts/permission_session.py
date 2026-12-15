@@ -4,6 +4,7 @@ from pathlib import Path
 
 from contrast import sha
 from permission_support import analyze
+from permission_text import parse
 from permission_table import Product,holds,cells
 from permissions import state
 from question_sources import page
@@ -29,15 +30,16 @@ def usable(r):
 
 def begin(m,r,b,mode,terms,max_cost,capacity):
     usable(r)
-    require(mode=='exact' and not terms and type(capacity) is int and capacity>0
+    require(mode in ('exact','rules') and not terms and type(capacity) is int and capacity>0
             and (max_cost is None or type(max_cost) is int and max_cost>=0),
-            '逐格许可只支持单位成本的精确模式。已有暂缓或补充须先单独复核')
+            '许可只支持逐格精确模式或通则探索。已有暂缓或补充须先单独复核')
     require(digest(m['source'])==r['source'],'原文已变')
     rows=r['support']['rows']
     b.check(len(rows))
     require(len(rows)==1<<len(r['facts']) and all(rows) and len(rows)<=capacity,
             '事实行数超过上限或行内没有联合决定')
-    return dict(target='permissions',input=digest(m)),list(rows)
+    return dict(target='permissions',input=digest(m),general=mode=='rules'),(
+        [list(rows)] if mode=='rules' else list(rows))
 
 
 def size(rows):
@@ -48,10 +50,64 @@ def identifier(row,j):
     return f'permit:{row}:{j}'
 
 
+def offered(r,prev,event,b):
+    """Restrict the existing reading only for a reviewed, volunteered general answer."""
+    change=event['quote']
+    q=event['prompt']
+    if (prev['work']['target']!='permissions' or prev['work'].get('general')
+            or event['origin'] not in ('user','exercise') or prev['shown'].get('reworded')
+            or len(change)>256 or not change.strip().startswith(('只要','只有','如果'))):
+        return None
+    try:
+        rules,manual=parse(change,b)
+        if manual or len(rules)!=1 or rules[0]['quote']!=change.strip() or any(c in change for c in '？?'):
+            return None
+        rule=rules[0]
+        if rule['action']!=q['action'] or any(t['kind']!='fact' for t in rule['terms']):
+            return None
+        for t in rule['terms']:
+            if t['name'] in r['facts']:
+                continue
+            for pre,positive in [('没有','有'),('不是','是')]:
+                alt=positive+t['name'][len(pre):]
+                if t['name'].startswith(pre) and alt in r['facts']:
+                    t.update(name=alt,positive=False)
+                    break
+            else:
+                return None
+        # This is a single assertion about the asked permission, not
+        # universal closure of an answer about one concrete row.
+        updated=list(prev['left'])
+        removed=[]
+        for i,mask in enumerate(updated):
+            facts={k:bool(i & (1<<j)) for j,k in enumerate(r['facts'])}
+            keep=0
+            for v in cells(mask):
+                b.check(len(r['actions'])+len(rule['terms']))
+                vector={k:bool(v & (1<<j)) for j,k in enumerate(r['actions'])}
+                if holds(rule,facts,vector):
+                    keep |= 1<<v
+            if not keep:
+                return None
+            if keep!=mask:
+                updated[i]=keep
+                removed.append(dict(row=i,before=mask,after=keep))
+        chosen={bool(v&(1<<q['column'])) for v in cells(updated[q['row']])}
+        if len(chosen)!=1 or size(prev['left'])<=size(updated):
+            return None
+        event.update(label=q['yes' if chosen.pop() else 'no'],supplied=rule,changes=removed,
+                     original=size(prev['left']),remaining=size(updated))
+        return updated
+    except ValueError:
+        return None
+
+
 def plain(reply,p):
     """Only a direct option applies to just the displayed factual assignment."""
     text=reply['quote'].strip(' ，,！!。.\t\n')
     key=reply['meaning']
+    if p.get('scope')=='general' and key=='no' and text=='有例外':
+        return True
     return key in ('yes','no') and text in (p[key],{'yes':'1','no':'2'}[key])
 
 

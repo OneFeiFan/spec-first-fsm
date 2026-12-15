@@ -28,6 +28,8 @@ def version(work=None):
     if work and work['target'] == 'permissions':
         from permission_session import SOURCES
         names += ('permission_session',*SOURCES)
+        if work.get('general'):
+            names += ('permission_families',)
     if work and 'lookups' in work:
         names += ('missing_strategy',)
     return {k: sha(here / (k + '.py')) for k in names}
@@ -108,8 +110,11 @@ def repeats(prompt,history):
 def _plan(m, report, dossier, b, *, reuse=None):
     """An exact answer follows an existing branch. Replan only when the task changes."""
     if dossier['work']['target']=='permissions':
-        import permission_session
-        permission_session.plan(report,dossier,b,repeats)
+        if dossier['work'].get('general'):
+            from permission_families import plan as joint_plan
+        else:
+            from permission_session import plan as joint_plan
+        joint_plan(report,dossier,b,repeats)
         return _write_seal(dossier)
     model = _remaining(dossier['work'], dossier['left'], set(dossier['deferred']))
     budget = dossier['max_cost']
@@ -195,7 +200,7 @@ def _effect(reply, s):
     value = reply['meaning']
     require(reply['origin'] in ('user', 'record', 'exercise', 'reported', 'uncertain'),
             '来源须区分当事人、记录、演练、转述和未确定')
-    require(value in ('yes', 'no', 'defer', 'other', 'revise', 'unknown'), '答复含义不明')
+    require(value in ('yes', 'no', 'defer', 'other', 'revise', 'unknown','general'), '答复含义不明')
     require(all(label(reply[k]) for k in ('quote', 'why', 'shown')),
             '请记录实际展示的提问、完整答复和对应理由')
     kind = s['prompt']['kind']
@@ -208,6 +213,13 @@ def _effect(reply, s):
         return 'review'
     if reply['origin'] == 'record' and kind not in ('fact', 'record'):
         return 'review'
+    if value=='general':
+        return 'offered' if kind=='policy' and reply['shown']==s['text'] else 'review'
+    if (kind=='policy' and ('column' in s['prompt'] or 'scope' in s['prompt']) and value in ('yes','no')
+            and reply['shown']==s['text'] and text.strip(' ，,！!。.\t\n')==s['prompt'][value]):
+        return 'filter'
+    if s['prompt'].get('scope')=='general' and value=='no' and text.strip(' ，,！!。.\t\n')=='有例外':
+        return 'filter'
     if re.search(CUES['可能改口'], text) or re.search(
             r'改[成为选用]|换成|重新选|如果|只要|只有|除非|要是|前提|不过|但是|条件是|除外|例外|另[有外]'
             r'|(?<!\d)[12](?!\d).*?(?<!\d)[12](?!\d)', text, re.S):
@@ -274,6 +286,18 @@ def continue_with(m, report, prev, reply, b):
     event = dict(reply, effect=effect, kind=s['prompt']['kind'], cost=spent - prev['spent'],
                  witnesses=s['witnesses'], prompt=s['prompt'])
     data['history'].append(event)
+    if effect=='offered':
+        try:
+            updated=permission_session.offered(report,prev,event,b) if joint else None
+        except (Limit,RecursionError):
+            event['effect']='unknown'
+            data.update(status='unknown',shown=None,plan=dict(status='unknown',next=None,
+                        reason='未能在预算内核对此条通则。已保留原文和所有候选。'))
+            return _write_seal(data)
+        if updated is not None:
+            data['left']=updated
+            return _prepare(m,report,data,b)
+        effect=event['effect']='review'
     if effect == 'review':
         data.update(status='review', shown=None, plan=None)
         return _write_seal(data)
@@ -284,7 +308,11 @@ def continue_with(m, report, prev, reply, b):
         # Record the attempt, but do not learn a negative, nor any other fact.
         reuse = (plan['policy'],missing_child)
     elif joint:
-        permission_session.condition(report,data,event)
+        if work.get('general'):
+            from permission_families import condition
+            condition(data,event,plan)
+        else:
+            permission_session.condition(report,data,event)
     else:
         value = reply['meaning']
         event['label'] = s['prompt'][value]
@@ -341,6 +369,7 @@ def reword(prev, revised):
     require(prev['seal'] == digest({k: v for k, v in prev.items() if k != 'seal'}) and
             prev['modules'] == version(prev['work']), '原问或程序已变')
     s = prev['shown']
+    require(not prev['work'].get('general'),'整组规定与例外须保留原有范围，不可替换通则措辞')
     require(s['prompt']['kind'] in ('policy', 'permission'), '核实记录时保留原句和两个对应字段')
     require(len(re.findall('[？?]', revised['ask'])) == 1 and not any(
         re.search('[？?\n]', revised[k]) for k in ('situation', 'yes', 'no')), '请只展示一件事')
@@ -361,7 +390,7 @@ def main():
     parser.add_argument('--answer', type=Path)
     parser.add_argument('--wording', type=Path)
     parser.add_argument('--terms', type=Path)
-    parser.add_argument('--mode', choices=['greedy', 'exact'])
+    parser.add_argument('--mode', choices=['greedy', 'exact', 'rules'])
     parser.add_argument('--max-cost', type=int)
     parser.add_argument('--capacity', type=int)
     parser.add_argument('--ms', type=int, default=6000)
@@ -395,7 +424,10 @@ def main():
             path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + '\n', encoding='utf8')
         (args.out / 'next.md').write_text(render(m, current), encoding='utf8')
         if current['work']['target']=='permissions':
-            from permission_session import size
+            if current['work'].get('general'):
+                from permission_families import size
+            else:
+                from permission_session import size
             remaining=size(current['left'])
         else:
             remaining=len(current['left'])

@@ -86,13 +86,21 @@ def parse(text,b):
     require(label(text) and len(text)<=16384,'请提供 1 至 16384 字的原话')
     hits, manual = [],[]
     enclosed = re.search(r'[“”‘’「」『』"《》（）()]',text)
-    for i,match in enumerate(_SENTENCE.finditer(text),1):
+    fragments=list(_SENTENCE.finditer(text))
+    # A question mark on a line of its own can fall in a gap between matches.
+    ends=[0]+[m.end() for m in fragments]
+    starts=[m.start() for m in fragments]+[len(text)]
+    unattached=any(re.search('[?？]',text[i:j]) for i,j in zip(ends,starts))
+    for i,match in enumerate(fragments,1):
         raw = match.group().strip()
         if not raw:
             continue
         b.check(1+len(raw))
         start = match.start()+match.group().index(raw)
         row = dict(id='S'+str(i),start=start,end=start+len(raw),quote=raw)
+        if unattached:
+            manual.append(dict(row,reason='有单独的问号，请先查清它指向哪句话'))
+            continue
         if enclosed:
             manual.append(dict(row,reason='整段有引述或分组，先区分原话与转述'))
             continue

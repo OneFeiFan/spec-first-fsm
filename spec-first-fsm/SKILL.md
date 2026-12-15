@@ -33,7 +33,7 @@ description: 从零散中文需求推演业务规则与有限状态机，主动�
 
 | 卡在哪里 | 怎样推演 |
 |---|---|
-| 只有一两句中文规定 | [中文条件推演](references/permissions.md)直接读“只要……就能”“只有……才能”等许可句。先查被两条规定挤掉的事实组合，其他句式保留给助手 |
+| 只有一两句中文规定 | [中文条件推演](references/permissions.md)直接读“只要……就能”“只有……才能”。先查被排除的事实，再看[整套做法](references/permission-support.md)。对方主动给出[通则或例外](references/general-permissions.md)时保留原有范围。其他句式先由助手核对 |
 | 同一份东西归谁，哪个时刻算数 | 从[两条记录与两步操作](references/junctions.md)找碰撞。[关系路径](references/routes.md)自动找不同归属。[生效条件](references/milestones.md)从能先后或分别办的步骤推多种规定 |
 | 别名、合并、关联时的遗漏 | [合并检查](references/view-loss.md)查原件和旧关系能否恢复。[关系归纳](references/join-rules.md)查多项条件能否由不同的人或事物分别满足 |
 | 分组计分、连续达标、重新开放 | [分组计量](references/top-scores.md)核对资格、选取顺序、局部加成与并列。[连续次数](references/streaks.md)分开试中断后接续和完成后重开 |
