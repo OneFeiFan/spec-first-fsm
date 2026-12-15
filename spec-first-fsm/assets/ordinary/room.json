@@ -1,0 +1,31 @@
+{
+  "source": "给活动室排课，把各班来用的时间记进去，看看有没有撞期。",
+  "entry": "记进去",
+  "warning": "有没有撞期",
+  "item": "同一间活动室",
+  "rows": [
+    {
+      "id": "dance",
+      "name": "舞蹈班",
+      "start": 9,
+      "end": 12,
+      "stage": "confirmed",
+      "cost": 1
+    },
+    {
+      "id": "choir",
+      "name": "合唱班",
+      "start": 10,
+      "end": 13,
+      "stage": "confirmed",
+      "cost": 4
+    },
+    {
+      "id": "print",
+      "name": "版画班",
+      "start": 9,
+      "end": 10,
+      "stage": "pending"
+    }
+  ]
+}

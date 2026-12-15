@@ -7,7 +7,7 @@ import re
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from spec_only import label, require, unique, keys, digest
-from reply_review import tentative_quote, _CHECK_TAIL
+from reply_review import tentative_quote, _CHECK_TAIL, _DETACHED_QUESTION
 import routine_cues
 
 # Hypotheses below are deliberately alternatives. A keyword never commits either side.
@@ -52,7 +52,8 @@ def scan(text, origin):
         tags=[k for k,r in (("疑问或未定",UNCERTAIN),("有否定",NEGATED),("条件或量词",RESTRICT))
               if re.search(r,quote)]
         clauses[f"S{len(clauses)+1}"]=dict(quote=quote,start=start,end=start+len(quote),hints=tags)
-        if (quote[-1] not in '。！？!?；;' and _CHECK_TAIL.match(text,start+len(quote))
+        if (_DETACHED_QUESTION.match(text,start+len(quote))
+                or quote[-1] not in '。！？!?；;' and _CHECK_TAIL.match(text,start+len(quote))
                 or quote[-1]=='。' and _CHECK_TAIL.match(text,start+len(quote)-1)):
             clauses[f"S{len(clauses)}"]['trailing_check']=True
     require(clauses,"原话为空")
@@ -164,13 +165,29 @@ def main():
     p.add_argument("--cards",type=Path)
     args=p.parse_args()
     raw=args.note.read_bytes()
-    record=scan(raw.decode("utf-8-sig"),args.origin)
+    text=raw.decode("utf-8-sig")
+    record=scan(text,args.origin)
     payload={"evidence":record}
+    intake=None
     if args.cards:
         cards=json.loads(args.cards.read_text(encoding="utf-8-sig"),object_pairs_hook=unique)
         payload["review"]=review(record,cards)
+    else:
+        # Internal cue on first intake only. It must never override a card or
+        # be shown as a decision that a user has actually been asked to make.
+        from intake_effect import suggest,stamped,page
+        from premises import Budget
+        from contrast import sha
+        b=Budget()
+        hint=suggest(text,record['clauses'],b)
+        if hint['signals']:
+            hint.update(origin=args.origin,source_sha256=record['text_hash'],scanner=sha(Path(__file__)))
+            payload['intake']=stamped(hint,b)
+            intake=page({},hint)
     args.out.mkdir(parents=True,exist_ok=False)
     (args.out/"source.txt").write_bytes(raw)
+    if intake:
+        (args.out/'intake.md').write_text(intake,encoding='utf8')
     for key,row in payload.items():
         (args.out/(key+".json")).write_text(json.dumps(row,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
     if args.cards and 'ordinary' in payload['review']:
@@ -180,6 +197,7 @@ def main():
     if args.cards and payload["review"]["pending"]:
         (args.out/"next.md").write_text(question(payload["review"]["pending"][0]),encoding="utf8")
     print(len(record["clauses"]),"source units",len(record["hypotheses"]),"hypotheses")
+    if intake:print('登记与撞期另见 intake.md',hint['status'])
 
 
 if __name__=="__main__":
