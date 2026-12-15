@@ -16,6 +16,29 @@ def suggestion(text,b=None):
 
 
 class Intake(unittest.TestCase):
+    def test_time_budget_leaves_receipt_without_an_outgoing_question(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import inquiry,json
+        with TemporaryDirectory() as folder:
+            root=Path(folder)
+            src=root/'raw.txt'
+            src.write_text('登记场次后检查撞期。','utf-8')
+            out=root/'unresolved'
+            log=StringIO()
+            args=['inquiry',str(src),'--origin','exercise','--out',str(out)]
+            with patch.object(sys,'argv',args),patch('premises.Budget',return_value=Budget(1)),redirect_stdout(log):
+                self.assertEqual(inquiry.main(),3)
+            self.assertIn('保留未决',log.getvalue())
+            link=json.loads((out/'evidence.json').read_text('utf8'))['intake']
+            self.assertTrue(link['internal'])
+            self.assertEqual(link['status'],'unknown')
+            self.assertEqual(link['seal'],json.loads((out/link['report']).read_text('utf8'))['seal'])
+            self.assertNotIn('？',(out/link['page']).read_text('utf8'))
+            self.assertFalse((out/'next.md').exists())
+
     def test_fragmented_question_mark_stays_with_its_claim(self):
         from inquiry import review
         from reply_review import tentative_quote

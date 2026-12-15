@@ -183,6 +183,8 @@ def main():
         if hint['signals']:
             hint.update(origin=args.origin,source_sha256=record['text_hash'],scanner=sha(Path(__file__)))
             payload['intake']=stamped(hint,b)
+            record['intake']=dict(status=hint['status'],seal=payload['intake']['seal'],
+                                  report='intake.json',page='intake.md',internal=True)
             intake=page({},hint)
     args.out.mkdir(parents=True,exist_ok=False)
     (args.out/"source.txt").write_bytes(raw)
@@ -196,12 +198,19 @@ def main():
         (args.out/'ordinary.md').write_text(content,encoding='utf8')
     if args.cards and payload["review"]["pending"]:
         (args.out/"next.md").write_text(question(payload["review"]["pending"][0]),encoding="utf8")
-    print(len(record["clauses"]),"source units",len(record["hypotheses"]),"hypotheses")
-    if intake:print('登记与撞期另见 intake.md',hint['status'])
+    print('已保留',len(record["clauses"]),'段原话。通用检查线索',len(record["hypotheses"]),'条。')
+    if intake:
+        state=record['intake']['status']
+        reason={'hypothesis':'另有一条排期假设，先核实登记和敲定能否分开。',
+                'review':'排期原话有待核对，本次不追加问题。',
+                'unknown':'排期检查未算完，保留未决。'}[state]
+        print(reason+'详见 intake.md。')
+        if state=='unknown':return 3
+    return 0
 
 
 if __name__=="__main__":
-    try:main()
+    try:sys.exit(main())
     except (OSError,ValueError,TypeError,KeyError,AttributeError,IndexError) as problem:
         print("材料有缺口",problem,file=sys.stderr)
         sys.exit(2)
