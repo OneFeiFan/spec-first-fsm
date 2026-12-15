@@ -1,0 +1,105 @@
+"""Find candidate distinctions before committing to business rules."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from analogies import propose
+from contrast import read
+from distinctions import derive, discriminate
+from hypothesis_space import analyze
+from inquiry import scan
+from spec_only import keys, label, require, digest
+
+
+def explore(data):
+    keys(data, 'source', 'flows cases space')
+    require(label(data['source']), '请保留完整原话')
+    record = scan(data['source'], 'exercise')
+    require('flows' not in data or isinstance(data['flows'], list), '动作对应需要数组')
+    out = dict(source_hash=record['text_hash'], input_hash=digest(data), clauses=record['clauses'],
+               analogies=propose(record, data.get('flows')), adopted=False, frozen=False)
+    for branch in ('cases', 'space'):
+        if branch not in data:
+            continue
+        spec = data[branch]
+        keys(spec, 'anchor rows' if branch == 'cases' else 'anchor worlds',
+             'domains' if branch == 'cases' else 'observed confirmed requires')
+        anchor = spec['anchor']
+        require(label(anchor) and anchor in data['source'], '推想须指出原话依据')
+        payload = {k: v for k, v in spec.items() if k != 'anchor'}
+        if branch == 'cases':
+            result = derive(payload)
+            result['probe'] = discriminate(payload, result)
+        else:
+            result = analyze(**payload)
+        out[branch] = dict(result, anchor=anchor, assumed=True)
+    return out
+
+
+def brief(out):
+    lines = ['内部推想，尚未采纳。先核实每个现场确实可能出现。']
+    analogies = out['analogies']
+    if analogies['basis'] == 'adjacent_hints':
+        lines.append('相邻用词可能并无联系，请核实前一步交出的东西是不是后一步要用的。')
+    for hit in analogies['suggested']:
+        anchors = ' → '.join(n['quote'] for n in hit['actions'])
+        a, b = hit['distinction']
+        lines.append(f"「{anchors}」借用{hit['analogy']}的关系，分开「{a}」和「{b}」。{hit['experiment']}")
+    if analogies['unmatched'] or not analogies['suggested']:
+        lines.append('有动作没找到对应先例，仍须用两次实际办理的差异检查。')
+    if 'cases' in out:
+        case = out['cases']
+        lines.append(case['note'])
+        if case['collisions']:
+            p = case['collisions'][0]
+            lines.append(f"原记录「{p['record']}」相同，{p['pair']} 得到 {p['results']}。")
+        for i, key in enumerate(case['extra_keys'][:6]):
+            cols = [case['columns'][j] for j in key]
+            terms = [c['read'][0] if 'read' in c else '与'.join(c['same'])+'是否相同' for c in cols]
+            lines.append(f"K{i} 可以区分样例的依据为 " + '、'.join(terms))
+        if len(case['extra_keys']) > 6:
+            lines.append('这里只列前六种组合，完整结果见报告。')
+        probe = case['probe']
+        if probe['status'] == 'ask':
+            q = probe['ranked'][0]
+            scene = probe['scenes'][q['question']]
+            lines.append(f"从 {scene['start']} 只换 {scene['change']}，不同解释得到 {q['options']}。"
+                         '先查这个变化是否可行，再问结果。')
+        else:
+            lines.append(probe['reason'])
+    if 'space' in out:
+        space = out['space']
+        lines.append(space['reason'])
+        if space['ranked']:
+            pick = space['ranked'][0]
+            lines.append(f"候选问题「{pick['question']}」，{pick['pair']} 在 {pick['differences']} 的后果不同。")
+            if len(pick['changed']) > 1:
+                lines.append('此对解释还有其他答复变化，不能认定某一项单独导致后果。')
+    return '\n'.join(lines)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('input', type=Path, help='原话 txt，或含 source 的 json')
+    parser.add_argument('--out', type=Path)
+    args = parser.parse_args()
+    data = (read(args.input) if args.input.suffix.lower() == '.json'
+            else dict(source=args.input.read_text(encoding='utf-8-sig')))
+    out = explore(data)
+    if args.out:
+        with args.out.open('x', encoding='utf-8') as dst:
+            json.dump(out, dst, indent=2, ensure_ascii=False)
+            dst.write('\n')
+    print(brief(out))
+    statuses = [out.get('space', {}).get('status'), out.get('cases', {}).get('probe', {}).get('status')]
+    return 3 if 'unknown' in statuses else 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (KeyError, TypeError, ValueError, OSError) as exc:
+        print('材料需核对', exc, file=sys.stderr)
+        sys.exit(2)
