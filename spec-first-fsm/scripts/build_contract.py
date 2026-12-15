@@ -145,6 +145,8 @@ def engine(linked=False):
 def verified(folder):
     c=read(folder/"contract.json")
     check(c["seal"]==core.digest({k:v for k,v in c.items() if k!="seal"}),"开发交接记录被改动")
+    if "impact_sha256" in c:
+        check(sha(folder/"impact.json")==c["impact_sha256"],"上次变更影响表与合同不符")
     p=read(folder/'proof/model.lock.json')
     check(p["seal"]==c["lock"]==core.digest({k:v for k,v in p.items() if k!="seal"}) and p["format"]==6
           and p["complete"] and p["audit"]["complete"] and not p["blockers"] and not p["audit"]["issues"]
@@ -179,11 +181,13 @@ def equivalence(c,r):
 
 
 def compare(old,new):
-    if not old:return dict(mode="first",direct=sorted(new["rows"]),downstream=[],untouched=[])
+    source=dict(new_lock=new["lock"],new_round=new["round"])
+    if not old:return dict(**source,mode="first",direct=sorted(new["rows"]),downstream=[],untouched=[],retired=[])
     # Never narrow implementation work on a changed abstraction or proof environment.
     full=[k for k in ("first","states","events","inside","outside","duties","channels","effects","engine","kind")
           if old[k]!=new[k]]
     if old.get("reply_check")!=new.get("reply_check"):full.append("reply_check")
+    if "impact_sha256" not in old:full.append("previous_impact")
     rows=[old["rows"],new["rows"]]
     keys=set(rows[0])|set(rows[1])
     def meaning(x):
@@ -208,9 +212,11 @@ def compare(old,new):
         y=rows[1].get(k)
         changes.append(dict(key=k,before=x,after=y,old_path=old["paths"].get(k.split(".")[0]),
                             new_path=new["paths"].get(k.split(".")[0])))
-    return dict(mode="review_scope" if full else "delta",scope_changes=full,direct=sorted(direct),
+    retired=set(rows[0])-set(rows[1])
+    return dict(**source,mode="review_scope" if full else "delta",scope_changes=full,
+                direct=sorted(direct-retired),retired=sorted(retired),
                 downstream=sorted(tail),untouched=sorted(keys-direct-tail),changes=changes,
-                old_lock=old["lock"],new_lock=new["lock"])
+                old_lock=old["lock"],old_contract=old["seal"])
 
 
 def guide(c,impact):
@@ -222,8 +228,8 @@ def guide(c,impact):
            "## 这次先看哪里",""]
     if c["proof_reused"]:
         lines+=["原模型、采纳记录、运行环境及检查程序摘要一致，复用既有规范证明。"]
-    elif impact["mode"]=="first":lines+=["首次交接。按下方操作表实现，逐项标明实现证据。"]
-    elif impact["mode"]=="review_scope":lines+=["边界或环境发生变化，先重审组合范围。不能据局部差异缩减验证。"]
+    if impact["mode"]=="first":lines+=["首次交接。按下方操作表实现，逐项标明实现证据。"]
+    elif impact["mode"]=="review_scope":lines+=["边界、环境有变或旧版缺少绑定依据，先复核全部请求。不能据局部差异缩减验证。"]
     else:
         lines+=[f"直接变化 {len(impact['direct'])} 项，旧路径和新路径的下游合计另有 {len(impact['downstream'])} 项。"]
     for d in impact.get("changes",[])[:8]:
@@ -282,10 +288,12 @@ def main():
     check(c["lock"]==core.digest({k:v for k,v in proof.items() if k!="seal"}) and not proof["blockers"]
           and proof["inputs"]["model"]==sha(model),"冻结证明与当前模型不符")
     c["verified_requests"]=equivalence(c,proof)
-    c["seal"]=core.digest(c)
     impact=compare(old,c)
-    save(a.out/"contract.json",c)
     save(a.out/"impact.json",impact)
+    c["previous"]=dict(contract=old["seal"],lock=old["lock"],requests=core.digest(sorted(old["rows"]))) if old else None
+    c["impact_sha256"]=sha(a.out/"impact.json")
+    c["seal"]=core.digest(c)
+    save(a.out/"contract.json",c)
     (a.out/"development.md").write_text(guide(c,impact),encoding="utf8")
     print(c["verified_requests"],"requests",impact["mode"],"reused",c["proof_reused"])
     return 0

@@ -1,6 +1,6 @@
 """Bind an accepted, proved slice to module-level delivery tasks before implementation."""
 from pathlib import Path
-import argparse, sys, json
+import argparse, sys, json, re
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import spec_only as core
 import reply_binding
@@ -17,6 +17,58 @@ def round_check(folder):
     require(sha(folder/'brief.json')==record['brief_hash'] and
             sha(folder/'review.md')==record['review_hash'],'原话或审阅材料发生变化')
     return record
+
+def impact_groups(build,c):
+    rows=c['rows']
+    if 'impact_sha256' not in c:
+        # Pre-binding contracts can still describe the work, never narrow it.
+        return 'review_all',dict.fromkeys(rows,'review_all'),[]
+    raw=(build/'impact.json').read_bytes()
+    require(sha256(raw).hexdigest()==c['impact_sha256'],'变更影响表摘要与合同不符')
+    impact=json.loads(raw,object_pairs_hook=core.unique)
+    mode=impact['mode']
+    previous=c['previous']
+    require(impact['new_lock']==c['lock'] and impact['new_round']==c['round'],
+            '变更影响表与本轮证明或采纳记录不符')
+    groups={}
+    for group in ('direct','downstream','untouched','retired'):
+        keys=impact[group]
+        require(isinstance(keys,list) and all(map(core.label,keys)),'影响分组必须是请求编号列表')
+        for key in keys:
+            require(key not in groups,'影响分组重复请求 '+key)
+            groups[key]=group
+    retired=set(impact['retired'])
+    require(set(groups)-retired==set(rows),'影响分组与当前请求不一致')
+    if previous is None:
+        require(mode=='first' and not retired and set(impact['direct'])==set(rows)
+                and not any(k in impact for k in ('old_contract','old_lock','changes','scope_changes')),
+                '首次交接须逐项复核，不能沿用旧版分类')
+    else:
+        require(all(re.fullmatch('[0-9a-f]{64}',previous[k]) for k in ('contract','lock')) and
+                impact['old_contract']==previous['contract'] and impact['old_lock']==previous['lock'],
+                '变更影响表与旧合同或旧证明不符')
+        changed=impact['scope_changes']
+        require(isinstance(changed,list) and all(map(core.label,changed)) and
+                ((mode=='delta' and not changed and not retired) or
+                 (mode=='review_scope' and changed and not impact['untouched'])),
+                '复核范围与影响分组不一致')
+        # Reconstruct the prior request domain, including removals and additions.
+        pending=set(impact['direct'])|retired
+        prior=set(rows)|retired
+        require(isinstance(impact['changes'],list),'变更明细必须为列表')
+        for change in impact['changes']:
+            key=change['key']
+            require(key in pending and core.canonical(change['after'])==core.canonical(rows.get(key)),
+                    '变更明细与本轮请求不符')
+            pending.remove(key)
+            old=change['before']
+            if old is None:
+                require(key not in retired and mode=='review_scope','新增请求应复核范围，移除项须有旧请求')
+                prior.remove(key)
+            else:
+                require(key==old['at']+'.'+old['on'],'旧请求编号与变更明细不符')
+        require(not pending and core.digest(sorted(prior))==previous['requests'],'旧请求范围或变更明细不完整')
+    return mode,groups,impact['retired']
 
 def tasks(build,folder,owners):
     r=round_check(folder)
@@ -43,7 +95,7 @@ def tasks(build,folder,owners):
     for event,row in owners.items():
         core.keys(row,'actor module commit check')
         require(all(map(core.label,row.values())),'角色、模块、提交点和验证项都要说明')
-    impact=load(build/'impact.json')
+    mode,groups,retired=impact_groups(build,c)
     out=[]
     for key,row in c['rows'].items():
         e=row['on']
@@ -51,7 +103,7 @@ def tasks(build,folder,owners):
         if row['reachable']:
             require(r['result']['fixed'][key]==row['code'],'与批准版本不一致')
         out.append(dict(id=key,owner=owners[e],prefix=c['paths'].get(row['at']),request=row,
-            impact=next((k for k in ['direct','downstream','untouched'] if key in impact.get(k,[])),'initial')))
+            impact=groups[key]))
     if trace:
         for task in out:
             task['claims']={k:val['goals'] for k,val in trace['bound'].items() if task['id'] in val['rows']}
@@ -60,12 +112,19 @@ def tasks(build,folder,owners):
     return dict(kind=c['kind'],contract=c['seal'],review=c['review'],approval=c['approval'],
                 **(dict(reply_check=trace,proof=lock['seal'],reply_history=r['reply_bundle']['review'],
                         carried_notes=r['reply_bundle']['notes']) if trace else {}),
-                origins=brief["sources"],decisions=r['history'],tasks=out,impact_sha256=sha(build/'impact.json'))
+                origins=brief["sources"],decisions=r['history'],tasks=out,impact_mode=mode,
+                impact_sha256=c.get('impact_sha256'),retired=retired)
 
 def guide(data,c):
     lines=['# '+('教学演练' if c['kind']=='demo' else '开发交接'),'',
            c['inside'],'','不覆盖　'+c['outside'],'','采纳依据　'+c['approval'],'',
            '每一行从列出的阶段发起。拒绝时不改状态、回执或数量。域外输入在入口拒绝并核实来源。权限假定调用方身份已核实。']
+    if data['impact_mode']=='review_all':
+        lines+=['','旧合同未绑定变更影响表。本次全量复核，不能据旧表缩减范围。']
+    if data['impact_mode']=='review_scope':
+        lines+=['','复核范围有变或缺少旧版依据。请核对全部请求。']
+    if data['retired']:
+        lines+=['','已移除的请求也需核对旧入口和下游影响。见 impact.json。','、'.join(data['retired'])]
     if 'reply_check' in data:
         lines+=['','## 已审阅的原话与核对项','']
         for key,item in data['reply_check']['bound'].items():
