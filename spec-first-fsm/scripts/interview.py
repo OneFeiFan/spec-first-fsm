@@ -10,7 +10,7 @@ from contrast import read, sha
 from premises import Budget, Limit
 from question_cost import select
 from question_sources import translate, scene, page
-from reply_review import CUES, _explicit_hold, tentative_quote
+from reply_review import CUES, _explicit_hold, normalize, tentative_quote
 from scoped_rules import load_report
 from spec_only import digest, keys, label, require
 
@@ -91,6 +91,13 @@ def _prepare(m, report, dossier, b, *, reuse=None):
         return _write_seal(dossier)
 
 
+def repeats(prompt,history):
+    """A new ID or a simulation banner cannot distinguish two identical requests."""
+    def wording(p):
+        return normalize(p['situation']+p['ask']).casefold()
+    return any(wording(e['prompt'])==wording(prompt) for e in history)
+
+
 def _plan(m, report, dossier, b, *, reuse=None):
     """An exact answer follows an existing branch. Replan only when the task changes."""
     model = _remaining(dossier['work'], dossier['left'], set(dossier['deferred']))
@@ -110,12 +117,17 @@ def _plan(m, report, dossier, b, *, reuse=None):
         plan.update(at='0' if plan['policy'] else None)
     dossier.update(plan=plan, status=plan['status'], shown=None)
     if plan['next']:
-        s = scene(m, report, dossier['work'], dossier['left'], plan['next'], b)
+        s = scene(m, report, dossier['work'], dossier['left'], plan['next'], b,
+                  deferred=dossier['deferred'])
         if s['prompt']['kind'] == 'policy':
             for e in dossier['history']:
                 if e['kind'] == 'fact' and e['effect'] == 'filter':
                     lead = '演练中假设' if e['origin'] == 'exercise' else '本轮已核实'
                     s['prompt']['situation'] += lead + '“' + e['label'] + '”。'
+        if repeats(s['prompt'], dossier['history']):
+            dossier.update(status='blocked',shown=None)
+            plan.update(status='blocked',next=None,reason='与前一个问题的场景和问句相同，请核实实际区别')
+            return _write_seal(dossier)
         if any(e['origin'] == 'exercise' for e in dossier['history']):
             s['prefix'] = '本轮含模拟答复，结论仅作演练。\n\n'
         s['text'] = page(s)
@@ -168,10 +180,17 @@ def _effect(reply, s):
         ref = [dict(turn='turn', quote=text)]
         ok = _explicit_hold({'turn': dict(original=text)}, ref)
         return 'defer' if ok and reply['origin'] != 'record' else 'review'
-    if tentative_quote(text, text):
+    if tentative_quote(text, text) or re.search(
+            r'(?i)\b(?:unknown|unsure|not sure|n/?a|no record|not found|undecided)\b|'
+            r'没(?:有)?(?:相关)?记录|缺少?记录|不记得|忘了|不方便(?:说|答)|无从判断|说不准|'
+            r'暂时?不说|先不说|稍后再答|不想(?:回答|选|决定)|资料不全|还没查', text):
         return 'review'
     # Single-digit answers are meaningful only for the numbered options shown.
     plain = text.strip(' ，,！!。.\t\n')
+    # A missing record and a recorded negative are different. In a fact
+    # lookup, preserve free paraphrases for review instead of guessing.
+    if kind in ('fact','record') and plain != s['prompt'][value].strip(' ，,！!。.\t\n'):
+        return 'review'
     if plain in (s['prompt']['yes'], s['prompt']['no']) and plain != s['prompt'][value]:
         return 'review'
     if plain.isdecimal():
@@ -264,6 +283,7 @@ def reword(prev, revised):
     require(len(re.findall('[？?]', revised['ask'])) == 1 and not any(
         re.search('[？?\n]', revised[k]) for k in ('situation', 'yes', 'no')), '请只展示一件事')
     p = dict(s['prompt'], **{k: revised[k] for k in ['situation', 'ask', 'yes', 'no']})
+    require(not repeats(p,prev['history']),'润色后与先前问题相同，请保留两种情境的区别')
     visible = dict(s, prompt=p, reworded=dict(why=revised['why'], prior=s['text']))
     visible['text'] = page(visible)
     record = {k: v for k, v in prev.items() if k != 'seal'}

@@ -164,6 +164,13 @@ def _traces(m, r, b, capacity):
                     questions[ident]['domains'].append(sorted(group))
             if len(success) > 1:
                 add(after(op, state), success, trail + [a])
+    if scenes:
+        used={a for item in scenes.values() for lead in item['leads'] for a in lead['steps']}
+        words=[m['actions'][a]['text'] for a in used]
+        names={normalize(word).casefold() for word in words}
+        require(len(names)==len(used) and all(names) and all(
+            not any(c in text for c in '“”\r\n？?') for text in words),
+            '两条经过必须让人看得出区别。请给相关动作不同的单行名称，不含问号和双引号')
     return dict(target='reachable_decisions', scenes=scenes, origins={k: dict(behavior=k) for k in sorted(ids)},
                 model=dict(worlds=results, questions=questions))
 
@@ -208,7 +215,7 @@ def translate(m, r, b, *, terms=None, capacity=2048):
     return work
 
 
-def scene(m, r, work, remaining, q, b):
+def scene(m, r, work, remaining, q, b, *, deferred=()):
     """Produce one prompt plus two internal witnesses. Only use the selected q."""
     table, detail = work['model'], work['scenes'][q]
     current = set(remaining)
@@ -217,6 +224,24 @@ def scene(m, r, work, remaining, q, b):
             ('domains' not in row or any(current <= set(g) for g in row['domains'])),
             '前提、剩余范围或暂缓状态不允许此问')
     b.check(1 + len(current))
+    if 'one_per' in row:
+        choices={}
+        for w in current:
+            value=row['replies'][w]
+            require(choices.setdefault(row['one_per'][w],value)==value,
+                    '同一规则下尚有两种结果，先核实事实')
+    parked=sorted(set(deferred)|{k for k,v in table['questions'].items() if v.get('deferred')})
+    if parked:
+        require(q not in parked and set(parked)<=table['questions'].keys(),'当前问题已暂缓或无法找回原题')
+        b.check(len(current)*(1+len(parked)))
+        # All translated tables have deterministic answers in each world.
+        # Each specific parked tuple must remain possible on either branch.
+        retained=defaultdict(set)
+        for w in current:
+            values=tuple(tuple(table['questions'][k]['replies'][w]) for k in parked)
+            retained[values].add(tuple(row['replies'][w]))
+        require(all(options=={('yes',),('no',)} for options in retained.values()),
+                '不能通过其他问题代定暂缓项')
     prompt = dict(id=q, kind=detail['kind'], yes=detail['yes'], no=detail['no'])
     witnesses = {}
     for answer in ['yes', 'no']:
@@ -237,7 +262,7 @@ def scene(m, r, work, remaining, q, b):
                     and bit(trace[-1]['allow']) == key, '共同经过或最后一步的分歧无法重放')
             w['trace'] = trace
         require(witnesses['yes']['trace'][:-1] == witnesses['no']['trace'][:-1], '先前结果已经分开')
-        lead = '，再'.join(m['actions'][a]['text'] for a in steps[:-1])
+        lead = '，再'.join('“'+m['actions'][a]['text'].strip().rstrip('。')+'”' for a in steps[:-1])
         context = ('假如先' + lead + '。' if lead else '假如前面还没办过任何一步。')
         action = m['actions'][detail['action']]
         do = action['text'].rstrip('。？?')
