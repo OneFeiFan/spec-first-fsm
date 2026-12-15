@@ -1,0 +1,38 @@
+{
+  "worlds": {
+    "counter": "器材由前台保管",
+    "online": "器材由前台保管",
+    "waiting": "器材由前台保管",
+    "signed": "器材由小陈保管"
+  },
+  "cost_basis": "合成例。按每次核对的册数计。柜台纸簿一册，配送和签收各有四个分册。后两项均须分别核对东、西、南、北四册。",
+  "questions": {
+    "counter": {
+      "cost": 1,
+      "replies": {
+        "counter": ["柜台登记"],
+        "online": ["非柜台登记"],
+        "waiting": ["非柜台登记"],
+        "signed": ["非柜台登记"]
+      }
+    },
+    "dispatch": {
+      "cost": 4,
+      "replies": {
+        "counter": ["未配送"],
+        "online": ["未配送"],
+        "waiting": ["已配送"],
+        "signed": ["已配送"]
+      }
+    },
+    "receipt": {
+      "cost": 4,
+      "replies": {
+        "counter": ["未签收"],
+        "online": ["未签收"],
+        "waiting": ["未签收"],
+        "signed": ["已签收"]
+      }
+    }
+  }
+}
