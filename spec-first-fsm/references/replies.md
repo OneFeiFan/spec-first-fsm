@@ -1,5 +1,18 @@
 # 连续的中文自由答复如何处理
 
+## 逐字提取与成稿复核
+
+有 review.json 后，先从当前仍生效的原话生成引用清单。不要从长摘要里复制“已知事实”。交付的事实列从 facts.json 取，业务解释在另一列或另一个段落。引用时要连同否定、例外、时间范围和前提一起看。
+
+```powershell
+python -I -B -X utf8 scripts/source_facts.py current/review.json --out source
+python -I -B -X utf8 scripts/source_facts.py current/review.json --check delivery/facts.json --out inspected
+```
+
+第二条命令适用于交接或生成带事实列的说明。让 delivery/facts.json 真正作为成稿的事实数据源。其格式与 source/facts.json 相同，每条有 id、turn 和 quote。检查遗漏、擅改、来源错置和被撤回的语句。输出里的 notes_to_check 是待复核的转述，即使读起来很合理也没有自动获准。只出一个问题时无需把整份索引发给用户。
+
+逐字检查不能核定语义，尤其不能发现原始摘录里已经漏掉的“没有”或“只有”。交接前把引用放回整段原话，看每个派生句在**所有仍可行的解释**下是否都成立。存在两个相反结果时写明未定。对多种后果用[联合推演](reconcile.md)。不要把未经检查的后半句加回事实列。
+
 有原问题和用户自然回答时，由助手负责语义拆解。脚本整理原话、标记时间和改口线索，检查引用、版本与部分重复。不要把用户没答过的选项、不确定的猜测或外人的话写成承诺。
 
 ## 首问怎样选
