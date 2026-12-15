@@ -23,7 +23,7 @@ def _prepare(m, b):
     require(all(label(w) and label(v) for w, v in outcomes.items()), '世界与结果类须为非空文本')
     replies, active, held, domains = {}, [], [], {}
     for q, item in questions.items():
-        keys(item, 'replies', 'cost risk deferred domains')
+        keys(item, 'replies', 'cost risk deferred domains one_per')
         table = item['replies']
         b.check(len(outcomes))
         require(label(q) and isinstance(table, dict) and table.keys() == outcomes.keys(),
@@ -49,6 +49,12 @@ def _prepare(m, b):
             b.check(len(values))
             require(all(map(label, values)), '回复标签须为非空文本')
             replies[q][w] = frozenset(values)
+        if 'one_per' in item:
+            units = item['one_per']
+            b.check(len(outcomes))
+            require(isinstance(units, dict) and units.keys() == outcomes.keys() and
+                    all(label(v) for v in units.values()) and all(len(v) == 1 for v in replies[q].values()),
+                    '逐类唯一的回复表需要每个世界的类别和确定答复')
 
     priced = any('cost' in item for item in questions.values())
     require(('cost_basis' not in m and not priced) or (priced and label(m.get('cost_basis'))),
@@ -90,6 +96,13 @@ def _rank(m, state, replies, active, parked, domains, b):
     aliases = {frozenset(build_branches(q).values()) for q in held}
     moves, excluded, unavailable = {}, [], []
     for q in active:
+        if 'one_per' in questions[q]:
+            units = questions[q]['one_per']
+            seen = {}
+            b.check(len(state))
+            if any(seen.setdefault(units[w], replies[q][w]) != replies[q][w] for w in state):
+                unavailable.append(q)
+                continue
         if q in domains:
             b.check(1 + len(state) * len(domains[q]))
             if not any(state <= region for region in domains[q]):
@@ -251,6 +264,8 @@ def after_reply(model, question, reply, budget=None):
         for q, t in model['questions'].items()})
     left = set(keep)
     for item in updated['questions'].values():
+        if 'one_per' in item:
+            item['one_per'] = {w: item['one_per'][w] for w in keep}
         if 'domains' in item:
             item['domains'] = [sorted(part) for group in item['domains'] if (part := left.intersection(group))]
     return dict(status='continue', model=updated)

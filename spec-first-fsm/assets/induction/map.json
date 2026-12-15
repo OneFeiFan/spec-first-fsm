@@ -1,0 +1,15 @@
+{
+  "source": "馆里发导览图。出示预约码后，第一次可以领到一张。每次办成就发一张。没有出示过预约码的人能领吗？已经领过的还能再领吗？",
+  "facts": {
+    "code": "已经出示预约码",
+    "received": "已经领过导览图"
+  },
+  "initial": [],
+  "actions": {
+    "show": {"text":"出示预约码", "anchor":"出示预约码后", "set":["code"], "clear":[], "fixed":true},
+    "take": {"text":"领一张导览图", "anchor":"发导览图", "set":["received"], "clear":[]}
+  },
+  "examples": [
+    {"id":"first", "quote":"第一次可以领到一张", "trace":["show","take"], "allow":true, "status":"given"}
+  ]
+}
