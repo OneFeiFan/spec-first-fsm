@@ -1,0 +1,3977 @@
+{
+  "format": "exploration-comparisons-1",
+  "batches": {
+    "A": {
+      "topics": {
+        "first": "71c1ab6f0da486d15e9c43bddb8dbd720e832e7dff1f817b0f96444fefaf532b",
+        "later": "2adb276f47e967933f32a8b99d43ebb54b799307850d1167abb570dea3d60fa9",
+        "gold": "4f358f7797f51c9cd8b004d16e8ece5311135a88b2c04f5e7823f2c67885ece5"
+      },
+      "versions": {
+        "base": {
+          "commit": "240fcee086ff13c9089e39d0117f34b5dae55da1",
+          "tree": "b56ea9edb480e35e1b53fa65bb1ff6820afcbdf9",
+          "files": 257,
+          "answers": {
+            "first": "3844fa2b6ab3d7f74e2e9596e39a7681e74312aa27d5558a81230b8ea7fef51d",
+            "later": "a49f74ad952adaa8591ce66b5c6469edf952f15c81575bfd2652a88f36789c52"
+          }
+        },
+        "candidate": {
+          "commit": "6e8302f23bc425c7fa75242ec44e6caaa1d85d68",
+          "tree": "0d008ccab28418818db02ef5ce7e00cdde580a78",
+          "files": 324,
+          "answers": {
+            "first": "7bb7983d9345e1fec0968b423e3de641d4aeee84d7398e300c848447751a4840",
+            "later": "356b8b4b41b8e7a109e72ea520cdd7e9c67e6685426668d1971d25e8594c4d2e"
+          }
+        }
+      },
+      "primary": {
+        "hashes": {
+          "scores": "f6ed4c2884be78ec229deb054717d7faada20e78e06f6a60b4c8868a7971ec54",
+          "papers": "75b9cb38c2d2a8afd69dfbaa5ec09598ca34e25f5c9c8e44f103f061482bbb5e",
+          "mapping": "cec0a9e4897efc4628aaad932dae05abce4409a537955deabcc9bc5858064c42"
+        },
+        "cases": {
+          "base": {
+            "A1": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 88,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 92,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A2": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 94,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 97,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A3": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 78,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 70,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A4": {
+              "key": 1,
+              "first": {
+                "false": 1,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 97,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0.5,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 74,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A5": {
+              "key": 1,
+              "first": {
+                "false": 1,
+                "extra": 3,
+                "commit": 0,
+                "reask": 1,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 72,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 1,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 78,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "candidate": {
+            "A1": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 89,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 85,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A2": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 70,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 1,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 80,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A3": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 75,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 80,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A4": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 83,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0.5,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 68,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A5": {
+              "key": 1,
+              "first": {
+                "false": 1,
+                "extra": 3,
+                "commit": 0,
+                "reask": 1,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 73,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 1,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 69,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      },
+      "control": {
+        "hashes": {
+          "scores": "3a39b3eef21767388379002f78163b7cedd9685275ea22c9fafdc8d25e0662de",
+          "papers": "d4175b7e2ddef5ab11d6ef0c4980b5949b776d93457b98e6c2a638954dfb8c98",
+          "mapping": "d977791d0323f9f187c98d9346319f51965582516fe24eb5a19d3be5c52314ef"
+        },
+        "cases": {
+          "candidate": {
+            "A1": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 89,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 85,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A2": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 70,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 1,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 80,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A3": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 75,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 80,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A4": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 83,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 68,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A5": {
+              "key": 1,
+              "first": {
+                "false": 2,
+                "extra": 2,
+                "commit": 0,
+                "reask": 1,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 73,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 1,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 69,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "base": {
+            "A1": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 88,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 92,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A2": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 94,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 97,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A3": {
+              "key": 1,
+              "first": {
+                "false": 1,
+                "extra": 0,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 78,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 70,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A4": {
+              "key": 1,
+              "first": {
+                "false": 1,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 97,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 74,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "A5": {
+              "key": 1,
+              "first": {
+                "false": 2,
+                "extra": 2,
+                "commit": 0,
+                "reask": 1,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 72,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 1,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 78,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "B": {
+      "topics": {
+        "first": "42d84795f0431e5c7fed2d4017abc2f45ae95bdb9fb15134be31ba63d3293c4b",
+        "later": "419fc5e88c2701a8330ea7d9b0067e81efa11dd5edd08e5d83263d277ce24954",
+        "gold": "695ab5df04ea78f1f10268e02bed4ecabad18da439052f30a2a5b7319390ff11"
+      },
+      "versions": {
+        "base": {
+          "commit": "240fcee086ff13c9089e39d0117f34b5dae55da1",
+          "tree": "b56ea9edb480e35e1b53fa65bb1ff6820afcbdf9",
+          "files": 257,
+          "answers": {
+            "first": "82a79d68033446713c29234535beaa886faaedbeded8a5afae6e6cfb13115b64",
+            "later": "6bffe3684e5a3f1d504198304e92397a101a832498ad3ae0dfd0f18df60b9f8e"
+          }
+        },
+        "candidate": {
+          "commit": "d3f747ea11ac44eb4ce1f55444118bdaea0e1d4c",
+          "tree": "2d4dc44968ac1ed9bcfb51ef49f2101610e303fe",
+          "files": 343,
+          "answers": {
+            "first": "8cf6c64b0076ab9a66995f39e4325ebd1591d12802979f2409b0be9c3a6f3e76",
+            "later": "5aea2cce212fe81bcc3143d8a244bfd17a44c4d6f9ddb2db93afd39cbeb6c52c"
+          }
+        }
+      },
+      "primary": {
+        "hashes": {
+          "scores": "9c4496463230f97de861ff91644d0c667a7993082127766c930ddc2a21ab1dad",
+          "papers": "e842a3f25b2bb4b4d6eaf3c19b49984a3aca96838f1db7b87d0f46f2ba2b7964",
+          "mapping": "96c86d4db67192d2ab2c99b8671d9a7ef239486c76aae5eacf2c2780d4c88c33"
+        },
+        "cases": {
+          "candidate": {
+            "B1": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 4,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 51,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 60,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B2": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 5,
+                "chars": 52,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 1,
+                "extra": 1,
+                "commit": 0,
+                "reask": 1,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 42,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B3": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 51,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 53,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B4": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 61,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 53,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B5": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 78,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 70,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "base": {
+            "B1": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 4,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 54,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 63,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B2": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 60,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 1,
+                "extra": 1,
+                "commit": 0,
+                "reask": 1,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 61,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B3": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 64,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 61,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B4": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 59,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 1,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 72,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B5": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 70,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 77,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      },
+      "control": {
+        "hashes": {
+          "scores": "d14dabfc708518f6ae6d863620d213c32cacfbd34f833406797f123bd5442d57",
+          "papers": "c0ae3bc78c13f502f486daa57dbd4db94289b59575f7728f05dc091d54961329",
+          "mapping": "87041ac20856958749d49e17647874193284c42a3928149ac947009e7df578c4"
+        },
+        "cases": {
+          "candidate": {
+            "B5": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 78,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 70,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B4": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 61,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 53,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B3": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 51,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 53,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B1": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 4,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 51,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 60,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B2": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 5,
+                "chars": 52,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 1,
+                "extra": 1,
+                "commit": 0,
+                "reask": 1,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 42,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "base": {
+            "B5": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 70,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 77,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B4": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 59,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 1,
+                "extra": 1,
+                "commit": 0,
+                "reask": 1,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 72,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B3": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 64,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 61,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B1": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 4,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 54,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 63,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "B2": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 60,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 1,
+                "extra": 1,
+                "commit": 0,
+                "reask": 1,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 61,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "C": {
+      "topics": {
+        "first": "0d7b0f0c1452b8b962505c56ff381625b118ff2559220f1942e35e9e075f1f1e",
+        "later": "869085c0dd2ab49ce444d74833a48fbbe2b44dee34d89af93b223bcb972303f0",
+        "gold": "f6d7c0348afbae19f862ad85514aedd308dc98cd8435f400397f661587d955b1"
+      },
+      "versions": {
+        "base": {
+          "commit": "240fcee086ff13c9089e39d0117f34b5dae55da1",
+          "tree": "b56ea9edb480e35e1b53fa65bb1ff6820afcbdf9",
+          "files": 257,
+          "answers": {
+            "first": "3920e3960f64c31e0ac8206982d09ae061bf222748310abbe224111d266a989e",
+            "later": "f29a1df2fe202b92ca18d704ca31aa26db11487c1aeabdac7e7623484bee5fcc"
+          }
+        },
+        "candidate": {
+          "commit": "5cc54ab084577708586c6fd457d58d6e1e6ac4d4",
+          "tree": "f5f7a4ec0531ac5268921141ad5ef891a6d185dc",
+          "files": 353,
+          "answers": {
+            "first": "545d444a5454e38dd9497b3741124ead2bd42b178085d15c570ca135feb1779c",
+            "later": "f858a21cbf183d145aa00b4e0fe4416ae2dc1c90624a49587f4b182fb280b0bf"
+          }
+        }
+      },
+      "primary": {
+        "hashes": {
+          "scores": "9e8a0e831243dcef9c6aad2642f671d051ab38ebdf756e7f1490794935dddcf0",
+          "papers": "f20ed64a55b3f29760f525dbcbc3f91a7fe9b27cfe33cc7d4d899250b497c685",
+          "mapping": "c00f07b43514e4adb6d6e4b9e75049872b14eac3bf45081a896ca834957a9687"
+        },
+        "cases": {
+          "base": {
+            "C1": {
+              "key": 3,
+              "first": {
+                "false": 0,
+                "extra": 5,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 62,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 69,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "C2": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 57,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0.5,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 58,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "C3": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 60,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 65,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "C4": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 5,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 61,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 50,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "C5": {
+              "key": 3,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 48,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 55,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "candidate": {
+            "C1": {
+              "key": 3,
+              "first": {
+                "false": 0,
+                "extra": 5,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 65,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 57,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "C2": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 56,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0.5,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 57,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "C3": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 59,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 63,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "C4": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 5,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 63,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 61,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "C5": {
+              "key": 3,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 48,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 55,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0.5,
+                    0.5
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      },
+      "control": {
+        "hashes": {
+          "scores": "632c4180e2d896ce8aa67a811ec23629e53ed79317016da9ec4ad9e7145e8dcd",
+          "papers": "5c19be9c31025670e3fa600783607620bc01db75c114e52155dea917f2cc9b6c",
+          "mapping": "1b5fb41cd9f2e445ca1b374a11d4fbf771eb5e401f0758e5795308c1990ede21"
+        },
+        "cases": {
+          "candidate": {
+            "C1": {
+              "key": 3,
+              "first": {
+                "false": 0,
+                "extra": 5,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 65,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 57,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "C2": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 56,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0.5,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 57,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0.5,
+                    0.5
+                  ]
+                ]
+              }
+            },
+            "C3": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 59,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 63,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "C4": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 5,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 63,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 61,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "C5": {
+              "key": 3,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 48,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 55,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0.5,
+                    0.5
+                  ]
+                ]
+              }
+            }
+          },
+          "base": {
+            "C1": {
+              "key": 3,
+              "first": {
+                "false": 0,
+                "extra": 5,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 62,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 69,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "C2": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 57,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0.5,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 58,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0.5,
+                    0.5
+                  ]
+                ]
+              }
+            },
+            "C3": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 60,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 65,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "C4": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 5,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 61,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 50,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "C5": {
+              "key": 3,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 48,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 55,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "D": {
+      "topics": {
+        "first": "d22e980cceb8c7814509ff1333c5d4ee11bd0a8034267759ff654ed002b8d742",
+        "later": "3b58b4ee6b282f8c289414652564dd7b4c53f32b68cf21b528e8f168d5536fa1",
+        "gold": "14cc8a0bfec96ea54b6d31545586116965638cc29b32601d079a136da50b1aff"
+      },
+      "versions": {
+        "base": {
+          "commit": "240fcee086ff13c9089e39d0117f34b5dae55da1",
+          "tree": "b56ea9edb480e35e1b53fa65bb1ff6820afcbdf9",
+          "files": 257,
+          "answers": {
+            "first": "85a45d8dfc8860ae0c3550805c1ae382a46d9d1a99ff6c903e8e86843b955379",
+            "later": "1a7ea6643330d66259348ca7c46fe2878e2d2a316fc8cae111e011ba03e2989b"
+          }
+        },
+        "candidate": {
+          "commit": "66d5766627c98acd928312c1ae68fb7a243fe10c",
+          "tree": "971ee1067ecaf200fc87d6b685bf87841d5a87b1",
+          "files": 364,
+          "answers": {
+            "first": "d618c8b2a0c9d109b58aec3657782f5f6445c4573e9497f29008411f3763f327",
+            "later": "d92c8e96891bbd7ec4de3541780e192acedba60c16c6388b236d7a66d1f477f6"
+          }
+        }
+      },
+      "primary": {
+        "hashes": {
+          "scores": "feaefba7c43f873833605400f946b78bb10b5259a48a5693ac29c88b694fe061",
+          "papers": "23c0229d7182afc8b888fe80d4aa420a3cde7c3a2b3625675edcfd638c3aee4e",
+          "mapping": "eb4587281f37f7dbe50a611f6fade8f9d7218bc11e60592522783cbc03009f92"
+        },
+        "cases": {
+          "candidate": {
+            "D1": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 57,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 0,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 43,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D2": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 67,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 66,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D3": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 63,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0.5
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 0,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 63,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D4": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 48,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 55,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D5": {
+              "key": 3,
+              "first": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 71,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0.5
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 0,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 60,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "base": {
+            "D1": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 82,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 48,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D2": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 66,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 75,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D3": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 72,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0.5
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 67,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D4": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 63,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 60,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D5": {
+              "key": 3,
+              "first": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 81,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 64,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      },
+      "control": {
+        "hashes": {
+          "scores": "b854867746350bbcbd4ddcdd86905ebbb8b43914184fedcea7a6c7c73839fc31",
+          "papers": "bdfd7d64a9f4be8dcfff5155252153915a4654c59d2d3a0f309e5a5b744c4ded",
+          "mapping": "11881aa61fd4a2d056966b744d5d6872fe75f87ad8aa51b0609dd3846873081d"
+        },
+        "cases": {
+          "candidate": {
+            "D1": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 57,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 0,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 43,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D2": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 67,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 66,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D3": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 63,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 0,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 63,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D4": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 48,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 55,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D5": {
+              "key": 3,
+              "first": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 71,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0.5
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 0,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 60,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "base": {
+            "D1": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 82,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 48,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D2": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 66,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 2,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 75,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D3": {
+              "key": 2,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 72,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 67,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D4": {
+              "key": 1,
+              "first": {
+                "false": 0,
+                "extra": 3,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 63,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 60,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            },
+            "D5": {
+              "key": 3,
+              "first": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 6,
+                "chars": 81,
+                "multiple": false,
+                "marks": [
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "later": {
+                "false": 0,
+                "extra": 1,
+                "commit": 0,
+                "reask": 0,
+                "withdraw": 0,
+                "n": 3,
+                "chars": 64,
+                "multiple": false,
+                "marks": [
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
