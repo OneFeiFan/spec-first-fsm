@@ -18,6 +18,7 @@ sys.path.insert(0,str(HERE))
 import z3 as z
 import spec_only as core
 import reply_binding
+from reply_review import tentative_quote
 from spec_only import require as check
 from proof_base import Budget,Unproved
 from synthesis import Space,check_brief,obligations,target,effects,DENY
@@ -63,21 +64,37 @@ def answers(history):
     return result
 
 
+def project_scope(record,quote):
+    """Check active answers even when importing a previously recorded approval."""
+    check(core.label(quote) and not tentative_quote(quote,quote),
+          "原话含疑问、犹豫、转述或暂缓，不能确认项目范围")
+    if (record.get('revision') or {}).get('quotes'):
+        check(record.get('reply_bundle'),"候选之外的答复尚未逐条对应模型")
+    check(not re.search(r'没[有想定]|先[不别]|不要|不[能确认通过同批接采冻结]|等等|暂[缓停不]|撤[回销]|[?？]|演练|示例|仅供',quote)
+          and not re.search(r'(?:未|没|拒绝|并非|不是|无法|不能算|不代表|尚未|不予|有待|再|请|待)(?:正式|最终|我|你|他|她|我们|对方|被|予以|作出|给出|\s){0,3}(?:同意|采纳|确认|批准|通过|接受|认可|冻结)',quote)
+          and re.search(r'同意|采纳|确认|按这|批准|通过|就这样|可以冻结|确认冻结|接受|认可',quote),
+          "没有清楚的项目采纳原话，请先保留待审")
+    active=answers(record['history'])
+    check(not active['deferred'] and not active['other'],'仍有暂缓或候选以外的意见，请明确处理去向')
+    for kind in ('picks','once'):
+        for row in active[kind].values():
+            text=row['quote']
+            check(core.label(text) and not tentative_quote(text,text),'旧选择仍有疑问或未定措辞，请先复核')
+
+
 def update(prev,args):
     log=list(prev["history"])
     check(prev["result"]["status"]!="unknown","求解未决，请调整预算后重试")
     check(core.label(args.quote),"须保留确认或修改的原话")
     q=prev["result"]
     visible={w["id"]:w for w in q.get("questions",[])}
+    if args.choose or args.once or args.undo:
+        text=re.sub(r'撤[回销]暂缓','撤回决定',args.quote) if args.undo else args.quote
+        check(not tentative_quote(text,text),
+              "答复仍有疑问或未定措辞，保留原话，不据此选择、增加约束或撤销")
     if args.approve:
         if args.scope=="project":
-            from reply_review import tentative_text
-            check(not tentative_text(args.quote),"原话含犹豫、转述或暂缓，不能确认项目范围")
-            if (prev.get('revision') or {}).get('quotes'):
-                check(prev.get('reply_bundle'),"候选之外的答复尚未逐条对应模型")
-            check(not re.search(r'没[有想定]|先[不别]|不要|不[能确认通过同批接采冻结]|等等|暂[缓停不]|撤[回销]|[?？]|演练|示例|仅供',args.quote)
-                  and re.search(r'同意|采纳|确认|按这|批准|通过|就这样|可以冻结|确认冻结|接受|认可',args.quote),
-                  "没有清楚的项目采纳原话，请先保留待审")
+            project_scope(prev,args.quote)
         check(q["status"]=="review" and not q["stale_picks"],"仍有未决或失效回答，不能确认")
         check(args.approve==prev["review_hash"],"请使用用户审阅的同一份 review.md 摘要")
         log.append(dict(op="approve",id="review",quote=args.quote,hash=args.approve,scope=args.scope or "demo"))
@@ -138,6 +155,8 @@ def next_page(b,r):
     if status=="revise":return ["# 需要补一种做法","","保留了你的原话。先修改候选范围，再用新版本推演。"]
     if status=="approved":return ["# 已确认本次范围","","确认记录已保存。接下来对这份规则进行独立审查，审查通过后才能冻结。"]
     if r["stale_picks"]:return ["# 先处理失效的回答","","前面的选择改变了路径。请核对并撤销已失去原场景的回答。"]
+    if status=="review" and r.get("held_outside"):
+        return ["# 保留先前的暂缓","","原来的情形已不在当前可问范围。先核对为何消失，不能直接按项目采纳。"]
     if status=="review":return ["# 请核对整份规则","","所有可达操作都已确定。请查看 review.md 中的范围、提议、结果与风险，确认是否采用，或指出遗漏。"]
     q=next((q for q in r["questions"] if q["id"] not in r["deferred"]),None)
     return question(b,q,r) if q else ["# 暂时保留","","尚有你选择稍后决定的问题。不会自动替你选择。"]
@@ -166,6 +185,7 @@ def review(b,r,a,history,bundle=None):
     if r["questions"]:
         lines+=["## 还需决定","",f"当前有 {len(r['questions'])} 处会给出不同结果。请先看 next.md 的一个场景。后续问题随回答更新。",""]
     if r["stale_picks"]:lines+=["需核对失效回答　"+"、".join(r["stale_picks"]),""]
+    if r.get("held_outside"):lines+=["已暂缓但不再可问　"+"、".join(r["held_outside"]),""]
     if status=="revise":lines+=["现有选项没有表达所需做法，请另开版本，不得沿用为批准。",""]
     lines+=["## 从现有条件可以推出什么",""]
     if any(x["kind"]=="proposal" for x in b["sources"].values()):
@@ -233,16 +253,19 @@ def main():
     check(bool(args.replies)==bool(args.bindings) and (not args.carry or args.replies),'答复与映射须同时提供')
     check(not (args.prev and args.replies),'接续时不能更换答复依据，请另开修订')
     modules={f:sha(HERE/f) for f in ("discover.py","synthesis.py","spec_only.py","proof_base.py")}
+    legacy=dict(modules)
+    modules["reply_review.py"]=sha(HERE/"reply_review.py")
     lineage=None
     bundle=None
     if args.prev:
         check(not args.brief and not args.revision_of,"上轮记录已包含原始需求。变更需求请另开版本")
         old=verify(args.prev)
         # V8 has the same answer semantics. Its approvals have no project scope tag.
-        v8=dict(modules,**{"discover.py":"5882e45ad69ab89c3da3b72248baada52c0e20163e71ae8e059be149393fbd8e"})
-        v10=dict(modules,**{"discover.py":"05148d1f20c87113760b7be2481f83183d3429f7902734172afde25f9a527777"})
+        v8=dict(legacy,**{"discover.py":"5882e45ad69ab89c3da3b72248baada52c0e20163e71ae8e059be149393fbd8e"})
+        v10=dict(legacy,**{"discover.py":"05148d1f20c87113760b7be2481f83183d3429f7902734172afde25f9a527777"})
+        v12=dict(legacy,**{"discover.py":"64213995619424b965f80ac2287abcb38dc690e331f8630414f8cd7bec87d992"})
         bundle=old.get("reply_bundle")
-        allowed=(modules,v8,v10)
+        allowed=(modules,v8,v10,v12)
         if bundle:
             modules.update({f:sha(HERE/f) for f in ("reply_review.py","reply_binding.py")})
             allowed=(modules,)
@@ -293,6 +316,9 @@ def main():
             t.left()
         except Unproved as e:
             r=dict(status="unknown",reason=str(e))
+    held_outside=sorted(set(a["deferred"])-{q["id"] for q in r.get("questions",[])})
+    if held_outside:r["held_outside"]=held_outside
+    else:r.pop("held_outside",None)
     if args.focus:
         check(r["status"]=="ask" and any(q["id"]==args.focus for q in r["questions"]) and
               args.focus not in r["deferred"],"聚焦的问题必须有可达分歧且没有被暂缓")

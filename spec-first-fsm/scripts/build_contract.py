@@ -14,7 +14,7 @@ if __name__=="__main__" and importlib.util.find_spec("z3") is None:
 sys.path.insert(0,str(HERE))
 import z3
 import reply_binding
-from discover import verify,read,save,sha,answers
+from discover import verify,read,save,sha,answers,project_scope
 from handoff import downstream,previous_basis,scope_changes
 from synthesis import DENY,walk,target,effects,obligations
 import spec_only as core
@@ -45,6 +45,7 @@ def compile_model(folder,kind,document=None,reach=()):
               and not record["answers"]["other"] and answers(h)==record["answers"],"尚无对应整份审阅材料的明确采纳记录")
         check(h[-1].get("scope","demo")==kind,"本次采纳的适用范围不符。教学及未标明范围的记录不能生成项目合同")
         quote=h[-1]["quote"]
+        if kind=="project":project_scope(record,quote)
     table=q["fixed"]
     paths=walk(b,table)
     check(set(table)=={s+"."+e for s in paths for e in b["events"]},"已确定的行为与可达域不一致")
@@ -136,8 +137,8 @@ def compile_model(folder,kind,document=None,reach=()):
 
 def engine(linked=False):
     modules=("spec_only","prove","prior","symbolic","proof_base","proof_matrix","proof_product","axiom_audit",
-             "synthesis","discover","build_contract","handoff")
-    if linked:modules+=("reply_binding","reply_review")
+             "synthesis","discover","build_contract","handoff","reply_review")
+    if linked:modules+=("reply_binding",)
     return dict(python=platform.python_version(),z3=z3.get_version_string(),platform=sys.platform,
                 files={k:sha(HERE/(k+".py")) for k in modules})
 

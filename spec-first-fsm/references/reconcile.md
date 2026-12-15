@@ -24,6 +24,7 @@ python -I -B -X utf8 scripts/reconcile.py assets/premises/table-b.json --prev be
 ```
 
 - data 同[逐轮原话](replies.md)。rules 按意见引入的顺序写 id、basis 引文列表、status 和 test。given 只写用户明确说过的范围，interpretation 保留建模者的解释，defer 只冻结提问，withdraw 撤回原约束。用 replaces 列出被改口影响的旧编号。混合意见须拆成独立决定。
+- 已确认和撤回都要逐条查看完整分句。问句、转述或含“应该”“吧”的猜测先保留为未决。暂缓不会让已确认的决定失效。替代范围必须涵盖原项的全部决定，局部变更要保留不受影响的部分。脚本检查字段是否覆盖，条件的含义仍要对照原话。
 - questions 每项写 scene、ask、yes、no、test，以及 risk 重要性 1 至 3。每条 test 只表达一个决定。能用同一批原话裁决的问题合并，能被旧句和新句一起排除的举措不能再当候选。implied 是在给定解释和约束下推出的结论，basis 给出一组不能再删的依据。conditional 依赖额外解释，仍须确认。重开看 reopened。
 - 退出 1 先看冲突和假设。退出 3 表明预算不足或范围太大，都不能签收。两种工具都由助手负责语义建模。对试算结果先追问“用户真说过这层意思吗”，再决定是否展示。
 

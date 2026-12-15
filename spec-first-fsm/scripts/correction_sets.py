@@ -13,7 +13,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from contrast import read
 from premises import Budget, Limit
 from reconcile import names, validate
-from reply_review import clause, tentative_text
 from spec_only import digest, keys, label, require
 
 
@@ -106,28 +105,6 @@ def enumerate_corrections(costs, oracle, budget, *, limit=None):
         return result('partial' if found else 'unknown', reason=str(exc) or '检查超出预算')
 
 
-def _check_sources(model):
-    """Do not allow a short quote to discard an adjacent uncertainty marker."""
-    data = model['data']
-    sources = {'opening': data['opening'], **{t['id']: t['reply'] for t in data['turns']}}
-    prior = {}
-    for r in model['rules']:
-        prior[r['id']] = r
-        if r['status'] in ('given', 'withdraw'):
-            for ref in r['basis']:
-                text, q = sources[ref['turn']], ref['quote']
-                pos = text.find(q)
-                while pos >= 0:
-                    require(not tentative_text(clause(text, pos, pos + len(q))),
-                            '引文所在分句带有未定措辞，请保留暂定或补充独立依据')
-                    pos = text.find(q, pos + 1)
-        for old in r.get('replaces', []):
-            require(names(prior[old]['test']) <= names(r['test']),
-                    '替代只覆盖旧规则的一部分，请先拆分并保留仍有效的部分')
-            require(not (prior[old]['status'] == 'given' and r['status'] == 'defer'),
-                    '暂缓不自动撤销已确认条件，需要另行说明原决定是否失效')
-
-
 def _conflict(ids, violations, budget):
     """One minimal subset covering the failure of every allowed assignment."""
     left = frozenset(ids)
@@ -186,7 +163,6 @@ def _table(model, active, funcs, mutable, budget, report):
 def diagnose(model, catalog, budget, *, previous=None, limit=None):
     """Respect reconciliation history and preserve the options of deferred axes."""
     funcs, active, replaced, _ = validate(model, previous)
-    _check_sources(model)
     keys(catalog, 'model_digest cost_basis mutable')
     require(catalog['model_digest'] == digest(model), '代价表与本次模型摘要不同，请重新审阅候选和依据')
     require(label(catalog['cost_basis']) and isinstance(catalog['mutable'], dict),

@@ -3,7 +3,7 @@ from pathlib import Path
 import json,argparse,itertools,sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from spec_only import keys,label,digest,canonical,compile_pred,require
-from reply_review import prefix,tentative_text,verify_record
+from reply_review import prefix,tentative_quote,verify_record
 from contrast import read
 from premises import Budget,Limit
 
@@ -41,14 +41,19 @@ def validate(m,old):
         turn=max(list(sources).index(ref['turn']) for ref in row['basis'])
         require(turn>=last,'决定需按引入顺序排列')
         last=turn
-        if row['status']=='given':
-            require(not any(tentative_text(ref['quote']) for ref in row['basis']),'不确定的原话不得直接作为定论')
+        if row['status'] in ('given','withdraw'):
+            require(not any(tentative_quote(sources[ref['turn']],ref['quote']) for ref in row['basis']),
+                    '引文所在分句有疑问或未定措辞，不能直接定论或撤销')
         conditions[k]=compile_pred(row['test'],dom,'$')
         require(names(row['test']),'条件没有涉及可变化的决定')
         changes=row.get('replaces',[])
         require(isinstance(changes,list) and (row['status']!='withdraw' or changes),'撤回需要给出被撤销的原规则')
         for key in changes:
             require(key in active and names(row['test'])&names(active[key]['test']),'只能替代有相同决定的当前规则')
+            require(names(active[key]['test'])<=names(row['test']),
+                    '替代只覆盖旧规则的一部分，请先拆分并保留仍有效的部分')
+            require(not (active[key]['status']=='given' and row['status']=='defer'),
+                    '暂缓不自动撤销已确认条件，需要另行说明原决定是否失效')
             require(not (row['status']=='interpretation' and active[key]['status']!='interpretation'),
                     '助手的解释不能替代用户意见')
             del active[key]

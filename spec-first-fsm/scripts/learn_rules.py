@@ -7,14 +7,13 @@ import argparse
 from collections import deque
 import json
 from pathlib import Path
-import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from contrast import read, sha
 from finite_rules import basis, complexity, learn, matches, predicate
 from premises import Budget, Limit, after, validate
-from reply_review import tentative_text
+from reply_review import tentative_quote
 from spec_only import digest, require
 
 
@@ -25,20 +24,10 @@ def permitted(action, state):
 
 def check_quote(source, quote, budget):
     """Inspect surrounding words as well as the citation. This is a cue, not an NLP proof."""
+    budget.check(1 + len(source) // 512)
+    require(quote and quote in source, '缺少连续引文')
+    require(not tentative_quote(source, quote), '引文所在分句含问题或未定措辞，不能当作已知结果')
     budget.check()
-    pos = source.find(quote)
-    require(pos >= 0, '缺少连续引文')
-    while pos >= 0:
-        budget.check(1 + len(source) // 512)
-        sep = r'[，。；？！,;?!.\n]'
-        left = re.split(sep, source[:pos])[-1]
-        after_quote = source[pos + len(quote):]
-        right = '' if re.match(sep, quote[-1]) else re.split(sep, after_quote)[0]
-        context = left + quote + right
-        question = not re.match(sep, quote[-1]) and re.match(r'[^，。；？！,;?!.\n]*[?？]', after_quote)
-        require(not (tentative_text(context) or question or re.search('[?？]', quote)),
-                '引文所在分句含问题或未定措辞，不能当作已知结果')
-        pos = source.find(quote, pos + 1)
 
 
 def target_of(model, budget):
