@@ -5,18 +5,38 @@ from collections import defaultdict
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from spec_only import digest,require,canonical
 from contrast import read,sha
+from build_inputs import inside
+
+def coverage_entry(root,record,sample):
+    # The collector records a real absolute filename. Equal bytes at another
+    # location can resolve relative imports to a different set of modules.
+    raw=sample.get('file')
+    require(isinstance(raw,str) and raw,'缺少采集器记录的入口绝对路径')
+    path=Path(raw)
+    require(path.is_absolute() and root in path.parents and '..' not in path.parts,
+            '运行入口必须是授权根目录内的绝对路径')
+    actual=path.resolve(strict=True)
+    require(actual==path and root in actual.parents and actual.is_file(),'运行入口真实路径不符')
+    name=actual.relative_to(root).as_posix()
+    row=record['outputs'].get(name)
+    require(row and row.get('entry') and row['entry'] in record['inputs'],
+            '运行路径没有对应的构建入口及来源')
+    require(row['sha256']==sample['sha256'],'运行入口与构建记录的摘要不符')
+    return name
 
 def bind(root,record,static,sample):
     here=Path(__file__).resolve().parent
     require(sha(here/'source_flow.mjs')==static['mapper'] and
             sha(here/'local_coverage.mjs')==sample['collector'],'工具版本不符')
-    matches=[k for k,x in record['outputs'].items() if x.get('entry') and x['sha256']==sample['sha256']]
-    require(len(matches)==1 and not record['issues'],'构建入口不唯一或构建证据有缺口')
-    artifact=matches[0]
+    root=root.resolve(strict=True)
+    require(record['issues']==[] and not record['inputs'].keys() & record['outputs'].keys(),
+            '构建证据有缺口或输入输出重名')
+    artifact=coverage_entry(root,record,sample)
     src=record['outputs'][artifact]['entry']
     for name,x in {**record['inputs'],**record['outputs']}.items():
-        p=(root/name).resolve()
-        require(p.is_relative_to(root.resolve()) and sha(p)==x['sha256']==static['files'][name]['hash'],'模块或产物字节不匹配 '+name)
+        p=inside(root,name)
+        require(p.relative_to(root).as_posix()==name and p.is_file(),'模块或产物真实路径不匹配 '+name)
+        require(sha(p)==x['sha256']==static['files'][name]['hash'],'模块或产物字节不匹配 '+name)
     nodes=static['nodes']
     source=static['files'][src]['exports']
     output=static['files'][artifact]['exports']
@@ -69,8 +89,9 @@ if __name__=='__main__':
     a=ap.parse_args()
     try:
         raw=read(a.sample)
-        result=bind(a.root,read(a.root/'bundle.json'),read(a.static),raw.get('coverage',raw))
+        root=a.root.resolve(strict=True)
+        result=bind(root,read(inside(root,'bundle.json')),read(a.static),raw.get('coverage',raw))
         result['seal']=digest(result)
         with a.out.open('x',encoding='utf8') as f:json.dump(result,f,ensure_ascii=False,indent=1)
         print(len(result['public']),'exports',len(result['seen']),'identified functions',len(result['unresolved']),'unmatched samples')
-    except (OSError,ValueError,TypeError,AttributeError,KeyError,IndexError) as e:sys.exit('证据不足。'+str(e))
+    except (OSError,RuntimeError,ValueError,TypeError,AttributeError,KeyError,IndexError) as e:sys.exit('证据不足。'+str(e))

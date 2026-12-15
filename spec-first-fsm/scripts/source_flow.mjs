@@ -79,6 +79,10 @@ function symbol(sym){
   }
   return sym
 }
+function directReference(x){
+  return ts.isIdentifier(x)||(ts.isPropertyAccessExpression(x)&&ts.isIdentifier(x.expression)
+    &&checker.getSymbolAtLocation(x.expression)?.declarations?.some(ts.isNamespaceImport))
+}
 function follow(sym,seen=new Set()){
   sym=symbol(sym)
   if(!sym||seen.has(sym))return null
@@ -91,10 +95,13 @@ function follow(sym,seen=new Set()){
     const ct=n.members.find(ts.isConstructorDeclaration)
     if(ct)return ids.get(ct)
   }
-  if(ts.isVariableDeclaration(n)&&!(n.parent.flags&ts.NodeFlags.Const))return null
+  // Parameter and binding defaults can be replaced by the caller. A const
+  // object also leaves the value of its properties open to reassignment.
+  if(!ts.isVariableDeclaration(n)||!ts.isVariableDeclarationList(n.parent)
+     ||!(n.parent.flags&ts.NodeFlags.Const)||!ts.isIdentifier(n.name))return null
   const x=n.initializer
   if(x&&ids.has(x))return ids.get(x)
-  if(x&&(ts.isIdentifier(x)||ts.isPropertyAccessExpression(x)))return follow(checker.getSymbolAtLocation(x),seen)
+  if(x&&directReference(x))return follow(checker.getSymbolAtLocation(x),seen)
   return null
 }
 function container(n){
@@ -107,8 +114,7 @@ function describe(n,owner){
   const gap=why=>add('issues',{why,text:snippet(n)})
   if(ts.isCallExpression(n)||ts.isNewExpression(n)){
     const x=n.expression
-    const direct=ts.isIdentifier(x)||(ts.isPropertyAccessExpression(x)&&ts.isIdentifier(x.expression)
-       &&checker.getSymbolAtLocation(x.expression)?.declarations?.some(ts.isNamespaceImport))
+    const direct=directReference(x)
     const target=ts.isElementAccessExpression(x)?null:follow(checker.getSymbolAtLocation(x))
     add('calls',{callee:snippet(x),target,resolution:!target?'unresolved':direct?'symbol':'possible',
        optional:!!n.questionDotToken})
