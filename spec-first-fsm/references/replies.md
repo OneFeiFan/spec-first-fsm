@@ -87,6 +87,16 @@ pending 集中列出未决声明、追问、重合主题、未引用片段和疑
 
 只在需要评估问答负担时运行 `reply_cost.py log.json counts.json`。log 填 source 和 turns，每轮列 id、origin、prompt、decisions 与 reply。decisions 填实际需决定的事项数，未收到回答时 reply 为 null。live 为这次真人问答，historical 为以往明确配对的问答，replay 为回放，preview 为尚未发出的预览。脚本只核对相同措辞，是否换个说法重问仍须审阅。
 
+### 跨过了几次原话修订
+
+上次有草案的版本是 A。接着 B 暂缓，C 恢复讨论，D 才给出决定。保留 B、C 两次原话审查，无需为它们生成可交接草案。用 D 的草案和按 D 填好的映射，按时间顺序带上两份中间记录。
+
+~~~powershell
+python -I -B -X utf8 scripts/discover.py draft-D.json --revision-of round-A --via-review B/review.json --via-review C/review.json --replies D/review.json --bindings links-D.json --out round-D
+~~~
+
+这里 A 是上次推演目录，B、C、D 是原话审查目录。每接续一次都要保留之前的原句、解释和旧问题去向。替代或撤回决定需要新增回复。重新标注过去的原句不能当作新改口。程序逐版重建，漏掉一版、次序不对或前后记录不符时停止。只有 D 仍有效的明确依据可以参与当前映射。中间版本和起点单列在 `reply_bundle.review_chain`，交接时随 `tasks.json` 保留。相邻版本可省略 `--via-review`。保留历次原始目录和证据，摘要不能替代原件。
+
 ### 从原话到交接
 
 使用 `python -I -B -X utf8 scripts/reply_binding.py draft.json last/review.json links.json` 生成空白映射。逐条填写 map 中的 source、rows、goals。source 指向需求里含连续原话的 user 或 contract 来源。rows 填可达的“阶段.动作”和确定结果，含拒绝。goals 填对应的证明目标，例如 `["reach.live","once.send"]`。禁止把无直接关系的目标硬挂到所有回答上。只涉及一格的要求可留空目标数组，但整个范围至少需要一个已关联的证明目标。明确排除的内容须在 outside 逐字写出，行为和目标留空。仅作背景的陈述不得授权。

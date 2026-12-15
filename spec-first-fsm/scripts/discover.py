@@ -46,17 +46,62 @@ def verify(p):
     return r
 
 
+def protect(b,a,r,bundle,space,budget):
+    """Preserve both user pauses and answer imports before showing any choices."""
+    if r["status"] in ("conflict","unknown"):return
+    imported=set()
+    reserved=set()
+    if bundle:
+        review=bundle["review"]
+        for claim in review["claims"]:
+            if claim["id"] not in review["active"]:continue
+            if claim["kind"]=="defer":imported.add(claim["topic"])
+            if claim["kind"] in ("scope","outside","stated"):
+                reserved.add(claim["topic"])
+    holds=set(a["deferred"])|imported
+    current={q["id"] for q in r["questions"]}
+    for name in ("held_outside","protected","imported_holds","reserved_topics"):
+        r.pop(name,None)
+    if imported:r["imported_holds"]=sorted(imported)
+    if reserved&current:r["reserved_topics"]=sorted(reserved&current)
+    r["deferred"]=sorted(holds&current)
+    if holds-current:
+        r["held_outside"]=sorted(holds-current)
+    elif holds and current-holds:
+        try:
+            if space is None:space=Space(b,a,budget)
+            r["protected"]=space.screen_pauses(holds,r["questions"])
+        except Unproved as e:
+            r["protected"]=dict(holds=sorted(holds),unknown=str(e))
+
+
+def available(r):
+    guard=r.get("protected",{})
+    if r.get("held_outside") or guard.get("unknown"):return set()
+    if r.get("deferred") and (guard.get("holds")!=sorted(r["deferred"]) or not guard.get("count")):
+        return set()
+    return ({q["id"] for q in r.get("questions",[])}-set(r.get("deferred",[]))
+            -set(guard.get("blocked",{}))-set(r.get("reserved_topics",[])))
+
+
 def update(prev,args):
     log=list(prev["history"])
     check(prev["result"]["status"]!="unknown","求解未决，请调整预算后重试")
     check(core.label(args.quote),"须保留确认或修改的原话")
     q=prev["result"]
-    visible={w["id"]:w for w in q.get("questions",[])}
+    if prev.get("answers",{}).get("deferred") and not args.undo:
+        pending=set(prev["answers"]["deferred"])
+        check(pending<=set(q.get("deferred",[])) and not q.get("held_outside") and
+              (len(q["questions"])==len(q["deferred"]) or "protected" in q),
+              "旧版暂缓缺少联合检查或对应场景，请用 --revision-of 逐项保留后重审")
+    allowed=available(q)
+    visible={w["id"]:w for w in q.get("questions",[]) if w["id"] in allowed}
     if args.choose or args.once:
         text=args.quote
         check(not tentative_quote(text,text),
               "答复仍有疑问或未定措辞，保留原话，不据此选择、增加约束或撤销")
     if args.approve:
+        check(not q.get("held_outside") and not q.get("deferred"),"仍有暂缓，不能确认")
         if args.scope=="project":
             project_scope(prev,args.quote)
         check(q["status"]=="review" and not q["stale_picks"],"仍有未决或失效回答，不能确认")
@@ -64,9 +109,12 @@ def update(prev,args):
         log.append(dict(op="approve",id="review",quote=args.quote,hash=args.approve,scope=args.scope or "demo"))
     elif args.choose:
         key,sep,k=args.choose.partition("=")
+        check(key in allowed,"该项已定、暂缓或可能影响保留的决定，不能直接选择")
         check(sep and key in visible and k in visible[key]["options"],"选项不在可行回答中。意图超出范围时用 --other")
         log.append(dict(op="picks",id=key,choice=k,quote=args.quote))
     elif args.once:
+        check(not (q.get("deferred") or q.get("held_outside") or q.get("reserved_topics")),
+              "限次可能影响已保留的决定，先核对原话和暂缓范围")
         check(args.once in {x["effect"] for x in q.get("repeats",[])},"这轮没有该项重复效果的反例")
         log.append(dict(op="once",id="once:"+args.once,quote=args.quote))
     elif args.undo:
@@ -123,7 +171,16 @@ def next_page(b,r):
     if status=="review" and r.get("held_outside"):
         return ["# 保留先前的暂缓","","原来的情形已不在当前可问范围。先核对为何消失，不能直接按项目采纳。"]
     if status=="review":return ["# 请核对整份规则","","所有可达操作都已确定。请查看 review.md 中的范围、提议、结果与风险，确认是否采用，或指出遗漏。"]
-    q=next((q for q in r["questions"] if q["id"] not in r["deferred"]),None)
+    if r.get("held_outside"):
+        return ["# 先核对暂缓范围","","原问题已改名、消失或不在共同路径上。请核对原话，勿换个说法追问。"]
+    if r.get("protected",{}).get("unknown"):
+        return ["# 暂缓的影响还没算清","","保留原回答，本次暂停。"+r["protected"]["unknown"]]
+    allowed=available(r)
+    q=next((q for q in r["questions"] if q["id"] in allowed),None)
+    if not q and r.get("reserved_topics"):
+        return ["# 先核对原话和暂缓范围","","该事项已有明确陈述或范围限制。请把原话与模型对应，勿重复发问。"]
+    if not q and r.get("protected",{}).get("blocked"):
+        return ["# 暂时保留","","其余问题的某个答复会排除暂缓事项的可行做法。暂停提问，保留原有选择。"]
     return question(b,q,r) if q else ["# 暂时保留","","尚有你选择稍后决定的问题。不会自动替你选择。"]
 
 
@@ -153,6 +210,13 @@ def review(b,r,a,history,bundle=None):
         lines+=["## 还需决定","",f"当前有 {len(r['questions'])} 处会给出不同结果。请先看 next.md 的一个场景。后续问题随回答更新。",""]
     if r["stale_picks"]:lines+=["需核对失效回答　"+"、".join(r["stale_picks"]),""]
     if r.get("held_outside"):lines+=["已暂缓但不再可问　"+"、".join(r["held_outside"]),""]
+    if r.get("imported_holds"):lines+=["原话中已暂缓　"+"、".join(r["imported_holds"]),""]
+    if r.get("reserved_topics"):lines+=["已有明确陈述或范围声明，不再追问　"+"、".join(r["reserved_topics"]),""]
+    guard=r.get("protected",{})
+    if guard.get("unknown"):lines+=["未确认其他答复能保留暂缓事项，暂停。"+guard["unknown"],""]
+    for item,v in guard.get("blocked",{}).items():
+        example="、".join(k+" → "+code for k,code in v["lost"].items())
+        lines+=["暂停询问 "+item+"。若选 "+v["answer"]+"，将排除暂缓组合「"+example+"」。",""]
     if status=="revise":lines+=["现有选项没有表达所需做法，请另开版本，不得沿用为批准。",""]
     lines+=["## 从现有条件可以推出什么",""]
     if any(x["kind"]=="proposal" for x in b["sources"].values()):
@@ -183,7 +247,8 @@ def review(b,r,a,history,bundle=None):
     lines+=["","## 组合后才看得到的情况","",
             "每条路径都能在至少一种保留下来的做法中发生。不同例子可能采用不同做法。先核实环境是否允许这种顺序。",""]
     for w in r["repeats"]:
-        lines+=["- 同一笔可能重复出现「"+b["effects"][w["effect"]]+"」。"+tell(b,w["steps"])+"。是否必须限制为一次？"]
+        tail="。暂不追加限制。" if r.get("deferred") or r.get("held_outside") or r.get("reserved_topics") else "。是否必须限制为一次？"
+        lines+=["- 同一笔可能重复出现「"+b["effects"][w["effect"]]+"」。"+tell(b,w["steps"])+tail]
     for w in r.get("lost_goals",[])[:3]:
         lines+=["- "+tell(b,w["steps"])+"。在这套规则下，本单此后不再能到达「"+b["states"][w["goal"]]+"」。请核对是否有意结束。"]
     for w in r["order_changes"][:3]:
@@ -204,6 +269,7 @@ def main():
     p.add_argument("--prev",type=Path)
     p.add_argument("--revision-of",type=Path,help="新版本关联前一版及其未覆盖的回答，不继承批准")
     p.add_argument("--replies",type=Path,help="已审阅的 reply_review 记录")
+    p.add_argument("--via-review",action="append",type=Path,default=[],help="按先后给出两版之间的原话审阅记录，可重复")
     p.add_argument("--bindings",type=Path,help="与声明一一核对的来源、行为和证明目标")
     p.add_argument("--carry",type=Path,help="需要保留自由意见的 policy_dialogue 会话")
     p.add_argument("--focus",help="优先展示与用户最新补充直接相关的可行问题")
@@ -218,6 +284,7 @@ def main():
     check(not args.scope or args.approve,"只有明确采纳时才选择确认范围")
     check(args.ms>0 and not args.out.exists(),"请使用正数预算和新目录")
     check(bool(args.replies)==bool(args.bindings) and (not args.carry or args.replies),'答复与映射须同时提供')
+    check(not args.via_review or (args.replies and args.revision_of),"中间原话审查只用于关联旧版的答复修订")
     check(not (args.prev and args.replies),'接续时不能更换答复依据，请另开修订')
     modules={f:sha(HERE/f) for f in ("discover.py","synthesis.py","spec_only.py","proof_base.py")}
     legacy=dict(modules,**{"synthesis.py":"9cb7d8427888adfae8312e8bc582a10bd4556927f5ed7469f22dda79a98e3ae5"})
@@ -280,7 +347,7 @@ def main():
     if args.replies:
         bundle=reply_binding.attach(b,read(args.replies),read(args.bindings),
               read(args.carry) if args.carry else None,
-              previous.get("reply_bundle") if args.revision_of else None)
+              previous.get("reply_bundle") if args.revision_of else None,via=[read(p) for p in args.via_review])
         if lineage:
             check(set(lineage["quotes"])<={v["reply"] for v in bundle["review"]["data"]["turns"]},
                   "原话记录缺少前版尚未覆盖的自由回复")
@@ -288,6 +355,7 @@ def main():
         check(bundle and bundle['review']==b['derivation']['source']['review'],'请同时提供对应的原话审查和映射')
     a=answers(history)
     t=Budget(args.ms)
+    space=None
     if args.prev and a["picks"]==old["answers"]["picks"] and a["once"]==old["answers"]["once"]:
         r=old["result"]
         if r["status"]!="conflict":
@@ -296,16 +364,14 @@ def main():
                          else "ask" if r["questions"] else "review")
     else:
         try:
-            r=Space(b,a,t).solve()
+            space=Space(b,a,t)
+            r=space.solve()
             t.left()
         except Unproved as e:
             r=dict(status="unknown",reason=str(e))
-    held_outside=sorted(set(a["deferred"])-{q["id"] for q in r.get("questions",[])})
-    if held_outside:r["held_outside"]=held_outside
-    else:r.pop("held_outside",None)
+    protect(b,a,r,bundle,space,t)
     if args.focus:
-        check(r["status"]=="ask" and any(q["id"]==args.focus for q in r["questions"]) and
-              args.focus not in r["deferred"],"聚焦的问题必须有可达分歧且没有被暂缓")
+        check(r["status"]=="ask" and args.focus in available(r),"聚焦的问题必须可达、未定且保留所有暂缓组合")
         r["questions"].sort(key=lambda q:q["id"]!=args.focus)
     bound=None
     extra=[]
@@ -318,8 +384,6 @@ def main():
     folder.mkdir(parents=True,exist_ok=False)
     (folder/"brief.json").write_bytes(source.read_bytes())
     prompt=next_page(b,r)
-    if held_outside and r["status"]=="ask":
-        prompt=["# 先核对暂缓范围","","原问题在新版中已改名、消失或暂不可达。请先查明它与新问题的关系，勿换个说法追问。"]
     if bound and bound["issues"] and r["status"]=="review":
         prompt=["# 暂不能确认","",bound["issues"][0],"","请先核对审阅页中的原话与行为。"]
     (folder/"next.md").write_text("\n".join(prompt)+"\n",encoding="utf8")
@@ -334,7 +398,7 @@ def main():
     data["seal"]=core.digest(data)
     save(folder/"round.json",data)
     print(r["status"],len(r.get("questions",[])),"review",data["review_hash"])
-    return {"conflict":1,"unknown":3}.get(r["status"],0)
+    return 3 if r.get("protected",{}).get("unknown") else {"conflict":1,"unknown":3}.get(r["status"],0)
 
 
 if __name__=="__main__":

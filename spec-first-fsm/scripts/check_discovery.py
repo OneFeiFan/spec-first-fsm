@@ -11,6 +11,41 @@ import spec_only as core
 from spec_only import require as require
 
 
+def verify_pauses(data,worlds):
+    """Check a Z3 screening record using only the enumerated reachable behaviors."""
+    r=data["result"]
+    held=set(data["answers"]["deferred"])
+    review=(data.get("reply_bundle") or {}).get("review")
+    if review:
+        held.update(row["topic"] for row in review["claims"]
+                    if row["kind"]=="defer" and row["id"] in review["active"])
+    keys=sorted(held)
+    questions={q["id"]:q["options"] for q in r["questions"]}
+    require(sorted(held&questions.keys())==r.get("deferred",[]) and
+            sorted(held-questions.keys())==r.get("held_outside",[]),"暂缓范围与实际记录不符")
+    if not held or held-questions.keys() or held==questions.keys():
+        require("protected" not in r,"存在无来源的暂缓检查")
+        return True
+    guard=r.get("protected")
+    if not guard or guard.get("unknown"):return False
+    projected=[(w,tuple(w[k] for k in keys)) for w,_ in worlds.values()]
+    all_rows={row for _,row in projected}
+    require(guard["holds"]==keys and guard["count"]==len(all_rows),"暂缓组合计数不符")
+    blockers=guard["blocked"]
+    require(blockers.keys()<=questions.keys()-held,"受牵连的问题不在候选范围内")
+    for key in questions.keys()-held:
+        possible={v:set() for v in questions[key]}
+        for w,row in projected:possible[w[key]].add(row)
+        if key not in blockers:
+            require(all(rows==all_rows for rows in possible.values()),"遗漏会排除暂缓组合的选项")
+            continue
+        note=blockers[key]
+        require(set(note["lost"])==held and note["answer"] in possible and
+                tuple(note["lost"][k] for k in keys) in all_rows-possible[note["answer"]],
+                "未能重现暂缓组合被排除")
+    return True
+
+
 def inspect(folder,cap=20000):
     def read(k):
         return json.loads((folder/k).read_text(encoding="utf-8-sig"),object_pairs_hook=core.unique)
@@ -126,6 +161,8 @@ def inspect(folder,cap=20000):
             for k,tag in q["options"].items():
                 require(worlds[tag][0][q["id"]]==k,"选项见证不符")
         require((len(worlds)==1)==(not r["questions"]),"没有区分所有可观察行为")
+        if not verify_pauses(data,worlds):
+            return dict(status="missing_pause_proof",checked=False)
     return dict(checked=True,restricted_combinations=total,feasible=feasible,distinct_behaviors=len(worlds),
                 questions=len(r.get("questions",[])),status=r["status"])
 

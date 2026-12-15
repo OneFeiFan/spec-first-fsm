@@ -261,6 +261,50 @@ class Space:
                 examples.append(dict(at=s,goal=t,steps=paths[s],region=sorted(nodes),candidate=keep(world)))
         return examples
 
+    def screen_pauses(self,held,questions,limit=128):
+        """Every offered answer must preserve *all joint* projected decisions.
+
+        Call on a satisfiable space, with held cells on common reachable paths.
+        Enumerate only distinct projections, never the complete transition tables.
+        Return a concrete lost combination as evidence for each blocked question.
+        """
+        keys=sorted(held)
+        free=[q for q in questions if q["id"] not in held]
+        valid(keys and set(keys)<={q["id"] for q in questions},"暂缓事项缺少共同的办理路径")
+        vectors=[]
+        solver=self.solver
+        solver.push()
+        try:
+            while self.budget.check(solver):
+                need(len(vectors)<limit,"暂缓答案的联合取值过多")
+                model=solver.model()
+                row={k:self.options[k][model.eval(self.choices[k]).as_long()] for k in keys}
+                vectors.append(row)
+                solver.add(z.Or(*[z.Not(self.equal(k,v)) for k,v in row.items()]))
+        finally:
+            solver.pop()
+        need(vectors,"未找到可保留的暂缓取值")
+        blocked={}
+        for row in vectors:
+            solver.push()
+            try:
+                solver.add(*[self.equal(k,v) for k,v in row.items()])
+                for q in free:
+                    key=q["id"]
+                    if key in blocked:continue
+                    for option in q["options"]:
+                        solver.push()
+                        try:
+                            solver.add(self.equal(key,option))
+                            if not self.budget.check(solver):
+                                blocked[key]=dict(answer=option,lost=row)
+                                break
+                        finally:
+                            solver.pop()
+            finally:
+                solver.pop()
+        return dict(holds=keys,count=len(vectors),blocked=blocked)
+
     def solve(self):
         b=self.b
         why=self.conflict()

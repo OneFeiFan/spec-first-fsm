@@ -164,6 +164,7 @@ def tasks(build,folder,owners):
                 **(dict(derivation=derived) if derived else {}),
                 **(dict(reply_check=trace,proof=lock['seal'],reply_history=r['reply_bundle']['review'],
                         carried_notes=r['reply_bundle']['notes']) if trace else {}),
+                  **(dict(review_chain=r['reply_bundle']['review_chain']) if trace and 'review_chain' in trace else {}),
                 origins=brief["sources"],decisions=r['history'],tasks=out,impact_mode=mode,
                 impact_sha256=c.get('impact_sha256'),retired=retired)
 

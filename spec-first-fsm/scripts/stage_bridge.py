@@ -170,10 +170,24 @@ def compile_draft(origin):
     duties=[dict(kind='reach',value=ids[stages.index(frozenset(steps))],source='hypothesis'),
             dict(kind='once',value='activate',source='hypothesis')]
     inside='单次办理，全部步骤可以完成。首次生效时记入「'+title+'」。'
+    outside='取消、跨单、并发、重启、时限、交付失败与外部系统的真实副作用。'
     if origin['kind']=='demo':
         inside='仅供教学。'+inside
-    return dict(name=origin['name'],version=origin['version'],initial=ids[0],inside=inside,
-                outside='取消、跨单、并发、重启、时限、交付失败与外部系统的真实副作用。',
+    else:
+        # Keep the actual limits visible next to, and separate from, the
+        # scope statements. A scope excerpt cannot authorize an operation.
+        active={x['id']:x for x in review['claims'] if x['id'] in review['active']}
+        refs=m['record']['anchors']
+        require(active[refs[title]]['kind']=='stated','项目生效效果需要明确陈述，范围、背景不能授权')
+        require(all(active[refs[v['anchor']]]['kind'] in ('stated','context') for v in steps.values()),
+                '步骤不可仅由范围声明授权')
+        def scope_text(text,kind):
+            items=[x['quote'] for x in active.values() if x['kind']==kind]
+            if not items:return text
+            return text+' 范围原话“'+'”“'.join(items)+'”。请核对是否相符，超出模型的要求须另行推演。'
+        inside=scope_text(inside,'scope')
+        outside=scope_text(outside,'outside')
+    return dict(name=origin['name'],version=origin['version'],initial=ids[0],inside=inside,outside=outside,
                 sources=sources,states=states,events=events,effects=dict(activate=title),rules=rules,
                 obligations=duties,derivation=dict(source=origin,support=support))
 

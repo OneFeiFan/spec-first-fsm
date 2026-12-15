@@ -88,6 +88,7 @@ def omitted_notes(material,notes):
 
 
 def validate_material(material):
+    require(isinstance(material,dict),'请提供完整的原话审阅记录')
     verify_record(material)
     data=prefix(material['data'])
     rebuilt=make(data,{k:material[k] for k in ('claims','questions','compatible')},
@@ -97,35 +98,69 @@ def validate_material(material):
             require(canonical(material[key])==canonical(rebuilt[key]),'声明或修订状态不能从原话重建')
 
 
-def attach(brief,review,links,session=None,older=None):
-    validate_material(review)
+def _advance(earlier,review):
+    """Replay one link, including the disposition of every earlier question."""
+    require(review['previous']==earlier['seal'],'缺少相邻的原话修订，请按先后顺序提供中间审阅记录')
+    new=review['question_history'][len(earlier['question_history']):]
+    moves={x['question']['topic']:x['move'] for x in new}
+    annot={k:review[k] for k in ('claims','questions','compatible')}
+    rebuilt=make(review['data'],dict(annot,followup=moves),earlier)
+    require(canonical(rebuilt)==canonical(review),'旧问题移交记录不符')
+    # A later annotation of an old reply is not a new reversal of a decision.
+    fresh={t['id'] for t in review['data']['turns'][len(earlier['data']['turns']):]}
+    for row in review['claims'][len(earlier['claims']):]:
+        require(not row.get('replaces') or row['turn'] in fresh,'改口或撤回须有本轮新增答复')
+
+
+def _check_chain(review,chain):
+    """Every intermediate record is evidence. Only the final one can authorize rows."""
+    keys(chain,'anchor via')
+    earlier=chain['anchor']
+    require(isinstance(chain['via'],list) and chain['via'],'缺少中间审阅记录')
+    validate_material(earlier)
+    for current in [*chain['via'],review]:
+        validate_material(current)
+        _advance(earlier,current)
+        earlier=current
+
+
+def attach(brief,review,links,session=None,older=None,*,via=()):
+    require(isinstance(via,(list,tuple)) and (not via or older),'中间审阅记录须按序提供，并对应前版的原话审查')
+    chain=None
+    if older and 'review_chain' in older:
+        prior=older['review_chain']
+        keys(prior,'anchor via')
+        require(isinstance(prior['via'],list) and prior['via'],'旧版缺少中间审阅记录')
+        bridge=[older['review'],*via] if via or review['seal']!=older['review']['seal'] else []
+        chain=dict(anchor=prior['anchor'],via=[*prior['via'],*bridge])
+        _check_chain(review,chain)
+    elif via:
+        chain=dict(anchor=older['review'],via=list(via))
+        _check_chain(review,chain)
+    else:
+        validate_material(review)
+        if older and review['seal']!=older['review']['seal']:
+            _advance(older['review'],review)
     keys(links,'review brief map')
     require(links['review']==review['seal'] and links['brief']==digest(brief),'原话或模型版本已改变，请重新核对映射')
     require(isinstance(links['map'],dict) and set(links['map'])<=set(review['active']),'不能引用已撤销或不存在的要求')
-    if older:
-        earlier=older['review']
-        require(review['seal']==earlier['seal'] or (
-            review['previous']==earlier['seal'] and
-            prefix(review['data'],len(earlier['data']['turns']))==earlier['data'] and
-            review['claims'][:len(earlier['claims'])]==earlier['claims']),
-            '新版未保留原话、修订关系或旧声明')
-        if review['seal']!=earlier['seal']:
-            new=review['question_history'][len(earlier['question_history']):]
-            moves={x['question']['topic']:x['move'] for x in new}
-            annot={k:review[k] for k in ('claims','questions','compatible')}
-            require(make(review['data'],dict(annot,followup=moves),earlier)==review,'旧问题移交记录不符')
     carried=list(older['notes']) if older else []
     if session is not None:
         verify_record(session)
         require('open_notes' in session,'旧对话需要先核实未决自由回答')
         for note in session['open_notes']:
             if note not in carried:carried.append(note)
-    return dict(review=review,links=links,notes=carried)
+    bundle=dict(review=review,links=links,notes=carried)
+    if chain:bundle['review_chain']=chain
+    return bundle
 
 
 def inspect(bundle,brief,table,duties):
     material=bundle['review']
-    validate_material(material)
+    if 'review_chain' in bundle:
+        _check_chain(material,bundle['review_chain'])
+    else:
+        validate_material(material)
     links=bundle['links']
     require(links['review']==material['seal'] and links['brief']==digest(brief),'原话或模型摘要已改变')
     issues=[]
@@ -189,11 +224,15 @@ def inspect(bundle,brief,table,duties):
         if (row in mapped and brief['sources'][rule['source']]['kind']!='proposal'
                 and not any(row in v['rows'] and rule['source']==v['source'] for v in bound.values())):
             issues.append('原话来源与规则不一致　'+row)
-    return dict(review=material['seal'],brief=digest(brief),links=digest(links),bound=bound,issues=issues)
+    result=dict(review=material['seal'],brief=digest(brief),links=digest(links),bound=bound,issues=issues)
+    if 'review_chain' in bundle:result['review_chain']=digest(bundle['review_chain'])
+    return result
 
 
 def ready(record,brief,duties):
-    if not record.get('reply_bundle'):return None
+    if not record.get('reply_bundle'):
+        require('review_chain' not in (record.get('reply_check') or {}),'缺少核对过的原话修订记录')
+        return None
     check=inspect(record['reply_bundle'],brief,record['result']['fixed'],duties)
     require(not check['issues'] and check==record.get('reply_check'),'答复仍有缺口或对应版本已变')
     return check
@@ -223,6 +262,11 @@ def source_label(bundle,key,item):
 
 def lines(bundle,check):
     result=['','## 从原话到行为','']
+    if 'review_chain' in bundle:
+        chain=bundle['review_chain']
+        path=[chain['anchor'],*chain['via'],bundle['review']]
+        result+=['逐版核对的原话记录　'+' → '.join(r['seal'][:12] for r in path),
+                 '中间记录只供追溯，仍需核对当前的范围和行为。','']
     for reply in bundle['review']['data']['turns']:
         result.append('- '+reply['id']+'　'+reply['question']+'　原答“'+reply['reply']+'”')
     for topic,pair in bundle['review']['compatible'].items():
