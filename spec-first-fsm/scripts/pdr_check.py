@@ -125,6 +125,7 @@ class PDR:
         self.m, self.initial, self.budget, self.stats = m, initial, budget, stats
         dom, context = m["state"], m["context"]
         strings, self.lit, var, domain, expr = language(z)
+        self.domain,self.expr=domain,expr
         x = self.x = var("x_", dom)
         y = self.y = var("y_", dom)
         u = self.u = var("u_", context)
