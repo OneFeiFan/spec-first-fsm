@@ -1,0 +1,15 @@
+{
+  "source": "展厅按作品名查作品，闭展后把参展名单送去印纪念册。作者能加作品，也能撤作品。",
+  "relations": {
+    "entry":{"left":"作品","right":"作品名","anchor":"按作品名查作品"}
+  },
+  "actions":{
+    "add":{"text":"加作品","anchor":"加作品","reads":[],"writes":["entry"]},
+    "drop":{"text":"撤作品","anchor":"撤作品","reads":[],"writes":["entry"]},
+    "print":{"text":"送印名单","anchor":"印纪念册","reads":["entry"],"writes":[]}
+  },
+  "seen":{
+    "entry:order:add:print":"已考虑过送印前临时加展一件作品的名单。",
+    "entry:order:print:drop":"已比较送印后撤掉一件作品是否还要印。"
+  }
+}
