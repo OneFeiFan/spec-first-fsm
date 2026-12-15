@@ -1,0 +1,69 @@
+{
+  "format": "pdr-safety-1",
+  "backend": "pdr",
+  "z3": "5.5.0",
+  "goal": "Exclusive",
+  "kind": "avoid",
+  "invariants": [],
+  "skipped": [],
+  "raw_states": 2359296,
+  "matrix_cells": 42467328,
+  "warnings": [],
+  "status": "proved",
+  "search": {
+    "blocks": 14,
+    "pushes": 10,
+    "depth": 4,
+    "core_literals": 53,
+    "kept_literals": 24
+  },
+  "limit_ms": 15000,
+  "goal_result": "proved",
+  "evidence": {
+    "exclude": [
+      {
+        "A": "testing",
+        "bench": "B"
+      },
+      {
+        "A": "testing",
+        "bench": "free"
+      },
+      {
+        "A": "testing",
+        "remainingA": 0
+      },
+      {
+        "B": "testing",
+        "bench": "A"
+      },
+      {
+        "B": "testing",
+        "bench": "free"
+      },
+      {
+        "bench": "B",
+        "remainingB": 0
+      }
+    ]
+  },
+  "verification": {
+    "init": 1,
+    "state_safety": 1,
+    "consecution": 9,
+    "edge_safety": 0
+  },
+  "stats": {
+    "calls": 161,
+    "unsat": 104,
+    "check_ms": 406.79,
+    "elapsed_ms": 836.39
+  },
+  "model_sha256": "5f026dff81851140a29f96d1862a5d72054e9feea619f859dbc2849e8e2e723a",
+  "modules": {
+    "pdr_check": "6d97df2ad1ee8f117595d1d2d15af3bea55aaee42ef2606f6d59b67b6bdf24a6",
+    "proof_base": "53bd8d5edce774b84f1ef522bceea6d86370b8d82fedca43e041a89fcc27f402",
+    "spec_only": "405db666f38f0c0112ec345a9ccc31d103ecda19f7df6d7981ea01cfcc671672",
+    "symbolic": "cf781984240b3cd1eef9bfe8a8526a2ed874468aebb8e425bc45beaa1ff1a8f5"
+  }
+}

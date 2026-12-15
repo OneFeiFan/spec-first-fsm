@@ -1,0 +1,182 @@
+{
+  "name": "检测台换班（双方同步）",
+  "version": "1",
+  "scope": {"inside":"两条线共用上料机和检测台，各自最多 127 件。每次操作视为一步。","outside":"到货、人员、故障以及公平调度。"},
+  "sources": {
+    "Initial": {"kind":"contract","text":"开工时上料机和检测台均空闲，两线都在排队，每条线待检 1 至 127 件。"},
+    "Flow": {"kind":"contract","text":"排队取空闲上料机。有空闲检测台才可从上料机移去检测，同时释放上料机。检测结束释放检测台，本线待检减一，本件完成。有余量可再排队。操作须有剩余件数，其他情况拒绝。"},
+    "Transfer": {"kind":"contract","text":"A 线占用检测台且 B 线占用上料机，两线都有剩余件数时，允许一步交接。A 完成且待检减一，B 接手检测台，释放上料机。否则拒绝。"},
+    "Safe": {"kind":"contract","text":"两条线不能同时处于检测中。","requires":["avoid"]}
+  },
+  "relations": {
+    "State": {
+      "from": ["Initial","Flow","Transfer"],
+      "meaning": "两线各自记录排队、已上料、检测中或已完成，剩余件数包括检测中的工件。设备分别记录占用者。",
+      "vars": ["A","B","loader","bench","remainingA","remainingB"]
+    }
+  },
+  "state": {
+    "A": ["queued","loaded","testing","done"],
+    "B": ["queued","loaded","testing","done"],
+    "loader": ["free","A","B"],
+    "bench": ["free","A","B"],
+    "remainingA": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127],
+    "remainingB": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127]
+  },
+  "context": {},
+  "initial": {
+    "from": ["Initial"],
+    "test": [
+      "and",
+      ["eq","$A","queued"],
+      ["eq","$B","queued"],
+      ["gt","$remainingA",0],
+      ["gt","$remainingB",0],
+      ["eq","$loader","free"],
+      ["eq","$bench","free"]
+    ]
+  },
+  "invariants": {},
+  "operations": {
+    "loadA": [
+      {
+        "id": "LoadA",
+        "from": ["Flow","State"],
+        "when": ["and",["eq","$A","queued"],["gt","$remainingA",0],["eq","$loader","free"]],
+        "decision": "allow",
+        "writes": ["A","loader"],
+        "post": ["and",["eq","^A","loaded"],["eq","^loader","A"]]
+      },
+      {
+        "id": "DenyLoadA",
+        "from": ["Flow","State"],
+        "when": ["not",["and",["eq","$A","queued"],["gt","$remainingA",0],["eq","$loader","free"]]],
+        "decision": "deny"
+      }
+    ],
+    "moveA": [
+      {
+        "id": "MoveA",
+        "from": ["Flow","State"],
+        "when": ["and",["eq","$A","loaded"],["gt","$remainingA",0],["eq","$loader","A"],["eq","$bench","free"]],
+        "decision": "allow",
+        "writes": ["A","loader","bench"],
+        "post": ["and",["eq","^A","testing"],["eq","^loader","free"],["eq","^bench","A"]]
+      },
+      {
+        "id": "DenyMoveA",
+        "from": ["Flow","State"],
+        "when": ["not",["and",["eq","$A","loaded"],["gt","$remainingA",0],["eq","$loader","A"],["eq","$bench","free"]]],
+        "decision": "deny"
+      }
+    ],
+    "finishA": [
+      {
+        "id": "FinishA",
+        "from": ["Flow","State"],
+        "when": ["and",["eq","$A","testing"],["gt","$remainingA",0],["eq","$bench","A"]],
+        "decision": "allow",
+        "writes": ["A","bench","remainingA"],
+        "post": ["and",["eq","^A","done"],["eq","^bench","free"],["eq","^remainingA",["sub","$remainingA",1]]]
+      },
+      {
+        "id": "DenyFinishA",
+        "from": ["Flow","State"],
+        "when": ["not",["and",["eq","$A","testing"],["gt","$remainingA",0],["eq","$bench","A"]]],
+        "decision": "deny"
+      }
+    ],
+    "nextA": [
+      {
+        "id": "NextA",
+        "from": ["Flow","State"],
+        "when": ["and",["eq","$A","done"],["gt","$remainingA",0]],
+        "decision": "allow",
+        "writes": ["A"],
+        "post": ["and",["eq","^A","queued"]]
+      },
+      {"id":"DenyNextA","from":["Flow","State"],"when":["not",["and",["eq","$A","done"],["gt","$remainingA",0]]],"decision":"deny"}
+    ],
+    "loadB": [
+      {
+        "id": "LoadB",
+        "from": ["Flow","State"],
+        "when": ["and",["eq","$B","queued"],["gt","$remainingB",0],["eq","$loader","free"]],
+        "decision": "allow",
+        "writes": ["B","loader"],
+        "post": ["and",["eq","^B","loaded"],["eq","^loader","B"]]
+      },
+      {
+        "id": "DenyLoadB",
+        "from": ["Flow","State"],
+        "when": ["not",["and",["eq","$B","queued"],["gt","$remainingB",0],["eq","$loader","free"]]],
+        "decision": "deny"
+      }
+    ],
+    "moveB": [
+      {
+        "id": "MoveB",
+        "from": ["Flow","State"],
+        "when": ["and",["eq","$B","loaded"],["gt","$remainingB",0],["eq","$loader","B"],["eq","$bench","free"]],
+        "decision": "allow",
+        "writes": ["B","loader","bench"],
+        "post": ["and",["eq","^B","testing"],["eq","^loader","free"],["eq","^bench","B"]]
+      },
+      {
+        "id": "DenyMoveB",
+        "from": ["Flow","State"],
+        "when": ["not",["and",["eq","$B","loaded"],["gt","$remainingB",0],["eq","$loader","B"],["eq","$bench","free"]]],
+        "decision": "deny"
+      }
+    ],
+    "finishB": [
+      {
+        "id": "FinishB",
+        "from": ["Flow","State"],
+        "when": ["and",["eq","$B","testing"],["gt","$remainingB",0],["eq","$bench","B"]],
+        "decision": "allow",
+        "writes": ["B","bench","remainingB"],
+        "post": ["and",["eq","^B","done"],["eq","^bench","free"],["eq","^remainingB",["sub","$remainingB",1]]]
+      },
+      {
+        "id": "DenyFinishB",
+        "from": ["Flow","State"],
+        "when": ["not",["and",["eq","$B","testing"],["gt","$remainingB",0],["eq","$bench","B"]]],
+        "decision": "deny"
+      }
+    ],
+    "nextB": [
+      {
+        "id": "NextB",
+        "from": ["Flow","State"],
+        "when": ["and",["eq","$B","done"],["gt","$remainingB",0]],
+        "decision": "allow",
+        "writes": ["B"],
+        "post": ["and",["eq","^B","queued"]]
+      },
+      {"id":"DenyNextB","from":["Flow","State"],"when":["not",["and",["eq","$B","done"],["gt","$remainingB",0]]],"decision":"deny"}
+    ],
+    "handoff": [
+      {
+        "id": "Handoff",
+        "from": ["Transfer","State"],
+        "when": ["and",["eq","$A","testing"],["gt","$remainingA",0],["eq","$bench","A"],["eq","$B","loaded"],["gt","$remainingB",0],["eq","$loader","B"]],
+        "decision": "allow",
+        "writes": ["A","B","bench","loader","remainingA"],
+        "post": ["and",["eq","^A","done"],["eq","^B","testing"],["eq","^bench","B"],["eq","^loader","free"],["eq","^remainingA",["sub","$remainingA",1]]]
+      },
+      {
+        "id": "DenyHandoff",
+        "from": ["Transfer","State"],
+        "when": [
+          "not",
+          ["and",["eq","$A","testing"],["gt","$remainingA",0],["eq","$bench","A"],["eq","$B","loaded"],["gt","$remainingB",0],["eq","$loader","B"]]
+        ],
+        "decision": "deny"
+      }
+    ]
+  },
+  "goals": {"Exclusive":{"from":["Safe"],"kind":"avoid","target":["and",["eq","$A","testing"],["eq","$B","testing"]]}},
+  "questions": [],
+  "finite_reason": "仅两条线和两台设备，待检数量不增加。每条线的阶段及设备归属决定下一步。"
+}

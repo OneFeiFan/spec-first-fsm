@@ -1,0 +1,107 @@
+{
+  "format": "pdr-safety-1",
+  "backend": "pdr",
+  "z3": "5.5.0",
+  "goal": "Exclusive",
+  "kind": "avoid",
+  "invariants": [],
+  "skipped": [],
+  "raw_states": 2359296,
+  "matrix_cells": 42467328,
+  "warnings": [],
+  "status": "counterexample",
+  "search": {
+    "blocks": 11,
+    "pushes": 7,
+    "depth": 4,
+    "core_literals": 46,
+    "kept_literals": 19
+  },
+  "limit_ms": 15000,
+  "goal_result": "counterexample",
+  "evidence": {
+    "trace": {
+      "initial": {
+        "A": "queued",
+        "B": "queued",
+        "loader": "free",
+        "bench": "free",
+        "remainingA": 1,
+        "remainingB": 1
+      },
+      "steps": [
+        {
+          "op": "loadA",
+          "rule": "LoadA",
+          "context": {},
+          "after": {
+            "A": "loaded",
+            "B": "queued",
+            "loader": "A",
+            "bench": "free",
+            "remainingA": 1,
+            "remainingB": 1
+          }
+        },
+        {
+          "op": "moveA",
+          "rule": "MoveA",
+          "context": {},
+          "after": {
+            "A": "testing",
+            "B": "queued",
+            "loader": "free",
+            "bench": "A",
+            "remainingA": 1,
+            "remainingB": 1
+          }
+        },
+        {
+          "op": "loadB",
+          "rule": "LoadB",
+          "context": {},
+          "after": {
+            "A": "testing",
+            "B": "loaded",
+            "loader": "B",
+            "bench": "A",
+            "remainingA": 1,
+            "remainingB": 1
+          }
+        },
+        {
+          "op": "handoff",
+          "rule": "Handoff",
+          "context": {},
+          "after": {
+            "A": "testing",
+            "B": "testing",
+            "loader": "free",
+            "bench": "B",
+            "remainingA": 0,
+            "remainingB": 1
+          }
+        }
+      ]
+    }
+  },
+  "verification": {
+    "steps": 4,
+    "violated": [
+      "Exclusive"
+    ]
+  },
+  "stats": {
+    "calls": 133,
+    "unsat": 84,
+    "check_ms": 324.82,
+    "elapsed_ms": 681.28
+  },
+  "model_sha256": "a3048fb8e0c0d3b6546c180e1058ffcde86c5f2d40d6051aefd48d87f2c567ae",
+  "modules": {
+    "pdr_check": "6d97df2ad1ee8f117595d1d2d15af3bea55aaee42ef2606f6d59b67b6bdf24a6",
+    "proof_base": "53bd8d5edce774b84f1ef522bceea6d86370b8d82fedca43e041a89fcc27f402",
+    "spec_only": "405db666f38f0c0112ec345a9ccc31d103ecda19f7df6d7981ea01cfcc671672",
+    "symbolic": "cf781984240b3cd1eef9bfe8a8526a2ed874468aebb8e425bc45beaa1ff1a8f5"
+  }
+}
