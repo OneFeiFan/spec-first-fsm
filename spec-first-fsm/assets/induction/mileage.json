@@ -1,0 +1,19 @@
+{
+  "source": "我们跑团每周按总里程排名，每人只取跑得最远的三天来加。",
+  "top": {
+    "period": "每周",
+    "owner": "每人",
+    "measure": "里程",
+    "group": "天",
+    "k": 3,
+    "anchor": "每人只取跑得最远的三天来加"
+  },
+  "change": {
+    "source": "下周起，跟团一起跑的那段里程算双倍。",
+    "effective": "下周起",
+    "segment": "跟团一起跑的那段里程",
+    "apply_to": "segment",
+    "factor": 2,
+    "anchor": "跟团一起跑的那段里程算双倍"
+  }
+}
