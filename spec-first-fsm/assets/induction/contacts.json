@@ -1,0 +1,17 @@
+{
+  "source": "我换手机，想把两本通讯录合成一本，同一个人只留一张卡，原来的名字和号码都还能搜到。",
+  "origin": "book",
+  "fields": {
+    "book": {"anchor":"两本通讯录","name":"来源","values":["甲本","乙本"],"cover":true},
+    "who": {"anchor":"同一个人","name":"联系人","values":["小林"]},
+    "alias": {"anchor":"原来的名字","name":"旧称呼","values":["林老师","林师傅"],"cover":true},
+    "tel": {"anchor":"号码","name":"旧号码","values":["尾号甲","尾号乙"],"cover":true}
+  },
+  "fds": [
+    {"anchor":"一张卡","left":["book","who"],"right":["alias","tel"]}
+  ],
+  "views": [
+    {"anchor":"原来的名字","columns":["who","alias"]},
+    {"anchor":"号码都还能搜到","columns":["who","tel"]}
+  ]
+}
