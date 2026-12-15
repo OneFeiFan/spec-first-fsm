@@ -1,0 +1,83 @@
+{
+  "source": "上门修琴要先建工单，然后师傅确认路线、琴房回传门牌，两项都办完再出发。刚建单还不占师傅的时段，出发时已经占了。\n建单后只确认了路线，还没有门牌，时段就占了。\n建单后只回传了门牌，师傅还未确认路线，时段还不占。",
+  "steps": {
+    "open": {
+      "name": "建工单",
+      "anchor": "先建工单",
+      "after": []
+    },
+    "route": {
+      "name": "师傅确认路线",
+      "anchor": "师傅确认路线",
+      "after": [
+        "open"
+      ]
+    },
+    "site": {
+      "name": "琴房回传门牌",
+      "anchor": "琴房回传门牌",
+      "after": [
+        "open"
+      ]
+    },
+    "depart": {
+      "name": "师傅出发",
+      "anchor": "两项都办完再出发",
+      "after": [
+        "route",
+        "site"
+      ]
+    }
+  },
+  "result": {
+    "ask": "这个时段已经给这家琴房留住了吗",
+    "anchor": "占师傅的时段"
+  },
+  "evidence": [
+    {
+      "id": "opened",
+      "basis": "given",
+      "mode": "exact",
+      "anchor": "刚建单还不占师傅的时段",
+      "done": [
+        "open"
+      ],
+      "value": false
+    },
+    {
+      "id": "onroad",
+      "basis": "given",
+      "mode": "exact",
+      "anchor": "出发时已经占了",
+      "done": [
+        "open",
+        "route",
+        "site",
+        "depart"
+      ],
+      "value": true
+    },
+    {
+      "id": "route_first",
+      "basis": "given",
+      "mode": "exact",
+      "anchor": "建单后只确认了路线，还没有门牌，时段就占了。",
+      "done": [
+        "open",
+        "route"
+      ],
+      "value": true
+    },
+    {
+      "id": "site_first",
+      "basis": "given",
+      "mode": "exact",
+      "anchor": "建单后只回传了门牌，师傅还未确认路线，时段还不占。",
+      "done": [
+        "open",
+        "site"
+      ],
+      "value": false
+    }
+  ]
+}

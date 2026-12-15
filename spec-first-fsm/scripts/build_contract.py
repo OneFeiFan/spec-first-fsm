@@ -24,6 +24,9 @@ from spec_only import require as check
 def compile_model(folder,kind,document=None,reach=()):
     record=verify(folder)
     b=read(folder/"brief.json")
+    if 'derivation' in b:
+        import stage_bridge
+        stage_bridge.verify(b,kind,record)
     h=record["history"]
     q=record["result"]
     ref=kind=="reference"
@@ -132,13 +135,19 @@ def compile_model(folder,kind,document=None,reach=()):
             for goal in row['goals']:
                 refs=model['goals'][goal]['from']
                 if ref not in refs:refs.append(ref)
+    if 'derivation' in b:
+        contract['stage_certificate']=core.digest(b['derivation'])
+        stage_bridge.verify(b,kind,record,contract)
     return model,contract
 
 
-def engine(linked=False):
+def engine(derived=False):
     modules=("spec_only","prove","prior","symbolic","proof_base","proof_matrix","proof_product","axiom_audit",
              "synthesis","discover","build_contract","handoff","reply_review")
     modules+=("reply_binding",)
+    if derived:
+        import stage_bridge
+        modules+=tuple(stage_bridge.MODULES)
     return dict(python=platform.python_version(),z3=z3.get_version_string(),platform=sys.platform,
                 files={k:sha(HERE/(k+".py")) for k in modules})
 
@@ -264,7 +273,7 @@ def main():
     a.out.mkdir(parents=True,exist_ok=False)
     model=a.out/"model.json"
     save(model,m)
-    c.update(engine=engine("reply_check" in c),model_hash=sha(model),proof_reused=False)
+    c.update(engine=engine("stage_certificate" in c),model_hash=sha(model),proof_reused=False)
     dest=a.out/"proof"
     if old and all(c[k]==old[k] for k in ("engine","model_hash","kind","round","review")):
         dest.mkdir()

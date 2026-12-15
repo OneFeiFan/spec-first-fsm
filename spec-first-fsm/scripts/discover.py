@@ -220,7 +220,7 @@ def main():
     check(bool(args.replies)==bool(args.bindings) and (not args.carry or args.replies),'答复与映射须同时提供')
     check(not (args.prev and args.replies),'接续时不能更换答复依据，请另开修订')
     modules={f:sha(HERE/f) for f in ("discover.py","synthesis.py","spec_only.py","proof_base.py")}
-    legacy=dict(modules)
+    legacy=dict(modules,**{"synthesis.py":"9cb7d8427888adfae8312e8bc582a10bd4556927f5ed7469f22dda79a98e3ae5"})
     modules["reply_review.py"]=sha(HERE/"reply_review.py")
     modules["reply_binding.py"]=sha(HERE/"reply_binding.py")
     lineage=None
@@ -236,7 +236,6 @@ def main():
         allowed=(modules,v8,v10,v12)
         if bundle:
             allowed=(modules,)
-        check(old["modules"] in allowed and old["z3"]==z.get_version_string(),"求解环境已变，需要新版本复核")
         reply_binding.previous_pauses(old)
         check(answers(old["history"])==old["answers"],"历史与当前答复不一致")
         lineage=old.get("revision")
@@ -249,6 +248,14 @@ def main():
         history=[]
     b=read(source)
     check_brief(b)
+    if "derivation" in b:
+        import stage_bridge
+        modules.update({k+".py":sha(HERE/(k+".py")) for k in stage_bridge.MODULES})
+        allowed=(modules,)
+        if args.approve:
+            stage_bridge.verify(b,args.scope or "demo",old)
+    if args.prev:
+        check(old["modules"] in allowed and old["z3"]==z.get_version_string(),"求解环境已变，需要新版本复核")
     if args.revision_of:
         previous=verify(args.revision_of)
         reply_binding.previous_pauses(previous)
@@ -257,6 +264,9 @@ def main():
             history.append(dict(op="deferred",id=key,quote=row["quote"],from_round=previous["seal"]))
         check(not previous.get("reply_bundle") or args.replies,"修订不能丢掉旧的答复及关联规则")
         earlier=read(args.revision_of/"brief.json")
+        if 'derivation' in earlier:
+            check('derivation' in b and earlier['derivation']['source']['kind']==b['derivation']['source']['kind'],
+                  '修订不能丢掉生效记录或更换教学与项目范围')
         check(earlier["version"]!=b["version"],"修订必须使用新版本号")
         additions=list(dict.fromkeys([*(previous.get("revision") or {}).get("quotes",[]),
                     *(v["quote"] for v in previous["answers"]["other"].values())]))
@@ -274,6 +284,8 @@ def main():
         if lineage:
             check(set(lineage["quotes"])<={v["reply"] for v in bundle["review"]["data"]["turns"]},
                   "原话记录缺少前版尚未覆盖的自由回复")
+    if 'derivation' in b and b['derivation']['source']['kind']=='project':
+        check(bundle and bundle['review']==b['derivation']['source']['review'],'请同时提供对应的原话审查和映射')
     a=answers(history)
     t=Budget(args.ms)
     if args.prev and a["picks"]==old["answers"]["picks"] and a["once"]==old["answers"]["once"]:

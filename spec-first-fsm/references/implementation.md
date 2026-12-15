@@ -4,6 +4,8 @@
 
 ## 1. 编译、证明和差异
 
+只有步骤、先后关系和若干生效观察时，先看[生效条件的交接示例](stage-bridge.md)。转换程序输出待审草案，仍经下述采纳和证明流程。
+
 ```powershell
 python -B scripts/build_contract.py accepted --kind project --out build-1
 python -B scripts/build_contract.py accepted-new --kind project --previous build-1 --out build-2

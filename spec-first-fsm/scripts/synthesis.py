@@ -9,7 +9,10 @@ DENY="deny"
 
 
 def check_brief(b):
-    core.keys(b,"name version inside outside initial states events effects sources rules obligations")
+    core.keys(b,"name version inside outside initial states events effects sources rules obligations","derivation")
+    if "derivation" in b:
+        import stage_bridge
+        stage_bridge.verify(b)
     valid(all(core.label(b[k]) for k in ("name","version","inside","outside")),"需要说明原话、范围和版本")
     for name in ("states","events","effects","sources"):
         d=b[name]

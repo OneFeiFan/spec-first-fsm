@@ -18,6 +18,8 @@
 
 ## 用法
 
+确定何时首次生效后，若要把条件、前置步骤与观察一起交给开发，先看[从生效条件走到开发交接](stage-bridge.md)。没有收敛或仍靠假设的场景留在本页推演。
+
 在技能目录运行[生效点推演](../scripts/milestones.py)。只需 Python 标准库。[输入](../assets/induction/visit.json)中没有填写上表的规则。
 
 ```powershell

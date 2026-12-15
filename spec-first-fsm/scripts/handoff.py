@@ -129,6 +129,11 @@ def tasks(build,folder,owners):
             '未确认、未冻结或来源不一致')
     if c['kind']=='project':
         reply_binding.project_scope(r,c['approval'])
+    derived=None
+    require(('stage_certificate' in c)==('derivation' in brief),'生效证据与交接合同不配套')
+    if 'derivation' in brief:
+        import stage_bridge
+        derived=stage_bridge.verify(brief,c['kind'],r,c)
     trace=reply_binding.ready(r,brief,c['duties'])
     require(trace==c.get('reply_check'),'原始回答与合同的依据不同')
     if trace:
@@ -148,12 +153,15 @@ def tasks(build,folder,owners):
             require(r['result']['fixed'][key]==row['code'],'与批准版本不一致')
         out.append(dict(id=key,owner=owners[e],prefix=c['paths'].get(row['at']),request=row,
             impact=groups[key]))
+        if derived:
+            out[-1]['activation']={k:derived['support'][int(row[k][1:])] for k in ('at','to')}
     if trace:
         for task in out:
             task['claims']={k:val['goals'] for k,val in trace['bound'].items() if task['id'] in val['rows']}
         require(set().union(*(set(t['claims']) for t in out))==
                 {k for k,row in trace['bound'].items() if row['rows']},'有采用的要求未关联到任务')
     return dict(kind=c['kind'],contract=c['seal'],review=c['review'],approval=c['approval'],
+                **(dict(derivation=derived) if derived else {}),
                 **(dict(reply_check=trace,proof=lock['seal'],reply_history=r['reply_bundle']['review'],
                         carried_notes=r['reply_bundle']['notes']) if trace else {}),
                 origins=brief["sources"],decisions=r['history'],tasks=out,impact_mode=mode,
@@ -163,6 +171,13 @@ def guide(data,c):
     lines=['# '+('教学演练' if c['kind']=='demo' else '开发交接'),'',
            c['inside'],'','不覆盖　'+c['outside'],'','采纳依据　'+c['approval'],'',
            '每一行从列出的阶段发起。拒绝时不改状态、回执或数量。域外输入在入口拒绝并核实来源。权限假定调用方身份已核实。']
+    if 'derivation' in data:
+        m=data['derivation']['source']['model']
+        lines+=['','## 首次生效的依据','',
+                '下列观察只用于判断生效时间。前置顺序、拒绝重试与原子处理是单列的建模前提。'
+                '在 tasks.json 中按每项 activation 的前后阶段查看边界及对应观察。','']
+        for row in m['evidence']:
+            lines.append('- '+row['id']+'　“'+row['anchor']+'”')
     if data['impact_mode']=='review_all':
         lines+=['','旧合同缺少影响表或旧请求的核对依据。本次全量复核，不能据旧表缩减范围。']
     if data['impact_mode']=='review_scope':
