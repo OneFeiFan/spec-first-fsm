@@ -1,0 +1,9 @@
+{
+  "source": "我带学生背单词，一个词连续答对三回就先收起来，过一周再拿出来练。",
+  "scope": {"unit": "single", "basis": "assumed", "anchor": "学生"},
+  "target": {"name": "一个词", "basis": "given", "anchor": "一个词"},
+  "threshold": {"name": "答对", "count": 3, "basis": "given", "anchor": "连续答对三回"},
+  "pause": {"name": "收起来", "basis": "given", "anchor": "先收起来"},
+  "reopen": {"name": "过一周再拿出来练", "basis": "given", "anchor": "过一周再拿出来练"},
+  "segment": {"name": "结束这次练习，另开一次", "basis": "assumed", "anchor": "背单词"}
+}
