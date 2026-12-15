@@ -1,0 +1,23 @@
+{
+  "source": "乐手可以参加多个乐团。各乐团分开记哪些乐谱已借到、哪些乐谱已排练。乐手能领哪些谱的复印件？有一次只有一个团，一名团员对已借且已排练的谱能领，对只借到没排练和只排练没借到的谱都不能领。",
+  "types": {"player":"乐手", "band":"乐团", "score":"乐谱"},
+  "links": {
+    "member":{"from":"player","to":"band","name":"参加的乐团","anchor":"参加多个乐团"},
+    "use":{"from":"band","to":"score","name":"排练过的曲目","anchor":"哪些乐谱已排练"},
+    "rent":{"from":"band","to":"score","name":"借到的乐谱","anchor":"哪些乐谱已借到"}
+  },
+  "task":{"from":"player","to":"score","anchor":"能领哪些谱的复印件","ask":"这名乐手能领这份谱的复印件吗"},
+  "records": {
+    "lesson":{
+      "anchor":"有一次只有一个团，一名团员对已借且已排练的谱能领，对只借到没排练和只排练没借到的谱都不能领",
+      "basis":"given",
+      "counts":{"player":1,"band":1,"score":3},
+      "facts":{
+        "member":{"yes":[[0,0]],"closed":true},
+        "rent":{"yes":[[0,0],[0,1]],"closed":true},
+        "use":{"yes":[[0,0],[0,2]],"closed":true}
+      },
+      "labels":[[0,0,true],[0,1,false],[0,2,false]]
+    }
+  }
+}
