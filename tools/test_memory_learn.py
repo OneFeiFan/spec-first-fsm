@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1] / 'spec-first-fsm'
 sys.path.insert(0, str(ROOT / 'scripts'))
 import memory_learn
 from memory_evidence import histories
+from memory_behavior import audit, canonical, replay
 from premises import Budget
 
 
@@ -51,6 +52,51 @@ def independent(k, observations, probes):
 
 
 class Memory(unittest.TestCase):
+    def test_prestate_not_written_value(self):
+        m = make([('t', '-'), ('at', '-'), ('abt', '+')], 'abt')
+        m['actions']['a']['set'] = ['dummy']
+        m['actions']['b']['clear'] = ['dummy']
+        # Only b can use the old flag in this particular certificate.
+        machine = dict(size=2, features=[], target='t', update_fields=['dummy'],
+                       allow={'': [False, True]}, delta={
+                           'a': {'0': [0, 0], '1': [0, 0]},
+                           'b': {'0': [0, 0], '1': [1, 1]},
+                           't': {'0': [0, 0], '1': [0, 0]}})
+        self.assertTrue(audit(m, machine, Budget())['fits_assumed'])
+        self.assertTrue(replay(m, machine, ['a','b','t'], Budget())[-1]['allow'])
+        self.assertFalse(replay(m, machine, ['b','t'], Budget())[-1]['allow'])
+        del machine['delta']['b']['1']
+        with self.assertRaisesRegex(ValueError, '操作前'):
+            canonical(m, machine, Budget())
+        with self.assertRaisesRegex(ValueError, '更新记忆'):
+            solve(m, updates=['unlisted'])
+
+    def test_full_conditional_enumeration(self):
+        m = make([('t', '-'), ('at', '+')])
+        m['actions']['a']['set'] = ['dummy']
+        r = solve(m, updates=['dummy'], enumerate_limit=16)
+        self.assertTrue(r['enumeration']['complete'])
+        self.assertEqual(r['minimum'], 2)
+        # With a constant true field after A there remain two choices
+        # for each of A(0), A(1) and T(1). A(0) can now depend on whether
+        # the rule has previously been activated.
+        vocab = set()
+        for a0, a1, t1 in product([0, 1], repeat=3):
+            probes = []
+            for n in range(1, 6):
+                for word in product('at', repeat=n):
+                    q, flag, responses = 0, 0, []
+                    for op in word:
+                        responses.append(op == 'a' or q == 1)
+                        if op == 'a':
+                            q = (a0, a1)[q] if flag else 1
+                            flag = 1
+                        elif q:
+                            q = t1
+                    probes.append(tuple(responses))
+            vocab.add(tuple(probes))
+        self.assertEqual(len(vocab), r['behavior_count'])
+        self.assertTrue(all(x['machine']['update_fields'] == ['dummy'] for x in r['behaviors'].values()))
     def test_names_and_unavailable_memory(self):
         m = make([('t', '-')], 'abt')
         m['actions']['a']['text'] = m['actions']['b']['text'] = '处理'

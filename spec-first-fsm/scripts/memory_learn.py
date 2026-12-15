@@ -99,7 +99,7 @@ def _explain(m, result, b):
                 q[side], q[field] = best, trace
 
 
-def solve(m, b, *, maximum=6, extra=0, depth=24, enumerate_limit=0, explain=True):
+def solve(m, b, *, maximum=6, extra=0, depth=24, enumerate_limit=0, explain=True, updates=()):
     require(all(type(x) is int for x in (maximum, extra, depth, enumerate_limit)) and
             1 <= maximum <= 32 and 0 <= extra < maximum and depth > 0 and enumerate_limit >= 0,
             '需要 1 到 32 个记忆状态，额外状态数低于上限。深度须正，枚举上限不可为负')
@@ -110,7 +110,11 @@ def solve(m, b, *, maximum=6, extra=0, depth=24, enumerate_limit=0, explain=True
                   question=None, behaviors={}, frontier={},
                   enumeration=dict(limit=enumerate_limit, assignments=0, complete=False))
     try:
-        h = result['history'] = histories(m, b)
+        h = result['history'] = histories(m, b, updates=updates)
+        if h['update_fields']:
+            names_before = '、'.join(_label(m, k, fact=True) for k in h['update_fields'])
+            result['semantics'] = ('同一起点，硬前提和写入固定。成功时可以按旧记忆、动作及操作前的“'
+                                   + names_before + '”更新记忆。拒绝不改变事实和记忆。')
         if h['issues'] or not h['observations']:
             result.update(status='revise', reason=(h['issues'][0]['reason'] if h['issues'] else
                           '没有明确历史触及待学习的决定。先核对硬前提和给定样例'))
@@ -243,13 +247,14 @@ def main():
     ap.add_argument('--extra', type=int, default=0)
     ap.add_argument('--depth', type=int, default=24)
     ap.add_argument('--enumerate', type=int, default=0)
+    ap.add_argument('--read-before', action='append', default=[])
     ap.add_argument('--work', type=int, default=600000)
     ap.add_argument('--ms', type=int, default=10000)
     args = ap.parse_args()
     try:
         m, b = read(args.model), Budget(args.work, args.ms)
         r = solve(m, b, maximum=args.max_memory, extra=args.extra, depth=args.depth,
-                  enumerate_limit=args.enumerate)
+                  enumerate_limit=args.enumerate, updates=args.read_before)
         r.update(z3=z.get_version_string(), format='memory-learn-1', stats=b.stats(),
                  modules=modules('memory_learn', 'memory_evidence', 'memory_fit',
                                  'memory_names', 'memory_behavior'))

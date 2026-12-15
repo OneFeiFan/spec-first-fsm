@@ -40,13 +40,23 @@ class Fit:
     def __init__(self, m, h, visible, size, checks):
         b = checks.b
         self.k, self.target, self.fields = size, h['target'], h['features']
+        self.updates = h['update_fields']
+        self.events = sorted(m['actions'])
         self.checks, self.b = checks, b
         self.start, self.graph, _, contexts = visible
         columns = sorted({project(self.fields, s) for s in contexts})
         b.check(1 + size * (len(columns) + len(m['actions']) + len(h['prefixes'])))
         s = self.solver = z.Solver()
         self.delta = {}
-        for i, a in enumerate(sorted(m['actions'])):
+        if self.updates:
+            entries = set()
+            for state, edges in self.graph.items():
+                b.check(len(edges) + len(self.updates) + 1)
+                before = project(self.updates, state)
+                entries.update((a, before) for a in edges)
+        else:
+            entries = {(a, '') for a in self.events}
+        for i, a in enumerate(sorted(entries)):
             b.check(size)
             ds = [z.Int(f'd{i}_{q}') for q in range(size)]
             self.delta[a] = ds
@@ -69,7 +79,7 @@ class Fit:
                 s.add(updated == z.If(x > maximum, x, maximum))
                 maximum = updated
             for event, child in h['edges'][i].items():
-                for q, d in enumerate(self.delta[event]):
+                for q, d in enumerate(self.delta[event, h['update_before'][i]]):
                     s.add(z.Implies(states[i] == q, states[child] == d))
             for bits, j in h['labels'][i].items():
                 for q, allow in enumerate(self.allow[bits]):
@@ -84,9 +94,19 @@ class Fit:
             b.check(len(items))
             return [convert(model.eval(v, model_completion=True)) for v in items]
 
-        return dict(size=self.k, target=self.target, features=self.fields,
-                    delta={a: values(row, lambda x: x.as_long()) for a, row in self.delta.items()},
-                    allow={c: values(row, z.is_true) for c, row in self.allow.items()})
+        delta = {a: {} for a in self.events}
+        for (a, before), row in self.delta.items():
+            delta[a][before] = values(row, lambda x: x.as_long())
+        answer = dict(size=self.k, target=self.target, features=self.fields,
+                      allow={c: values(row, z.is_true) for c, row in self.allow.items()})
+        if self.updates:
+            return dict(answer, delta=delta, update_fields=self.updates)
+        return dict(answer, delta={a: row[''] for a, row in delta.items()})
+
+    def cell(self, machine, event, q):
+        name, bits = event
+        row = machine['delta'][name]
+        return (row[bits] if self.updates else row)[q]
 
     def reference(self, machine):
         """Reachable product of visible facts and a fixed memory; all enabled edges."""
@@ -94,9 +114,10 @@ class Fit:
         ids, nodes = {queue[0]: 0}, []
         used_delta, used_allow = set(), set()
         for state, q in queue:
-            self.b.check(1 + len(self.fields) + len(self.graph[state]))
+            self.b.check(1 + len(self.fields) + len(self.graph[state]) + len(self.updates))
             labels = {}
             bit = ok = None
+            before = project(self.updates, state)
             for a, post in sorted(self.graph[state].items()):
                 if a == self.target:
                     bit = project(self.fields, state)
@@ -104,12 +125,13 @@ class Fit:
                     used_allow.add((bit, q))
                     if not ok:
                         continue
-                used_delta.add((a, q))
-                pair = post, machine['delta'][a][q]
+                event = a, before
+                used_delta.add((event, q))
+                pair = post, self.cell(machine, event, q)
                 if pair not in ids:
                     ids[pair] = len(queue)
                     queue.append(pair)
-                labels[a] = ids[pair]
+                labels[event] = ids[pair]
             nodes.append((bit, ok, labels))
         return nodes, used_delta, used_allow
 
@@ -118,7 +140,7 @@ class Fit:
         _, ds, os = self.reference(machine)
         b = self.b
         b.check(len(ds) + len(os))
-        tests = [self.delta[a][q] != machine['delta'][a][q] for a, q in sorted(ds)]
+        tests = [self.delta[a][q] != self.cell(machine, a, q) for a, q in sorted(ds)]
         tests += [self.allow[c][q] != machine['allow'][c][q] for c, q in sorted(os)]
         self.solver.add(z.Or(*tests))
 

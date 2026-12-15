@@ -12,9 +12,12 @@ def project(features, state):
     return ''.join('1' if k in state else '0' for k in features)
 
 
-def histories(m, b):
+def histories(m, b, *, updates=()):
     """Use exactly the known target outcomes, including implicit interior successes."""
     target = target_of(m, b)
+    require(isinstance(updates, (list, tuple)) and all(type(f) is str and f in m['facts'] for f in updates)
+            and len(set(updates)) == len(updates), '用于更新记忆的字段不可重复或超出事实范围')
+    updates = sorted(updates)
     fields = sorted(m['actions'][target].get('test', m['facts']))
     issues, skipped, data = [], [], []
     assumed = [e['id'] for e in m['examples'] if e['status'] == 'assumed']
@@ -63,7 +66,16 @@ def histories(m, b):
             issues.append(dict(reason='同一起点、完全相同的成功经过出现相反结果。核对角色、版本或随机性',
                                observations=[other, j]))
         labels[node][row['bits']] = j
+    current = {0: frozenset(m['initial'])}
+    prior = []
+    for i, follow in enumerate(edges):
+        state = current.pop(i)
+        b.check(1 + len(updates) + len(follow) * len(state))
+        prior.append(project(updates, state))
+        for name, nxt in follow.items():
+            current[nxt] = after(m['actions'][name], state)
     return dict(target=target, features=fields, observations=data, skipped=skipped,
+                update_fields=updates, update_before=prior,
                 assumptions=assumed, issues=issues, prefixes=list(map(list, paths)), edges=edges, labels=labels)
 
 
@@ -89,6 +101,8 @@ def incompatible(h, b, *, limit=250):
             if obs[x]['allow'] != obs[y]['allow']:
                 options.append(([], [x, y]))
         for a in sorted(edges[i].keys() & edges[j].keys()):
+            if h['update_before'][i] != h['update_before'][j]:
+                continue
             x, y = edges[i][a], edges[j][a]
             witness = table.get((x, y))
             if witness is not None:

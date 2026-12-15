@@ -2,7 +2,8 @@
 
 Only decisions are observable. Within the same model those decisions also
 determine the visible facts, since successful writes are fixed. Each success
-advances memory by action alone. A denial leaves facts and memory unchanged.
+advances memory by action and any explicitly granted pre-state fields.
+A denial leaves facts and memory unchanged.
 These checks concern hypothetical machines, never an application or approval.
 """
 from collections import deque
@@ -14,8 +15,13 @@ from spec_only import require
 
 def _check(m, machine, budget):
     budget.check(1 + len(m['actions']))
-    require(isinstance(machine, dict) and
-            machine.keys() == {'size', 'target', 'features', 'delta', 'allow'}, '记忆机字段不完整或多余')
+    base = {'size', 'target', 'features', 'delta', 'allow'}
+    require(isinstance(machine, dict) and machine.keys() in (base, base | {'update_fields'}),
+            '记忆机字段不完整或多余')
+    updates = machine.get('update_fields', [])
+    require(isinstance(updates, list) and all(type(f) is str and f in m['facts'] for f in updates)
+            and updates == sorted(set(updates)) and (updates or 'update_fields' not in machine),
+            '应指明允许更新记忆时读取的事实')
     k, target = machine['size'], machine['target']
     require(type(k) is int and k >= 1, '记忆状态数必须是正整数')
     require(type(target) is str and target in m['actions'] and
@@ -25,10 +31,20 @@ def _check(m, machine, budget):
     require(machine['features'] == sorted(fields), '记忆机字段须与目标动作的可用字段按升序一致')
     delta = machine['delta']
     require(isinstance(delta, dict) and delta.keys() == m['actions'].keys(), '每个动作都需要记忆转移')
-    for row in delta.values():
+    def check_row(row):
         require(isinstance(row, list) and len(row) == k, '每个动作须列出全部记忆转移')
         budget.check(k)
         require(all(type(x) is int and 0 <= x < k for x in row), '记忆后继编号无效')
+    for rows in delta.values():
+        if updates:
+            require(isinstance(rows, dict), '需要按操作前的可见值区分更新')
+            for bits, row in rows.items():
+                budget.check(1 + len(updates))
+                require(type(bits) is str and len(bits) == len(updates) and set(bits) <= {'0', '1'},
+                        '更新记忆的取值组合无效')
+                check_row(row)
+        else:
+            check_row(rows)
     require(isinstance(machine['allow'], dict), '许可表应为对象')
     for bits, row in machine['allow'].items():
         budget.check(1 + len(fields) + k)
@@ -42,6 +58,15 @@ def _start(m):
     return frozenset(m['initial']), 0
 
 
+def next_memory(machine, action, before, q):
+    row = machine['delta'][action]
+    if machine.get('update_fields'):
+        bits = ''.join('1' if f in before else '0' for f in machine['update_fields'])
+        require(bits in row, '记忆表中没有对应的操作前取值')
+        row = row[bits]
+    return row[q]
+
+
 def _step(m, machine, state, action):
     """Return the successful successor. None denotes a denial, even for a self-loop."""
     facts, memory = state
@@ -53,7 +78,7 @@ def _step(m, machine, state, action):
         require(bits in machine['allow'], f'许可表缺少所需行 {bits!r}')
         if not machine['allow'][bits][memory]:
             return None
-    return after(row, facts), machine['delta'][action][memory]
+    return after(row, facts), next_memory(machine, action, facts, memory)
 
 
 def _run(m, machine, steps, budget):

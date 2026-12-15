@@ -8,6 +8,7 @@ from collections import Counter, deque
 from itertools import permutations
 
 from learn_rules import permitted
+from memory_behavior import next_memory
 from premises import after
 
 
@@ -31,7 +32,7 @@ def _reachable(m, machine, budget):
                 decision = bits, ok
                 if not ok:
                     continue
-            nxt = after(row, state), machine['delta'][a][memory]
+            nxt = after(row, state), next_memory(machine, a, state, memory)
             edges.append((a, nxt))
             events.add(a)
             if nxt not in graph:

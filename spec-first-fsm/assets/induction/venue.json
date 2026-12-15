@@ -1,0 +1,20 @@
+{
+  "source": "转场后能否领入场牌，看几笔已经办过的记录。交纸质凭证时会作标记。人工核准、转到专场、调到候补都会清除这项标记。直接领取被拒。人工核准后可以领。交纸质凭证再转到专场，可以领。人工核准再转到专场，不能领。直接调到候补，不能领。交纸质凭证再调到候补，可以领。",
+  "facts": {"paper":"纸质凭证标记仍在"},
+  "initial": [],
+  "actions": {
+    "file": {"text":"交纸质凭证","anchor":"交纸质凭证时","set":["paper"],"clear":[],"fixed":true},
+    "check": {"text":"人工核准","anchor":"人工核准","set":[],"clear":["paper"],"fixed":true},
+    "transfer": {"text":"转到专场","anchor":"转到专场","set":[],"clear":["paper"],"fixed":true},
+    "wait": {"text":"调到候补","anchor":"调到候补","set":[],"clear":["paper"],"fixed":true},
+    "take": {"text":"领入场牌","anchor":"领入场牌","set":[],"clear":[]}
+  },
+  "examples": [
+    {"id":"empty","quote":"直接领取被拒","trace":["take"],"allow":false,"status":"given"},
+    {"id":"confirmed","quote":"人工核准后可以领","trace":["check","take"],"allow":true,"status":"given"},
+    {"id":"physical","quote":"交纸质凭证再转到专场，可以领","trace":["file","transfer","take"],"allow":true,"status":"given"},
+    {"id":"manual","quote":"人工核准再转到专场，不能领","trace":["check","transfer","take"],"allow":false,"status":"given"},
+    {"id":"waitlist","quote":"直接调到候补，不能领","trace":["wait","take"],"allow":false,"status":"given"},
+    {"id":"wait_paper","quote":"交纸质凭证再调到候补，可以领","trace":["file","wait","take"],"allow":true,"status":"given"}
+  ]
+}
