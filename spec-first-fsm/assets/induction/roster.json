@@ -1,0 +1,10 @@
+{
+  "source": "跑团按队报名接力，报名时记下队里的联络人。队里可以换联络人，赛后要给联络人发成绩单。",
+  "types": {"entry": "报名单", "team": "跑团", "person": "联络人"},
+  "links": {
+    "runner": {"from": "entry", "to": "team", "name": "参赛队", "out": "one", "anchor": "按队报名"},
+    "filed": {"from": "entry", "to": "person", "name": "登记联系人", "out": "one", "anchor": "报名时记下队里的联络人"},
+    "now": {"from": "team", "to": "person", "name": "现任联系人", "out": "one", "anchor": "队里可以换联络人"}
+  },
+  "task": {"from": "entry", "to": "person", "ask": "这份成绩单发给谁", "anchor": "给联络人发成绩单"}
+}
