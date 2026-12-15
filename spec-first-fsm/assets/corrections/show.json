@@ -1,0 +1,85 @@
+{
+  "data": {
+    "id": "student-show",
+    "opening": "学生赛有一路内部画面，也能原样公开直播。第一轮匿名评审。只要公开直播，画面里不能出现队名，也不能出现队徽。导播提了三个想法，开启公开直播、保留队名字幕、保留队徽角标。要不要显示分数先不定。",
+    "turns": []
+  },
+  "axes": {
+    "public": "把内部画面原样对外直播",
+    "title": "内部画面带队名字幕",
+    "crest": "内部画面带队徽角标",
+    "score": "内部画面带分数"
+  },
+  "rules": [
+    {
+      "id": "anonymous",
+      "status": "given",
+      "basis": [
+        {
+          "turn": "opening",
+          "quote": "只要公开直播，画面里不能出现队名，也不能出现队徽"
+        }
+      ],
+      "test": [
+        "implies",
+        "$public",
+        [
+          "and",
+          [
+            "not",
+            "$title"
+          ],
+          [
+            "not",
+            "$crest"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "live",
+      "status": "interpretation",
+      "basis": [
+        {
+          "turn": "opening",
+          "quote": "开启公开直播"
+        }
+      ],
+      "test": "$public"
+    },
+    {
+      "id": "subtitle",
+      "status": "interpretation",
+      "basis": [
+        {
+          "turn": "opening",
+          "quote": "保留队名字幕"
+        }
+      ],
+      "test": "$title"
+    },
+    {
+      "id": "badge",
+      "status": "interpretation",
+      "basis": [
+        {
+          "turn": "opening",
+          "quote": "保留队徽角标"
+        }
+      ],
+      "test": "$crest"
+    },
+    {
+      "id": "pending",
+      "status": "defer",
+      "basis": [
+        {
+          "turn": "opening",
+          "quote": "要不要显示分数先不定"
+        }
+      ],
+      "test": "$score"
+    }
+  ],
+  "questions": {}
+}
