@@ -30,10 +30,10 @@ source.json 按文件 exports、nodes 及行列追到函数。确认每一步由
 
 ## 变更时只补有影响的路径
 
-```powershell
-python -I -B -X utf8 scripts/trace_impact.py previous.json current.json receipt.json --out changes.json
-```
+先找出上次核对用的完整归档和授权构建根目录。按[归档筛选步骤](calls.md#按归档筛选需复核的序列)准备调用计划、逐步预期和旧回执。在技能目录运行以下命令，替换为实际路径。
 
-计划中的 protocol 包含 actions、maxSteps、初态和所有观察条件。assertions 含 rules 与 cases，每个 case 有 sequence、steps 和预期快照，每步有 action。先单独检查深度内所有序列的预期都存在。environment 逐项记录 runtime、artifact、build、driver、collector、comparator、oracle 的版本或字节摘要。independent 仅在每条序列初态独立、没有跨条记忆、不会读取未使用的动作配置时为真。
+~~~powershell
+python -I -B -X utf8 scripts/trace_impact.py previous.json current.json receipt.json --archive archive --root local --out changes.json
+~~~
 
-receipt 中 plan 为旧计划用 spec_only.digest 得到的摘要，result 指向已核对的旧验收摘要，passed 只填其中逐条通过的动作序列。调用方要独立核对验收文件和执行环境，不能仅凭自填记录确认。reuse 里的每条要求原先通过、环境和全局条件一致、涉及的命令及整条预期均一致。run 列出变化原因。retired 表示不再适用。隔离无据、环境变化或上次缺数据时不直接复用。比较器只筛选已有证据，不运行项目，不证明未测的路径。
+筛选器用旧比较器的证据逐项核对，不运行项目。没有归档时可以同时省略两个目录选项，所有路径保留在待核对清单里。单靠回执上的通过标记无法缩小范围。先确认每条序列的初态独立，再看变化影响哪些命令和观察结果。无法排除跨条记忆时，保留全部路径。

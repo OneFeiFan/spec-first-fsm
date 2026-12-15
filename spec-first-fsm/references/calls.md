@@ -35,3 +35,32 @@ $reviewedSha256 为事先核对过的产物摘要，不能接收任意用户来�
 2. comparison.json 从零步开始，比较所有声明的短序列和每步结果。缺步骤、多余行为、异常或状态不符要保留首个差异。other_entries 是未纳入本轮调用的语法入口，逐条区分合法辅助方法和额外权限。部分静态证据可以配合独立运行，但不能称为静态证明。
 3. observed-rows.json 把观察落回规则编号、任务、原话和最早看到的路径。漏行、无法区分的拒绝、尚无外部送达证据的效果应保留。具体输入上观察一致不保证更长路径、并发、其他初态或环境也一致。
 4. 下次核对先用 focus_checks.py 比较真实构建图、传递依赖、工具、输入、原始运行证据、使用环境和检查范围。隐式依赖不清楚时不要把 complete 填为真。共享输入或可达路径变化时，把受影响的连续调用一起列入补验。
+
+## 按归档筛选需复核的序列
+
+仅用于上面这种已核过来源的同步调用。保留原始 plan.json、expected.json、actual.json、paths.json 和 comparison.json，放在同一个 archive 目录。local 指向原路径的授权构建根目录，保留 bundle.json、所有输入和产物。筛选器会读文件和复算比较，既不调用 Node，也不执行项目或测试。
+
+```powershell
+python -I -B -X utf8 scripts/trace_impact.py previous.json current.json receipt.json --archive archive --root local --out changes.json
+```
+
+先按旧验收时记录的条件整理 previous.json。current.json 使用同一格式，依据本轮预期、实际加载环境和构建证据逐项填写，不能照抄尚未核实的旧摘要。
+
+- protocol 取调用方案，把 depth 改名为 maxSteps，保留 export、setup、actions、observations 和已有的构造参数 args。动作和准备命令各含 call 与 args。沿用 1 到 16 步、含空序列至多 4096 条的原范围。
+- assertions.cases 取独立预期，把每项 input 改名为 sequence，保留 initial 和 steps。逐条从同一初态开始，相同前缀的每一步必须一致。动作序列用字符串数组，零步用 `[]`。每步核对动作、全部观察字段和已约定的返回。assertions.rules 为全局规则对象，无额外规则时用 `{}`。若原先约定不比 clear 的返回，可写 `{"ignored_returns":["clear"],"ignore_basis":"接口文档仅约定清空后的内容"}`，并和旧比较记录核对。实际采集仍须保留该步返回。
+- independent 用布尔值。只有核清每条均重置、没有跨条状态也不读本条未用动作时才写 true。相同的初态快照无法排除隐藏状态。如果这些条件、运行环境或构建图外依赖未核清，先保留全量复核。
+- environment 按下表记录。除 oracle 外，旧值均须与归档一致。构建图或静态位置文件变化会扩大到所有序列，即使某个入口的字节未变。
+
+| 字段 | 旧验收的依据 |
+|---|---|
+| runtime | actual.json 的 runtime 数组，含运行程序摘要 |
+| artifact | actual.json 的 sha256，核对采集入口路径和文件 |
+| build | comparison.json 的 identity.graph，即 bundle.json 的文件 SHA-256 |
+| driver | actual.json 的 observer，即 observe_calls.mjs 的文件 SHA-256 |
+| collector | comparison.json 的 identity.static，即 paths.json 的文件 SHA-256 |
+| comparator | comparison.json 的 identity.comparer，即 compare_calls.py 的文件 SHA-256 |
+| oracle | 产生独立预期的规则或程序的非空版本标识。需另查来源和版本 |
+
+receipt.json 的 plan 填 `spec_only.digest(previous)`，result 填旧 comparison.json 的 seal，passed 是允许考虑的旧序列数组，例如 `[[],["peek"],["peek","peek"]]`。筛选器核对旧计划、原始预期、实际步骤和依赖，并用原比较器逐项重算报告。只有原报告整体匹配且结果一致，才会从 passed 中筛选。只提供旧回执时所有序列标为 unverified。归档不全、依据冲突或比较未通过时退出 2，先检查原始材料，不能据此缩小范围。
+
+changes.json 的 archive 标明入口、比较报告、原始证据摘要和排除的返回。reuse 每项含整条路径的指纹和 evidence，row 是 actual.json 中 rows 的零基下标，digest 是该行的 `spec_only.digest`。两版须独立、全局条件一致、本条所用命令和完整预期一致。run 保留待核对的序列及原因，retired 列出已退出范围的旧序列。先查已有证据再决定补验。退出 0 只表示已生成清单，不能说明分支、内部调用、未观察的返回、实际权限或更长路径已经验证。
