@@ -1,0 +1,171 @@
+{
+  "name": "共享充电站 · 一个快充接口",
+  "version": "2",
+  "basis": "独立的离线教学约定。无真实车辆数据或充电系统接入。时段长短不对应真实分钟数。",
+  "scope": {
+    "inside": "充电站只有一个空闲接口。甲车、乙车、再次排号的甲车各有一次机会。有效期一格。叫号之间的空档仍给排队车辆保留，三轮都结束后才给路过的丙车使用。",
+    "outside": "仅模拟接口预留及开始充电，不模拟电气设备、电力控制、费用和充电结束。离线期间服务端继续计时。接口确认和登记为原子操作。"
+  },
+  "contact": "unseen",
+  "sources": {
+    "S": {
+      "kind": "contract",
+      "text": "充电站排号时，上一辆车放弃或过期后，等待队列还没清空，路过的车不能插队。"
+    },
+    "P": {
+      "kind": "domain",
+      "assumed": true,
+      "text": "充电站只有一个空闲接口。甲车、乙车、再次排号的甲车各有一次机会。有效期一格。叫号之间的空档仍给排队车辆保留，三轮都结束后才给路过的丙车使用。 仅模拟接口预留及开始充电，不模拟电气设备、电力控制、费用和充电结束。离线期间服务端继续计时。接口确认和登记为原子操作。 停接现场车辆后仍可处理原有预约。"
+    },
+    "HOldConfirm": {
+      "kind": "domain",
+      "assumed": true,
+      "text": "旧邀请不能成为新一轮领取入口。",
+      "requires": [
+        "forbid"
+      ]
+    },
+    "HOldDecline": {
+      "kind": "domain",
+      "assumed": true,
+      "text": "旧的拒绝操作不能让新一轮资格失效。",
+      "requires": [
+        "forbid"
+      ]
+    },
+    "HAfterDeadline": {
+      "kind": "domain",
+      "assumed": true,
+      "text": "截止有效期之后继续确认不应成功。",
+      "requires": [
+        "forbid"
+      ]
+    },
+    "HStopAtTie": {
+      "kind": "domain",
+      "assumed": true,
+      "text": "假设恰好到点已失效。",
+      "requires": [
+        "forbid"
+      ]
+    },
+    "HTakeAtTie": {
+      "kind": "domain",
+      "assumed": true,
+      "text": "另一种待选规则允许到点时的确认。",
+      "requires": [
+        "reach"
+      ]
+    },
+    "HNext": {
+      "kind": "domain",
+      "assumed": true,
+      "text": "首辆车放弃后，只要还有排队车，第二辆车仍然有机会得到通知。",
+      "requires": [
+        "possible"
+      ]
+    },
+    "HAfterCrash": {
+      "kind": "domain",
+      "assumed": true,
+      "text": "离线后仍能恢复到在线状态。",
+      "requires": [
+        "possible"
+      ]
+    },
+    "HRepeat": {
+      "kind": "domain",
+      "assumed": true,
+      "text": "已发放后，不能再接受任何领用或现场抢占。",
+      "requires": [
+        "forbid"
+      ]
+    },
+    "HOrder": {
+      "kind": "domain",
+      "assumed": true,
+      "text": "首轮过号或放弃之前，不能跳到后一次邀请。",
+      "requires": [
+        "forbid"
+      ]
+    },
+    "Config": {
+      "kind": "domain",
+      "assumed": true,
+      "text": "7138811921d3977f5d8343903eaefd2f7be0b378113491b1c5dad5f9c82c10d3"
+    },
+    "HPriority": {
+      "kind": "contract",
+      "text": "充电站排号时，上一辆车放弃或过期后，等待队列还没清空，路过的车不能插队。",
+      "requires": [
+        "forbid"
+      ]
+    }
+  },
+  "questions": [
+    "恰好到期的确认是否有效？",
+    "同一车辆再次排到时，旧通知能操作新预约吗？"
+  ],
+  "predictions": {
+    "OldConfirm": {
+      "source": "HOldConfirm",
+      "require": "forbid",
+      "expect": "旧邀请不能成为新一轮领取入口。",
+      "challenge": "同一人重新排到后，系统只凭身份、或重启后不再校验旧版。"
+    },
+    "OldDecline": {
+      "source": "HOldDecline",
+      "require": "forbid",
+      "expect": "旧的拒绝操作不能让新一轮资格失效。",
+      "challenge": "用户在两轮里都出现，旧页面仍能发放弃。"
+    },
+    "AfterDeadline": {
+      "source": "HAfterDeadline",
+      "require": "forbid",
+      "expect": "截止有效期之后继续确认不应成功。",
+      "challenge": "计时到点以后迟到，过号处理尚未执行。"
+    },
+    "StopAtTie": {
+      "source": "HStopAtTie",
+      "require": "forbid",
+      "expect": "假设恰好到点已失效。",
+      "challenge": "恰好到点收到确认。"
+    },
+    "TakeAtTie": {
+      "source": "HTakeAtTie",
+      "require": "reach",
+      "expect": "另一种待选规则允许到点时的确认。",
+      "challenge": "确认先于过号处理但已到边界。"
+    },
+    "Next": {
+      "source": "HNext",
+      "require": "possible",
+      "expect": "首辆车放弃后，只要还有排队车，第二辆车仍然有机会得到通知。",
+      "challenge": "叫号之间恰好关闭现场入口或遇到设备离线。"
+    },
+    "AfterCrash": {
+      "source": "HAfterCrash",
+      "require": "possible",
+      "expect": "离线后仍能恢复到在线状态。",
+      "challenge": "断线同时发生过期。"
+    },
+    "Repeat": {
+      "source": "HRepeat",
+      "require": "forbid",
+      "expect": "已发放后，不能再接受任何领用或现场抢占。",
+      "challenge": "新旧回执重送，或换人扫码。"
+    },
+    "Order": {
+      "source": "HOrder",
+      "require": "forbid",
+      "expect": "首轮过号或放弃之前，不能跳到后一次邀请。",
+      "challenge": "别人尝试先占用下一轮。"
+    },
+    "Priority": {
+      "source": "HPriority",
+      "require": "forbid",
+      "expect": "三次叫号前仍保留排队权益。",
+      "challenge": "甲车拒绝，乙车还没被通知，丙车尝试抢位。"
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "name": "预约书转交后从旧存档恢复",
+  "version": "1",
+  "scope": {
+    "inside": "一份取书资格。旧存档登记甲，允许一次从甲到乙的已确认转交。服务可中断一次。店员可以核对保存完好的独立收据。每次发放写入一个人的独立领取记录。",
+    "outside": "撤销转交、收据不完整、提前取走、双机分裂、物理交付与登记分开、真实持久化和限时。仅作教学。"
+  },
+  "sources": {
+    "S1": {"kind":"contract","text":"旧存档登记甲，还没人领取。转交成功后乙拿到独立确认收据。服务重启不会撤销收据。恢复前暂停领取。"},
+    "S2": {"kind":"contract","text":"恢复后只能给当时真正持有资格的人发书，包括甲乙都来尝试领取时。","requires":["avoid","window"]},
+    "S3": {"kind":"contract","text":"一本书不能给两个人各登记领取一次。","requires":["avoid"]},
+    "S4": {"kind":"contract","text":"恢复后若还没人领取，真正的持有人至少有一条可以领取的路径。","requires":["possible"]},
+    "P1": {
+      "kind": "domain",
+      "assumed": true,
+      "text": "比较照旧存档、按确认收据恢复、记录冲突时先暂停等人核对。店员核对时能读取最终有效收据。每个动作原子完成，某人取走后不可再给另一人。"
+    }
+  },
+  "questions": ["收据与旧存档不一致，店里怎样决定谁能领书？"],
+  "state": {
+    "method": ["old","receipt","pause"],
+    "phase": ["ready","down","giveA","giveB","hold"],
+    "receipt": [false,true],
+    "a": [false,true],
+    "b": [false,true]
+  },
+  "context": {},
+  "relations": {
+    "R1": {
+      "from": ["S1","P1"],
+      "meaning": "原快照为甲。receipt 为是否已确认转交给乙，独立于恢复后显示的领取权。a 与 b 分别记录实际领取。method 仅比较恢复政策。",
+      "vars": ["method","phase","receipt","a","b"]
+    }
+  },
+  "invariants": {},
+  "initial": {
+    "from": ["S1"],
+    "test": ["and",["eq","$phase","ready"],["not","$receipt"],["and",["not","$a"],["not","$b"]]]
+  },
+  "operations": {
+    "transfer": [
+      {
+        "id": "DoTransfer",
+        "from": ["R1","P1"],
+        "decision": "allow",
+        "when": ["and",["eq","$phase","ready"],["not","$receipt"]],
+        "writes": ["receipt"],
+        "post": "^receipt"
+      },
+      {
+        "id": "SkipTransfer",
+        "from": ["P1"],
+        "decision": "deny",
+        "when": ["not",["and",["eq","$phase","ready"],["not","$receipt"]]]
+      }
+    ],
+    "crash": [
+      {
+        "id": "DoCrash",
+        "from": ["R1","P1"],
+        "decision": "allow",
+        "when": ["eq","$phase","ready"],
+        "writes": ["phase"],
+        "post": ["eq","^phase","down"]
+      },
+      {"id":"SkipCrash","from":["P1"],"decision":"deny","when":["not",["eq","$phase","ready"]]}
+    ],
+    "restore": [
+      {
+        "id": "DoRestore",
+        "from": ["R1","P1"],
+        "decision": "allow",
+        "when": ["eq","$phase","down"],
+        "writes": ["phase"],
+        "post": ["or",["and",["or",["not","$receipt"],["eq","$method","old"]],["eq","^phase","giveA"]],["and","$receipt",["eq","$method","receipt"],["eq","^phase","giveB"]],["and","$receipt",["eq","$method","pause"],["eq","^phase","hold"]]]
+      },
+      {"id":"SkipRestore","from":["P1"],"decision":"deny","when":["not",["eq","$phase","down"]]}
+    ],
+    "verify": [
+      {
+        "id": "DoVerify",
+        "from": ["R1","P1"],
+        "decision": "allow",
+        "when": ["eq","$phase","hold"],
+        "writes": ["phase"],
+        "post": ["or",["and","$receipt",["eq","^phase","giveB"]],["and",["not","$receipt"],["eq","^phase","giveA"]]]
+      },
+      {"id":"SkipVerify","from":["P1"],"decision":"deny","when":["not",["eq","$phase","hold"]]}
+    ],
+    "claimA": [
+      {
+        "id": "DoClaimA",
+        "from": ["R1","P1"],
+        "decision": "allow",
+        "when": ["and",["eq","$phase","giveA"],["and",["not","$a"],["not","$b"]]],
+        "writes": ["a"],
+        "post": "^a"
+      },
+      {
+        "id": "SkipClaimA",
+        "from": ["P1"],
+        "decision": "deny",
+        "when": ["not",["and",["eq","$phase","giveA"],["and",["not","$a"],["not","$b"]]]]
+      }
+    ],
+    "claimB": [
+      {
+        "id": "DoClaimB",
+        "from": ["R1","P1"],
+        "decision": "allow",
+        "when": ["and",["eq","$phase","giveB"],["and",["not","$a"],["not","$b"]]],
+        "writes": ["b"],
+        "post": "^b"
+      },
+      {
+        "id": "SkipClaimB",
+        "from": ["P1"],
+        "decision": "deny",
+        "when": ["not",["and",["eq","$phase","giveB"],["and",["not","$a"],["not","$b"]]]]
+      }
+    ]
+  },
+  "goals": {
+    "G1": {
+      "kind": "avoid",
+      "from": ["S2"],
+      "target": ["or",["and","$receipt","$a"],["and",["not","$receipt"],"$b"]]
+    },
+    "G2": {"kind":"avoid","from":["S3"],"target":["and","$a","$b"]},
+    "G3": {
+      "kind": "recover",
+      "from": ["S4"],
+      "where": ["and",["or",["eq","$phase","giveA"],["eq","$phase","giveB"],["eq","$phase","hold"]],["and",["not","$a"],["not","$b"]]],
+      "target": ["or",["and","$receipt","$b"],["and",["not","$receipt"],"$a"]]
+    },
+    "G4": {
+      "kind": "window",
+      "from": ["S2"],
+      "where": ["and",["eq","$phase","ready"],["not","$receipt"],["and",["not","$a"],["not","$b"]]],
+      "plans": {"store":["transfer","crash","restore"],"A":["claimA"],"B":["claimB"]},
+      "observe": ["method","a","b","phase"],
+      "always": ["not",["or",["and","$receipt","$a"],["and",["not","$receipt"],"$b"]]],
+      "finish": ["not",["or",["and","$receipt","$a"],["and",["not","$receipt"],"$b"]]],
+      "require_accept": false
+    }
+  },
+  "finite_reason": "一次中断，完整比较三种方法。两个独立的领取记录保留双发及错发的可能组合。窗口中不插入店员核对，恢复路径另查。"
+}

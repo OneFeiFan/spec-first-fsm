@@ -1,0 +1,182 @@
+{
+  "name": "一笔制造订单",
+  "version": "1",
+  "inside": "只跟踪一笔订单。假设开工扣一份材料，背包能放下时直接交付。每个动作一次完成。",
+  "outside": "多玩家、机器损毁、跨服存档和真实时间均未纳入。",
+  "initial": "ready",
+  "states": {
+    "ready": "尚未开工",
+    "busy": "已扣一份材料，正在制造",
+    "held": "成品留在工作台，等待领取",
+    "done": "已领取成品",
+    "refunded": "已退回材料"
+  },
+  "effects": {
+    "item": "收到一件成品",
+    "refund": "收回一份原料",
+    "settle": "这笔订单结算一次"
+  },
+  "sources": {
+    "S": {
+      "kind": "contract",
+      "text": "玩家可以制造物品。"
+    },
+    "P": {
+      "kind": "proposal",
+      "text": "本次只推演单笔订单。开工扣一份原料，背包有空位就发一件成品。工作台能暂存。订单结算后不应再发第二份回报。"
+    }
+  },
+  "events": {
+    "start": {
+      "action": "开工并扣一份材料",
+      "question": "能开工吗？",
+      "outcomes": {
+        "begin": {
+          "text": "扣料并开工",
+          "to": "busy",
+          "at": [
+            "ready"
+          ]
+        },
+        "deny": {
+          "text": "不办理，原状不变",
+          "to": "="
+        }
+      }
+    },
+    "finish": {
+      "action": "背包有空位，收到完工通知",
+      "question": "这次通知怎样处理？",
+      "outcomes": {
+        "give": {
+          "text": "发给玩家一件成品",
+          "to": "done",
+          "at": [
+            "busy",
+            "done",
+            "refunded"
+          ],
+          "emit": [
+            "item",
+            "settle"
+          ]
+        },
+        "ack": {
+          "text": "只确认通知，什么都不再发",
+          "to": "=",
+          "at": [
+            "done",
+            "refunded"
+          ]
+        },
+        "deny": {
+          "text": "不办理，原状不变",
+          "to": "="
+        }
+      }
+    },
+    "full": {
+      "action": "完工时背包已满",
+      "question": "成品做好了，背包里却放不下。怎么办？",
+      "outcomes": {
+        "store": {
+          "text": "留在工作台，腾出空位后再领",
+          "to": "held",
+          "at": [
+            "busy"
+          ]
+        },
+        "back": {
+          "text": "取消这次制造，退回材料",
+          "to": "refunded",
+          "at": [
+            "busy"
+          ],
+          "emit": [
+            "refund",
+            "settle"
+          ]
+        },
+        "deny": {
+          "text": "不办理，原状不变",
+          "to": "="
+        }
+      }
+    },
+    "take": {
+      "action": "玩家腾出空位后领取",
+      "question": "能领走吗？",
+      "outcomes": {
+        "give": {
+          "text": "取走暂存的成品",
+          "to": "done",
+          "at": [
+            "held"
+          ],
+          "emit": [
+            "item",
+            "settle"
+          ]
+        },
+        "deny": {
+          "text": "不办理，原状不变",
+          "to": "="
+        }
+      }
+    },
+    "cancel": {
+      "action": "玩家中途取消",
+      "question": "这时取消怎么处理？",
+      "outcomes": {
+        "back": {
+          "text": "停止制造，退回材料",
+          "to": "refunded",
+          "at": [
+            "busy",
+            "held"
+          ],
+          "emit": [
+            "refund",
+            "settle"
+          ]
+        },
+        "deny": {
+          "text": "不办理，原状不变",
+          "to": "="
+        }
+      }
+    }
+  },
+  "rules": [
+    {
+      "at": "ready",
+      "on": "start",
+      "result": "begin",
+      "source": "P"
+    },
+    {
+      "at": "busy",
+      "on": "finish",
+      "result": "give",
+      "source": "P"
+    },
+    {
+      "at": "held",
+      "on": "take",
+      "result": "give",
+      "source": "P"
+    }
+  ],
+  "obligations": [
+    {
+      "kind": "reach",
+      "value": "done",
+      "source": "S"
+    },
+    {
+      "kind": "once",
+      "value": "settle",
+      "source": "P"
+    }
+  ]
+}

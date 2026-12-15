@@ -1,0 +1,8 @@
+def act(op, role, phase, pending):
+    if op == "submit" and role == "author" and phase == "draft":
+        return "accept", "review", True
+    if op == "archive" and role == "author":
+        return "accept", "archived", False
+    if op == "withdraw" and role == "author" and phase == "review":
+        return "accept", "published", False
+    return "reject", phase, pending

@@ -1,0 +1,124 @@
+{
+  "job-32-bug": [
+    {
+      "case": "job-32-bug",
+      "sha256": "985c9f34318a136fa4e71639d416a717a964c675502512952c1f354036745b87",
+      "query": {
+        "kind": "goal",
+        "id": "G1",
+        "depth": 4
+      },
+      "model_sha256": "96b7db790a043eac218350bfaf4213a926fccac88f93b33f4ce919c78c3a37e2",
+      "reason": "time"
+    }
+  ],
+  "job-32-ok": [
+    {
+      "case": "job-32-ok",
+      "sha256": "985c9f34318a136fa4e71639d416a717a964c675502512952c1f354036745b87",
+      "query": {
+        "kind": "goal",
+        "id": "G1",
+        "depth": 4
+      },
+      "model_sha256": "cd4bc149493633d4abf864ce27bb99fef5b271dd426487469bfd8c520704e738",
+      "reason": "time"
+    }
+  ],
+  "job-64-bug": [
+    {
+      "case": "job-64-bug",
+      "sha256": "985c9f34318a136fa4e71639d416a717a964c675502512952c1f354036745b87",
+      "query": {
+        "kind": "goal",
+        "id": "G1",
+        "depth": 4
+      },
+      "model_sha256": "cd113d1b9b49a201097a6d16db5e8017adaf38d1ef1a98fa91a2b4383169e50d",
+      "reason": "state cap"
+    }
+  ],
+  "job-64-ok": [
+    {
+      "case": "job-64-ok",
+      "sha256": "985c9f34318a136fa4e71639d416a717a964c675502512952c1f354036745b87",
+      "query": {
+        "kind": "goal",
+        "id": "G1",
+        "depth": 4
+      },
+      "model_sha256": "9cdece7cafb0996fe67d9fc74e76c51bc6da570b11257461b3c84d7432620a83",
+      "reason": "state cap"
+    },
+    {
+      "case": "mixed-64",
+      "sha256": "1fa4d4d9a850f13ddec5ac2848cb99c7afacdd031013bcbc641a20fa500ae778",
+      "query": {
+        "kind": "state",
+        "target": [
+          "and",
+          [
+            "eq",
+            "$i0",
+            "settled"
+          ],
+          [
+            "eq",
+            "$i16",
+            "ok"
+          ],
+          [
+            "eq",
+            "$i32",
+            "ok"
+          ],
+          [
+            "eq",
+            "$i63",
+            "ok"
+          ]
+        ],
+        "depth": 10
+      },
+      "model_sha256": "9cdece7cafb0996fe67d9fc74e76c51bc6da570b11257461b3c84d7432620a83",
+      "reason": "state cap"
+    }
+  ],
+  "job-128-bug": [
+    {
+      "case": "job-128-bug",
+      "sha256": "985c9f34318a136fa4e71639d416a717a964c675502512952c1f354036745b87",
+      "query": {
+        "kind": "goal",
+        "id": "G1",
+        "depth": 4
+      },
+      "model_sha256": "c225097575e2bc26a7059a025cbe946610123f470805fc0058d367773b2d8338",
+      "reason": "state cap"
+    },
+    {
+      "case": "deep",
+      "sha256": "a3800369e55884d2b30dd76ae5adde4b6d7183a60e4fabf178c0248ece4bc8bf",
+      "query": {
+        "kind": "goal",
+        "id": "G1",
+        "depth": 8
+      },
+      "model_sha256": "c225097575e2bc26a7059a025cbe946610123f470805fc0058d367773b2d8338",
+      "reason": "state cap"
+    }
+  ],
+  "job-128-ok": [
+    {
+      "case": "job-128-ok",
+      "sha256": "985c9f34318a136fa4e71639d416a717a964c675502512952c1f354036745b87",
+      "query": {
+        "kind": "goal",
+        "id": "G1",
+        "depth": 4
+      },
+      "model_sha256": "436d440e1884bcbce53c72923c10c942850240e9201554716a99c1ae51b8dd1b",
+      "reason": "state cap"
+    }
+  ]
+}

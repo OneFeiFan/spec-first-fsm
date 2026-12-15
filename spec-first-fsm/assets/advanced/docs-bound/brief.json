@@ -1,0 +1,49 @@
+{
+  "name": "同一审批人 · 按文档授权",
+  "version": "1",
+  "scope": {
+    "inside": "甲乙两名作者各有一份文档，同一位审阅人审两份。审批模块授权，发布模块消费。每个请求原子完成。",
+    "outside": "撤销、改稿、再次发布、消息延迟。"
+  },
+  "basis": "独立合成业务约定。仅供技能演示。",
+  "contact": "unseen",
+  "sources": {
+    "S1": {
+      "kind": "contract",
+      "text": "甲乙两份均未获批且未发布。只有审阅人可以批准未获批、未发布的文档。批准只标记指定文档。"
+    },
+    "S2": {
+      "kind": "contract",
+      "text": "发布只改变自己的发布标记。作者只能发布自己尚未发布的文档。必须本份有批准。未授予的其他请求拒绝。"
+    },
+    "S3": {
+      "kind": "contract",
+      "text": "单独办理时每份文档均须先获自己的批准。合并办理后，看到的许可和结果应当与单独办理相同。对另一份的操作不能改变这一份。",
+      "requires": [
+        "projection"
+      ]
+    },
+    "S4": {
+      "kind": "contract",
+      "text": "两份文档都要有正常发布的路径。",
+      "requires": [
+        "reach"
+      ]
+    }
+  },
+  "questions": [],
+  "predictions": {
+    "G1": {
+      "source": "S3",
+      "require": "projection",
+      "expect": "每份都与单独办理一致。",
+      "challenge": "只批准甲，然后请乙发布自己的文档。"
+    },
+    "G2": {
+      "source": "S4",
+      "require": "reach",
+      "expect": "两份可以都发布。",
+      "challenge": "先办完一份，会不会锁死第二份？"
+    }
+  }
+}

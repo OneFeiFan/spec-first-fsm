@@ -1,0 +1,242 @@
+{
+  "name": "中断后恢复 · 仅凭本地回执",
+  "version": "1",
+  "scope": {
+    "inside": "一个交付号，一次中断机会。发出、记账、中断、完成后的重复通知均为显式事件。",
+    "outside": "多个交付号、多次中断、外部系统不遵守约定。只检查能恢复，未约定调度一定响应。"
+  },
+  "sources": {
+    "S1": {
+      "kind": "product",
+      "text": "初始等待发出，尚未交付，未发生中断。只要有待记或完成的回执就至少已经交付一次。"
+    },
+    "S2": {
+      "kind": "product",
+      "text": "只有等待发出时才可发送。每次发送均实际送达一件，随后进入待记账。"
+    },
+    "S3": {
+      "kind": "product",
+      "text": "待记账时可确认完成。仅在待记账时允许中断一次，重启丢失未落盘回执，回到等待发出，不撤销已经交付的物品。"
+    },
+    "S4": {
+      "kind": "product",
+      "text": "完成后的重复通知必须应答成功，不能再次交付或更改阶段。其他未列请求均拒绝。"
+    },
+    "S5": {
+      "kind": "product",
+      "text": "一个交付号不得实际送达两次。",
+      "requires": ["avoid"]
+    },
+    "S6": {
+      "kind": "product",
+      "text": "每个可达的中断后未完成状态，都至少有一条回到完成的路径。",
+      "requires": ["possible"]
+    }
+  },
+  "relations": {
+    "R1": {
+      "from": ["S1", "S3"],
+      "meaning": "回执代表已经送达。外部送达数量不会随重启消失。",
+      "vars": ["phase", "delivered", "restarted"]
+    }
+  },
+  "state": {
+    "phase": ["waiting", "unposted", "done"],
+    "delivered": [
+      0,
+      1,
+      2
+    ],
+    "restarted": [
+      false,
+      true
+    ]
+  },
+  "context": {},
+  "finite_reason": "只允许一次中断，最多两次实际送达。计数 2 表示两次及以上，采用饱和计数。",
+  "questions": [],
+  "initial": {
+    "from": ["S1"],
+    "test": [
+      "and",
+      ["eq", "$phase", "waiting"],
+      [
+        "eq",
+        "$delivered",
+        0
+      ],
+      ["not", "$restarted"]
+    ]
+  },
+  "invariants": {
+    "I1": {
+      "from": ["R1"],
+      "test": [
+        "implies",
+        [
+          "not",
+          ["eq", "$phase", "waiting"]
+        ],
+        [
+          "gt",
+          "$delivered",
+          0
+        ]
+      ]
+    }
+  },
+  "operations": {
+    "send": [
+      {
+        "id": "A1",
+        "from": ["S2"],
+        "when": ["eq", "$phase", "waiting"],
+        "decision": "allow",
+        "writes": ["phase", "delivered"],
+        "post": [
+          "and",
+          ["eq", "^phase", "unposted"],
+          [
+            "or",
+            [
+              "and",
+              [
+                "lt",
+                "$delivered",
+                2
+              ],
+              [
+                "eq",
+                "^delivered",
+                [
+                  "add",
+                  "$delivered",
+                  1
+                ]
+              ]
+            ],
+            [
+              "and",
+              [
+                "eq",
+                "$delivered",
+                2
+              ],
+              [
+                "eq",
+                "^delivered",
+                2
+              ]
+            ]
+          ]
+        ],
+        "effect": "change"
+      },
+      {
+        "id": "D1",
+        "from": ["S2", "S4"],
+        "when": [
+          "not",
+          ["eq", "$phase", "waiting"]
+        ],
+        "decision": "deny"
+      }
+    ],
+    "post": [
+      {
+        "id": "A2",
+        "from": ["S3"],
+        "when": ["eq", "$phase", "unposted"],
+        "decision": "allow",
+        "writes": ["phase"],
+        "post": ["eq", "^phase", "done"],
+        "effect": "change"
+      },
+      {
+        "id": "D2",
+        "from": ["S3", "S4"],
+        "when": [
+          "not",
+          ["eq", "$phase", "unposted"]
+        ],
+        "decision": "deny"
+      }
+    ],
+    "restart": [
+      {
+        "id": "A3",
+        "from": ["S3"],
+        "when": [
+          "and",
+          ["eq", "$phase", "unposted"],
+          ["not", "$restarted"]
+        ],
+        "decision": "allow",
+        "writes": ["phase", "restarted"],
+        "post": [
+          "and",
+          ["eq", "^phase", "waiting"],
+          "^restarted"
+        ],
+        "effect": "change"
+      },
+      {
+        "id": "D3",
+        "from": ["S3", "S4"],
+        "when": [
+          "not",
+          [
+            "and",
+            ["eq", "$phase", "unposted"],
+            ["not", "$restarted"]
+          ]
+        ],
+        "decision": "deny"
+      }
+    ],
+    "notifyAgain": [
+      {
+        "id": "A4",
+        "from": ["S4"],
+        "when": ["eq", "$phase", "done"],
+        "decision": "allow",
+        "writes": [],
+        "post": true,
+        "effect": "same"
+      },
+      {
+        "id": "D4",
+        "from": ["S4"],
+        "when": [
+          "not",
+          ["eq", "$phase", "done"]
+        ],
+        "decision": "deny"
+      }
+    ]
+  },
+  "goals": {
+    "G1": {
+      "from": ["S5"],
+      "kind": "avoid",
+      "target": [
+        "eq",
+        "$delivered",
+        2
+      ]
+    },
+    "G2": {
+      "from": ["S6"],
+      "kind": "recover",
+      "where": [
+        "and",
+        "$restarted",
+        [
+          "not",
+          ["eq", "$phase", "done"]
+        ]
+      ],
+      "target": ["eq", "$phase", "done"]
+    }
+  }
+}

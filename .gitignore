@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+node_modules/
+.DS_Store
+*.zip
+/.tmp/
+/work/
+/dist/
+/out/
+/local/
+*.log

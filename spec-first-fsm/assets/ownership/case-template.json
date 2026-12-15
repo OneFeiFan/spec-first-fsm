@@ -1,0 +1,79 @@
+{
+  "name": "旧存档与取书收据不同",
+  "scenario": "店里只有一本预订书，昨晚的存档把它留给甲。转交收据独立保存，重启后仍然有效。",
+  "policies": {
+    "读旧存档": {
+      "file": "proof/analysis.json",
+      "sha256": "替换为已核实的完整求解记录摘要",
+      "initial": {
+        "method": "old"
+      }
+    },
+    "按有效收据恢复": {
+      "file": "proof/analysis.json",
+      "sha256": "替换为已核实的完整求解记录摘要",
+      "initial": {
+        "method": "receipt"
+      }
+    },
+    "暂缓发放再核对": {
+      "file": "proof/analysis.json",
+      "sha256": "替换为已核实的完整求解记录摘要",
+      "initial": {
+        "method": "pause"
+      }
+    }
+  },
+  "required": {
+    "G1": "只能把书给真正持有资格的人。",
+    "G2": "不能同时登记两人已领取。",
+    "G3": "恢复后真正持有人必须还有办法拿到书。"
+  },
+  "events": {
+    "transfer": {
+      "action": "甲把取书资格转给乙",
+      "question": "资格给谁？",
+      "allow": "乙拿到了转交成功的收据",
+      "deny": "未办理转交"
+    },
+    "crash": {
+      "action": "门店系统突然中断",
+      "question": "中断后怎样处理？",
+      "allow": "暂停发书",
+      "deny": "不改变登记"
+    },
+    "restore": {
+      "action": "系统重启",
+      "question": "现在该怎么办？",
+      "allow": "恢复到柜台办理界面",
+      "deny": "还不能开始办理"
+    },
+    "verify": {
+      "action": "店员核实转交记录",
+      "question": "核对后怎么办？",
+      "allow": "按确认收据发放",
+      "deny": "无需再次核对"
+    },
+    "claimA": {
+      "action": "甲来取书",
+      "question": "可以发给甲吗？",
+      "allow": "记录甲已领取",
+      "deny": "不向甲发书"
+    },
+    "claimB": {
+      "action": "乙来取书",
+      "question": "可以发给乙吗？",
+      "allow": "记录乙已领取",
+      "deny": "不向乙发书"
+    }
+  },
+  "observe": {
+    "phase": {
+      "ready": "正常营业",
+      "down": "暂停",
+      "giveA": "按旧存档，可以给甲办理",
+      "giveB": "按有效收据，可以直接给乙办理",
+      "hold": "先暂停发书，等店员核对后再给乙办理"
+    }
+  }
+}

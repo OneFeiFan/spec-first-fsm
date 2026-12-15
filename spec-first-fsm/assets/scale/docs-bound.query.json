@@ -1,0 +1,23 @@
+{
+  "kind": "state",
+  "depth": 4,
+  "target": [
+    "or",
+    [
+      "and",
+      "$publishedA",
+      [
+        "not",
+        "$okA"
+      ]
+    ],
+    [
+      "and",
+      "$publishedB",
+      [
+        "not",
+        "$okB"
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "states": {
+    "AB": {
+      "queue": [
+        "A",
+        "B"
+      ],
+      "size": 2
+    },
+    "B": {
+      "queue": [
+        "B"
+      ],
+      "size": 1
+    },
+    "empty": {
+      "queue": [],
+      "size": 0
+    }
+  },
+  "returns": {
+    "peek": {
+      "retA": "A",
+      "retB": "B",
+      "retUndefined": {
+        "type": "undefined"
+      }
+    },
+    "dequeue": {
+      "retA": "A",
+      "retB": "B",
+      "retUndefined": {
+        "type": "undefined"
+      }
+    }
+  }
+}

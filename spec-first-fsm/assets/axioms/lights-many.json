@@ -1,0 +1,150 @@
+{
+  "name": "联动指示器",
+  "version": "1",
+  "scope": {
+    "inside": "单次办理，限于所列状态、原始写入和许可。",
+    "outside": "真实实现、耗时及多实例。"
+  },
+  "sources": {
+    "S1": {
+      "kind": "contract",
+      "text": "开关打开后两个灯都亮。初态开关关且两灯熄灭。左右灯按两条同时方程定义。"
+    },
+    "S2": {
+      "kind": "contract",
+      "text": "未列请求均拒绝。"
+    },
+    "S3": {
+      "kind": "contract",
+      "text": "两灯都能亮起。",
+      "requires": [
+        "reach"
+      ]
+    }
+  },
+  "relations": {
+    "R1": {
+      "from": [
+        "S1"
+      ],
+      "meaning": "开关打开后两个灯都亮。初态开关关且两灯熄灭。左右灯按两条同时方程定义。",
+      "vars": [
+        "switch",
+        "left",
+        "right"
+      ]
+    }
+  },
+  "state": {
+    "switch": [
+      false,
+      true
+    ],
+    "left": [
+      false,
+      true
+    ],
+    "right": [
+      false,
+      true
+    ]
+  },
+  "context": {},
+  "initial": {
+    "from": [
+      "S1"
+    ],
+    "test": [
+      "and",
+      [
+        "not",
+        "$switch"
+      ],
+      [
+        "not",
+        "$left"
+      ],
+      [
+        "not",
+        "$right"
+      ]
+    ]
+  },
+  "invariants": {
+    "Ileft": {
+      "from": [
+        "S1"
+      ],
+      "test": [
+        "iff",
+        "$left",
+        "$right"
+      ]
+    },
+    "Iright": {
+      "from": [
+        "S1"
+      ],
+      "test": [
+        "iff",
+        "$right",
+        "$left"
+      ]
+    }
+  },
+  "operations": {
+    "enable": [
+      {
+        "id": "Aenable",
+        "from": [
+          "R1"
+        ],
+        "when": [
+          "not",
+          "$switch"
+        ],
+        "decision": "allow",
+        "writes": [
+          "switch",
+          "left",
+          "right"
+        ],
+        "post": [
+          "and",
+          "^switch",
+          "^left",
+          "^right"
+        ]
+      },
+      {
+        "id": "Denable",
+        "from": [
+          "S2"
+        ],
+        "when": [
+          "not",
+          [
+            "not",
+            "$switch"
+          ]
+        ],
+        "decision": "deny"
+      }
+    ]
+  },
+  "goals": {
+    "G1": {
+      "kind": "reach",
+      "from": [
+        "S3"
+      ],
+      "target": [
+        "and",
+        "$left",
+        "$right"
+      ]
+    }
+  },
+  "questions": [],
+  "finite_reason": "独立教学模型，所有状态字段的枚举已在规则中列全。"
+}

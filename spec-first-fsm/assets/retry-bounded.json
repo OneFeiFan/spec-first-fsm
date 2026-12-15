@@ -1,0 +1,129 @@
+{
+  "version": "1",
+  "questions": [],
+  "context": {},
+  "goals": {
+    "G2": {
+      "from": ["S4"],
+      "kind": "progress",
+      "where": ["one_of", "$phase", "pending", "last"],
+      "target": ["eq", "$phase", "done"],
+      "require": "inevitable",
+      "control": []
+    }
+  },
+  "operations": {
+    "submit": [
+      {
+        "id": "A1",
+        "from": ["S1", "R1"],
+        "when": ["eq", "$phase", "draft"],
+        "decision": "allow",
+        "writes": ["phase", "active"],
+        "post": ["eq", "^phase", "pending"]
+      },
+      {
+        "id": "D1",
+        "from": ["S1", "S3"],
+        "when": [
+          "not",
+          ["eq", "$phase", "draft"]
+        ],
+        "decision": "deny"
+      }
+    ],
+    "send": [
+      {
+        "id": "A2",
+        "from": ["S2", "R1"],
+        "when": ["eq", "$phase", "pending"],
+        "decision": "allow",
+        "writes": ["phase", "active"],
+        "post": ["one_of", "^phase", "last", "done"],
+        "many": true,
+        "effect": "change"
+      },
+      {
+        "id": "D2",
+        "from": ["S2", "S3"],
+        "when": [
+          "not",
+          ["eq", "$phase", "pending"]
+        ],
+        "decision": "deny"
+      }
+    ],
+    "resolve": [
+      {
+        "id": "A3",
+        "from": ["S2", "R1"],
+        "when": ["eq", "$phase", "last"],
+        "decision": "allow",
+        "writes": ["phase", "active"],
+        "post": ["eq", "^phase", "done"]
+      },
+      {
+        "id": "D3",
+        "from": ["S2", "S3"],
+        "when": [
+          "not",
+          ["eq", "$phase", "last"]
+        ],
+        "decision": "deny"
+      }
+    ]
+  },
+  "name": "交付单 · 有限次重试",
+  "scope": {
+    "inside": "单份交付单。每步选择一个允许的命令，再由外界决定该命令的允许结果。",
+    "outside": "没有时钟、公平性或成功概率保证。不计拒绝请求和没有发起请求的等待时间。"
+  },
+  "sources": {
+    "S1": {
+      "kind": "product",
+      "text": "起点是草稿。提交后进入待交付。交付成功后就结束。"
+    },
+    "S2": {
+      "kind": "product",
+      "text": "首次交付要么成功，要么转入最后一次处理。最后一次处理保证完成。"
+    },
+    "S3": {
+      "kind": "product",
+      "text": "待交付时必须有未结任务，完成和草稿都没有未结任务。其他阶段不适用的操作一律拒绝。"
+    },
+    "S4": {
+      "kind": "contract",
+      "text": "从待交付状态开始每条允许的执行都要在有限步内完成。操作者选择命令，外界选择每一步结果。",
+      "requires": ["inevitable"]
+    }
+  },
+  "relations": {
+    "R1": {
+      "from": ["S3"],
+      "meaning": "未结任务与待交付阶段绑定，最后一次处理也属于待交付。",
+      "vars": ["phase", "active"]
+    }
+  },
+  "state": {
+    "phase": ["draft", "pending", "last", "done"],
+    "active": [
+      false,
+      true
+    ]
+  },
+  "initial": {
+    "from": ["S1"],
+    "test": ["eq", "$phase", "draft"]
+  },
+  "invariants": {
+    "I1": {
+      "from": ["R1"],
+      "test": [
+        "iff",
+        ["one_of", "$phase", "pending", "last"],
+        "$active"
+      ]
+    }
+  },
+  "finite_reason": "单文档的阶段和未结标记都已列举，不对其他身份、时间和故障作断言。"
+}

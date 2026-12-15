@@ -1,0 +1,238 @@
+{
+  "seal": "pending",
+  "revision": "dispatch.txt v1",
+  "observations": [
+    {
+      "op": "book",
+      "before": {
+        "phase": "free",
+        "owner": "none"
+      },
+      "context": {
+        "actor": "A"
+      },
+      "decision": "accept",
+      "after": {
+        "phase": "held",
+        "owner": "A"
+      },
+      "evidence": "dispatch.txt:1-3 dispatch('book', 'A', 'free', 'none') → ('accept', 'held', 'A')。第 2 行匹配，第 3 行将 actor 作为 owner 返回。"
+    },
+    {
+      "op": "book",
+      "before": {
+        "phase": "held",
+        "owner": "A"
+      },
+      "context": {
+        "actor": "B"
+      },
+      "decision": "reject",
+      "after": {
+        "phase": "held",
+        "owner": "A"
+      },
+      "evidence": "dispatch.txt:1-2,4,6,8,10,12 dispatch('book', 'B', 'held', 'A') → ('reject', 'held', 'A')。第 2 行要求 free，其余操作名均不符，第 12 行原样返回状态。"
+    },
+    {
+      "op": "cancel",
+      "before": {
+        "phase": "held",
+        "owner": "A"
+      },
+      "context": {
+        "actor": "A"
+      },
+      "decision": "accept",
+      "after": {
+        "phase": "free",
+        "owner": "none"
+      },
+      "evidence": "dispatch.txt:1,4-5 dispatch('cancel', 'A', 'held', 'A') → ('accept', 'free', 'none')。第 4 行接受 A，第 5 行清空 owner。"
+    },
+    {
+      "op": "book",
+      "before": {
+        "phase": "free",
+        "owner": "none"
+      },
+      "context": {
+        "actor": "B"
+      },
+      "decision": "accept",
+      "after": {
+        "phase": "held",
+        "owner": "B"
+      },
+      "evidence": "dispatch.txt:1-3 dispatch('book', 'B', 'free', 'none') → ('accept', 'held', 'B')。第 2 行匹配，第 3 行将 actor 作为 owner 返回。"
+    },
+    {
+      "op": "cancel",
+      "before": {
+        "phase": "held",
+        "owner": "B"
+      },
+      "context": {
+        "actor": "A"
+      },
+      "decision": "accept",
+      "after": {
+        "phase": "free",
+        "owner": "none"
+      },
+      "evidence": "dispatch.txt:1,4-5 dispatch('cancel', 'A', 'held', 'B') → ('accept', 'free', 'none')。第 4 行未比较 actor 和 owner，第 5 行清空 owner。"
+    },
+    {
+      "op": "checkin",
+      "before": {
+        "phase": "held",
+        "owner": "B"
+      },
+      "context": {
+        "actor": "B"
+      },
+      "decision": "reject",
+      "after": {
+        "phase": "held",
+        "owner": "B"
+      },
+      "evidence": "dispatch.txt:1-2,4,6,8,10,12 dispatch('checkin', 'B', 'held', 'B') → ('reject', 'held', 'B')。第 6 行要求 staff，其余操作名均不符，第 12 行原样返回状态。"
+    },
+    {
+      "op": "checkin",
+      "before": {
+        "phase": "held",
+        "owner": "B"
+      },
+      "context": {
+        "actor": "staff"
+      },
+      "decision": "accept",
+      "after": {
+        "phase": "busy",
+        "owner": "A"
+      },
+      "evidence": "dispatch.txt:1,6-7 dispatch('checkin', 'staff', 'held', 'B') → ('accept', 'busy', 'A')。第 6 行匹配，第 7 行固定返回 A，输入的 B 未保留。"
+    },
+    {
+      "op": "checkout",
+      "before": {
+        "phase": "busy",
+        "owner": "A"
+      },
+      "context": {
+        "actor": "staff"
+      },
+      "decision": "accept",
+      "after": {
+        "phase": "free",
+        "owner": "none"
+      },
+      "evidence": "dispatch.txt:1,8-9 dispatch('checkout', 'staff', 'busy', 'A') → ('accept', 'free', 'none')。第 8 行的 owner 条件成立，第 9 行清空 owner。"
+    },
+    {
+      "op": "checkout",
+      "before": {
+        "phase": "busy",
+        "owner": "B"
+      },
+      "context": {
+        "actor": "staff"
+      },
+      "decision": "reject",
+      "after": {
+        "phase": "busy",
+        "owner": "B"
+      },
+      "evidence": "dispatch.txt:1-2,4,6,8,10,12 dispatch('checkout', 'staff', 'busy', 'B') → ('reject', 'busy', 'B')。第 8 行要求 owner 为 A，其余操作名均不符，第 12 行原样返回状态。此输入单独给定，第 7 行只会产生 busy/A。"
+    },
+    {
+      "op": "suspend",
+      "before": {
+        "phase": "free",
+        "owner": "none"
+      },
+      "context": {
+        "actor": "staff"
+      },
+      "decision": "accept",
+      "after": {
+        "phase": "offline",
+        "owner": "none"
+      },
+      "evidence": "dispatch.txt:1,10-11 dispatch('suspend', 'staff', 'free', 'none') → ('accept', 'offline', 'none')。第 10 行匹配，第 11 行返回 offline。"
+    },
+    {
+      "op": "checkin",
+      "before": {
+        "phase": "held",
+        "owner": "A"
+      },
+      "context": {
+        "actor": "staff"
+      },
+      "decision": "accept",
+      "after": {
+        "phase": "busy",
+        "owner": "A"
+      },
+      "evidence": "dispatch.txt:1,6-7 dispatch('checkin', 'staff', 'held', 'A') → ('accept', 'busy', 'A')。第 6 行匹配，第 7 行固定返回 A，与输入 owner 相同。"
+    },
+    {
+      "op": "book",
+      "before": {
+        "phase": "free",
+        "owner": "none"
+      },
+      "context": {
+        "actor": "staff"
+      },
+      "decision": "reject",
+      "after": {
+        "phase": "free",
+        "owner": "none"
+      },
+      "evidence": "dispatch.txt:1-2,4,6,8,10,12 dispatch('book', 'staff', 'free', 'none') → ('reject', 'free', 'none')。第 2 行要求 A 或 B，其余操作名均不符，第 12 行原样返回状态。"
+    }
+  ],
+  "traces": [
+    {
+      "id": "静态串接｜A 预订后 B 再订被拒，A 取消，B 预订后 A 取消",
+      "start": "initial",
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "静态串接｜B 预订后自行签到被拒，员工签到后归属变为 A，再由员工签退",
+      "start": "initial",
+      "steps": [
+        4,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "id": "静态串接｜A 预订，员工签到和签退",
+      "start": "initial",
+      "steps": [
+        1,
+        11,
+        8
+      ]
+    },
+    {
+      "id": "静态串接｜员工预订被拒后暂停",
+      "start": "initial",
+      "steps": [
+        12,
+        10
+      ]
+    }
+  ]
+}

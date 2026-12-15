@@ -1,0 +1,42 @@
+{
+  "basis": "独立教学验收准则。签发动作负责核验，初始无凭证，签发后两项都必须为真。",
+  "assumed": false,
+  "cases": {
+    "C1": {
+      "kind": "initial",
+      "text": "系统可以从未签发、未核验启动。",
+      "test": [
+        "and",
+        [
+          "not",
+          "$issued"
+        ],
+        [
+          "not",
+          "$checked"
+        ]
+      ]
+    },
+    "C2": {
+      "kind": "reachable",
+      "text": "能得到已核验的签发凭证。",
+      "test": [
+        "and",
+        "$issued",
+        "$checked"
+      ]
+    },
+    "C3": {
+      "kind": "reachable",
+      "test": [
+        "and",
+        [
+          "not",
+          "$issued"
+        ],
+        "$checked"
+      ],
+      "text": "须保留已单独核验、尚未签发的组合。"
+    }
+  }
+}

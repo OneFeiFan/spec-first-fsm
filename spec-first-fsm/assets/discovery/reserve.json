@@ -1,0 +1,147 @@
+{
+  "name": "一笔预约",
+  "version": "1",
+  "inside": "只认同一预约号。先预留再使用，取消后可再次申请新单。",
+  "outside": "不跟踪其他预约号和具体时间，仅把到期当作一个事件。",
+  "initial": "idle",
+  "states": {
+    "idle": "尚未预约",
+    "booked": "已为本单预留",
+    "used": "预约已兑现",
+    "released": "名额已放回"
+  },
+  "effects": {
+    "use": "兑现本次预约",
+    "release": "放回一个名额",
+    "close": "处理一次结案"
+  },
+  "sources": {
+    "S": {
+      "kind": "contract",
+      "text": "先预约，之后可以兑现。"
+    },
+    "P": {
+      "kind": "proposal",
+      "text": "先占一个名额。到期时可能有迟到的使用申请。"
+    }
+  },
+  "events": {
+    "book": {
+      "action": "提交预约",
+      "question": "可以预约吗？",
+      "outcomes": {
+        "hold": {
+          "text": "预留名额",
+          "to": "booked",
+          "at": [
+            "idle"
+          ]
+        },
+        "deny": {
+          "text": "不办理，原状不变",
+          "to": "="
+        }
+      }
+    },
+    "use": {
+      "action": "收到使用申请",
+      "question": "现在还可以使用这次预约吗？",
+      "outcomes": {
+        "enter": {
+          "text": "正常使用",
+          "to": "used",
+          "at": [
+            "booked",
+            "released"
+          ],
+          "emit": [
+            "use",
+            "close"
+          ]
+        },
+        "confirm": {
+          "text": "只告知已经使用，不再给一次资格",
+          "to": "=",
+          "at": [
+            "used"
+          ]
+        },
+        "deny": {
+          "text": "不办理，原状不变",
+          "to": "="
+        }
+      }
+    },
+    "expire": {
+      "action": "收到到期通知",
+      "question": "到期通知到了，怎样处理？",
+      "outcomes": {
+        "release": {
+          "text": "立即释放名额",
+          "to": "released",
+          "at": [
+            "booked",
+            "released"
+          ],
+          "emit": [
+            "release",
+            "close"
+          ]
+        },
+        "wait": {
+          "text": "暂时保留，等待人工确认",
+          "to": "=",
+          "at": [
+            "booked"
+          ]
+        },
+        "deny": {
+          "text": "不办理，原状不变",
+          "to": "="
+        }
+      }
+    },
+    "cancel": {
+      "action": "收到取消申请",
+      "question": "允许现在取消吗？",
+      "outcomes": {
+        "release": {
+          "text": "取消并放回名额",
+          "to": "released",
+          "at": [
+            "booked"
+          ],
+          "emit": [
+            "release",
+            "close"
+          ]
+        },
+        "deny": {
+          "text": "不办理，原状不变",
+          "to": "="
+        }
+      }
+    }
+  },
+  "rules": [
+    {
+      "at": "idle",
+      "on": "book",
+      "result": "hold",
+      "source": "P"
+    },
+    {
+      "at": "booked",
+      "on": "use",
+      "result": "enter",
+      "source": "P"
+    }
+  ],
+  "obligations": [
+    {
+      "kind": "reach",
+      "value": "used",
+      "source": "S"
+    }
+  ]
+}

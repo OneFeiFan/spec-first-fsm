@@ -1,0 +1,9 @@
+{
+  "kind": "state",
+  "depth": 2,
+  "target": [
+    "eq",
+    "$phase",
+    "expired"
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "name": "取书凭证与配套借阅卡 · 同一批转交",
+  "version": "1",
+  "scope": {
+    "inside": "甲把书与配套卡的唯一领取资格一并转给乙。两处外部登记可先后生效。只跟踪这一笔、一次中断。保留双方各自领取的记录。窗口内一次保存、一次补送，两个不同资源在全局模型中都可先办理。",
+    "outside": "不推断真实存储性能。登记与现场交付分开、多人多台同时核销、伪造凭据与无限网络延迟不在本模型。领取从恢复之后开始。"
+  },
+  "sources": {
+    "S1": {"kind":"contract","text":"开始时两项领取资格均属甲，尚未保存快照、收到确认或领取。两项可分步转交。补送只重复同笔登记，不得回拨已生效的权利。"},
+    "S2": {"kind":"contract","text":"保存只记录保存当时的持有人，不改变外部事实。两项都到乙后才可返回最终收据。发生一次中断可能丢失存档、丢失收据、收据过期或证据冲突。外部生效不回滚。"},
+    "S3": {"kind":"contract","text":"恢复时只信完整有效的最终收据。没有时暂停领取。主管另行取得独立且可信的最终归属或转交授权，才可结清未完成的一项或确认原资格。未取得新证据可继续等待。"},
+    "S4": {"kind":"contract","text":"任何已发放的书卡组合都必须给两项登记共同指向的人。","requires":["avoid"]},
+    "S5": {"kind":"contract","text":"唯一组合不允许甲、乙都领到。","requires":["avoid"]},
+    "S6": {"kind":"contract","text":"只更新一项或者只有旧存档时，不可自动放行。","requires":["forbid"]},
+    "S7": {"kind":"contract","text":"恢复后尚未领取时，在确能获得独立证据的前提下，有一条能正确完成领取的路径。","requires":["possible"]},
+    "S8": {"kind":"contract","text":"在显式时间假设下，中断后最迟两秒进入待核或可办理状态。等待本身没有承诺时限。","requires":["deadline"]},
+    "S9": {"kind":"contract","text":"转交、补送、快照与中断按任一窗口顺序处理，恢复后要有明确的办理或暂缓结果。","requires":["window"]},
+    "P1": {"kind":"domain","text":"假定中断后立即调度恢复，耗时一到两秒。重送幂等。缺证时的人工判断只有取得独立记录才可发生，已开始转交且获授权时补齐缺项。","assumed":true}
+  },
+  "questions": ["现实中是否留有独立的最终归属和未完成转交的有效授权？"],
+  "context": {},
+  "state": {
+    "stage": ["live","down","hold","ready"],
+    "book": [false,true],
+    "card": [false,true],
+    "save": ["none","A","partial","B"],
+    "receipt": ["none","valid","expired","conflict"],
+    "a": [false,true],
+    "b": [false,true]
+  },
+  "relations": {
+    "R1": {
+      "from": ["S1","S2","S3","P1"],
+      "meaning": "book 与 card 分别记录两项转交是否真的生效，save 是快照，receipt 是独立收据，a 与 b 是领取记录。每个原始组合都保留。reconcile 事件表示主管已取得独立证据并完成所需的补交，单纯等待不改变事实。",
+      "vars": ["stage","book","card","save","receipt","a","b"]
+    }
+  },
+  "initial": {
+    "from": ["S1"],
+    "test": ["and",["and",["not","$book"],["not","$card"]],["and",["not","$a"],["not","$b"]],["eq","$stage","live"],["eq","$save","none"],["eq","$receipt","none"]]
+  },
+  "invariants": {},
+  "operations": {
+    "bookTransfer": [
+      {
+        "id": "DobookTransfer",
+        "from": ["R1","S1"],
+        "decision": "allow",
+        "when": ["eq","$stage","live"],
+        "writes": ["book"],
+        "post": "^book",
+        "effect": "either",
+        "many": false
+      },
+      {"id":"NobookTransfer","from":["R1","S1"],"decision":"deny","when":["not",["eq","$stage","live"]]}
+    ],
+    "cardTransfer": [
+      {
+        "id": "DocardTransfer",
+        "from": ["R1","S1"],
+        "decision": "allow",
+        "when": ["eq","$stage","live"],
+        "writes": ["card"],
+        "post": "^card",
+        "effect": "either",
+        "many": false
+      },
+      {"id":"NocardTransfer","from":["R1","S1"],"decision":"deny","when":["not",["eq","$stage","live"]]}
+    ],
+    "saveCopy": [
+      {
+        "id": "DosaveCopy",
+        "from": ["R1","S2"],
+        "decision": "allow",
+        "when": ["eq","$stage","live"],
+        "writes": ["save"],
+        "post": ["or",["and",["and",["not","$book"],["not","$card"]],["eq","^save","A"]],["and",["not",["or",["and",["not","$book"],["not","$card"]],["and","$book","$card"]]],["eq","^save","partial"]],["and",["and","$book","$card"],["eq","^save","B"]]],
+        "effect": "either",
+        "many": false
+      },
+      {"id":"NosaveCopy","from":["R1","S2"],"decision":"deny","when":["not",["eq","$stage","live"]]}
+    ],
+    "ack": [
+      {
+        "id": "Doack",
+        "from": ["R1","S2"],
+        "decision": "allow",
+        "when": ["and",["eq","$stage","live"],["and","$book","$card"]],
+        "writes": ["receipt"],
+        "post": ["eq","^receipt","valid"],
+        "effect": "either",
+        "many": false
+      },
+      {
+        "id": "Noack",
+        "from": ["R1","S2"],
+        "decision": "deny",
+        "when": ["not",["and",["eq","$stage","live"],["and","$book","$card"]]]
+      }
+    ],
+    "interrupt": [
+      {
+        "id": "Dointerrupt",
+        "from": ["R1","S2"],
+        "decision": "allow",
+        "when": ["eq","$stage","live"],
+        "writes": ["stage","save","receipt"],
+        "post": ["and",["eq","^stage","down"],["or",["eq","^save","$save"],["eq","^save","none"]],["or",["eq","^receipt","none"],["and",["eq","$receipt","valid"],["one_of","^receipt","valid","expired","conflict"]]]],
+        "effect": "change",
+        "many": true
+      },
+      {"id":"Nointerrupt","from":["R1","S2"],"decision":"deny","when":["not",["eq","$stage","live"]]}
+    ],
+    "resume": [
+      {
+        "id": "Doresume",
+        "from": ["R1","S3"],
+        "decision": "allow",
+        "when": ["eq","$stage","down"],
+        "writes": ["stage"],
+        "post": ["or",["and",["eq","$receipt","valid"],["eq","^stage","ready"]],["and",["not",["eq","$receipt","valid"]],["eq","^stage","hold"]]],
+        "effect": "change",
+        "many": false
+      },
+      {"id":"Noresume","from":["R1","S3"],"decision":"deny","when":["not",["eq","$stage","down"]]}
+    ],
+    "wait": [
+      {
+        "id": "Dowait",
+        "from": ["R1","S3"],
+        "decision": "allow",
+        "when": ["eq","$stage","hold"],
+        "writes": [],
+        "post": true,
+        "effect": "same",
+        "many": false
+      },
+      {"id":"Nowait","from":["R1","S3"],"decision":"deny","when":["not",["eq","$stage","hold"]]}
+    ],
+    "reconcile": [
+      {
+        "id": "Doreconcile",
+        "from": ["R1","S3"],
+        "decision": "allow",
+        "when": ["eq","$stage","hold"],
+        "writes": ["stage","book","card"],
+        "post": ["and",["eq","^stage","ready"],["eq","^book",["or","$book","$card"]],["eq","^card",["or","$book","$card"]]],
+        "effect": "change",
+        "many": false
+      },
+      {"id":"Noreconcile","from":["R1","S3"],"decision":"deny","when":["not",["eq","$stage","hold"]]}
+    ],
+    "getA": [
+      {
+        "id": "DogetA",
+        "from": ["R1","S3"],
+        "decision": "allow",
+        "when": ["and",["eq","$stage","ready"],["and",["not","$a"],["not","$b"]],["and",["not","$book"],["not","$card"]]],
+        "writes": ["a"],
+        "post": "^a",
+        "effect": "change",
+        "many": false
+      },
+      {
+        "id": "NogetA",
+        "from": ["R1","S3"],
+        "decision": "deny",
+        "when": ["not",["and",["eq","$stage","ready"],["and",["not","$a"],["not","$b"]],["and",["not","$book"],["not","$card"]]]]
+      }
+    ],
+    "getB": [
+      {
+        "id": "DogetB",
+        "from": ["R1","S3"],
+        "decision": "allow",
+        "when": ["and",["eq","$stage","ready"],["and",["not","$a"],["not","$b"]],["and","$book","$card"]],
+        "writes": ["b"],
+        "post": "^b",
+        "effect": "change",
+        "many": false
+      },
+      {
+        "id": "NogetB",
+        "from": ["R1","S3"],
+        "decision": "deny",
+        "when": ["not",["and",["eq","$stage","ready"],["and",["not","$a"],["not","$b"]],["and","$book","$card"]]]
+      }
+    ]
+  },
+  "goals": {
+    "G1": {
+      "kind": "avoid",
+      "from": ["S4"],
+      "target": ["or",["and","$a",["not",["and",["not","$book"],["not","$card"]]]],["and","$b",["not",["and","$book","$card"]]]]
+    },
+    "G2": {"kind":"avoid","from":["S5"],"target":["and","$a","$b"]},
+    "G3": {
+      "kind": "forbid",
+      "from": ["S6"],
+      "when": ["or",["not",["or",["and",["not","$book"],["not","$card"]],["and","$book","$card"]]],["not",["eq","$receipt","valid"]]],
+      "via": ["resume"],
+      "target": ["eq","$stage","ready"]
+    },
+    "G4": {
+      "kind": "recover",
+      "from": ["S7"],
+      "where": ["and",["or",["eq","$stage","ready"],["eq","$stage","hold"]],["and",["not","$a"],["not","$b"]]],
+      "target": ["or",["and","$a",["and",["not","$book"],["not","$card"]]],["and","$b",["and","$book","$card"]]]
+    },
+    "G5": {
+      "kind": "deadline",
+      "from": ["S8"],
+      "where": ["eq","$stage","down"],
+      "target": ["or",["eq","$stage","ready"],["eq","$stage","hold"]],
+      "limit": 2,
+      "unit": "秒",
+      "control": [],
+      "durations": {
+        "DobookTransfer": [1,1],
+        "DocardTransfer": [1,1],
+        "DosaveCopy": [1,1],
+        "Doack": [1,1],
+        "Dointerrupt": [1,1],
+        "Doresume": [1,2],
+        "Dowait": [1,1],
+        "Doreconcile": [1,1],
+        "DogetA": [1,1],
+        "DogetB": [1,1]
+      }
+    },
+    "G6": {
+      "kind": "window",
+      "from": ["S9"],
+      "where": ["and",["and",["not","$book"],["not","$card"]],["and",["not","$a"],["not","$b"]],["eq","$stage","live"],["eq","$save","none"],["eq","$receipt","none"]],
+      "plans": {
+        "transfer": ["bookTransfer","cardTransfer","ack"],
+        "retry": ["bookTransfer"],
+        "store": ["saveCopy"],
+        "device": ["interrupt","resume"]
+      },
+      "observe": ["book","card","save","receipt","stage"],
+      "always": ["and",["not",["or",["and","$a",["not",["and",["not","$book"],["not","$card"]]]],["and","$b",["not",["and","$book","$card"]]]]],["implies",["eq","$receipt","valid"],["and","$book","$card"]]],
+      "finish": ["or",["and",["eq","$stage","ready"],["and","$book","$card"],["eq","$receipt","valid"]],["and",["eq","$stage","hold"],["not",["eq","$receipt","valid"]]]],
+      "require_accept": false
+    }
+  },
+  "finite_reason": "两项实际生效标志、两份领取标志、四种快照、四类收据、四个办理阶段。两个登记先后顺序在全图开放，七步窗口固定原提交为先书后卡，补送、快照和设备动作可穿插。"
+}

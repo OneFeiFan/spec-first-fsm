@@ -1,0 +1,134 @@
+{
+  "brief": "6d9f0689d701e34c619953a4aea914cf297f44cef587544f73d47fe8bb699375",
+  "review": "04e3d0129c8c5d4d68cbb57474f23e69d9a0ee37bf286778c52e36021ce1b992",
+  "map": {
+    "C2": {
+      "source": "S1",
+      "rows": {
+        "empty.put": "store"
+      },
+      "goals": []
+    },
+    "C3": {
+      "source": "S1",
+      "rows": {
+        "ready.take": "give"
+      },
+      "goals": [
+        "reach.taken"
+      ]
+    },
+    "C4": {
+      "source": "S2",
+      "rows": {
+        "empty.another": "deny",
+        "ready.another": "deny",
+        "taken.another": "deny",
+        "reclaimed.another": "deny"
+      },
+      "goals": []
+    },
+    "C5": {
+      "source": "S2",
+      "rows": {
+        "empty.take": "deny",
+        "empty.family": "deny",
+        "empty.stranger": "deny"
+      },
+      "goals": []
+    },
+    "C7": {
+      "source": "S3",
+      "rows": {
+        "empty.family": "deny",
+        "ready.family": "deny",
+        "taken.family": "deny",
+        "reclaimed.family": "deny",
+        "empty.stranger": "deny",
+        "ready.stranger": "deny",
+        "taken.stranger": "deny",
+        "reclaimed.stranger": "deny",
+        "ready.take": "give"
+      },
+      "goals": []
+    },
+    "C8": {
+      "source": "S3",
+      "rows": {
+        "taken.take": "deny"
+      },
+      "goals": [
+        "once.handover"
+      ]
+    },
+    "C9": {
+      "source": "S3",
+      "rows": {
+        "ready.reclaim": "back"
+      },
+      "goals": [
+        "reach.reclaimed"
+      ]
+    },
+    "C10": {
+      "source": "S3",
+      "rows": {
+        "reclaimed.put": "deny",
+        "reclaimed.take": "deny",
+        "reclaimed.family": "deny",
+        "reclaimed.stranger": "deny",
+        "reclaimed.another": "deny",
+        "reclaimed.reclaim": "deny",
+        "reclaimed.other": "deny"
+      },
+      "goals": []
+    },
+    "C11": {
+      "source": "S4",
+      "rows": {},
+      "goals": []
+    },
+    "C12": {
+      "source": "S4",
+      "rows": {
+        "ready.take": "give",
+        "taken.reclaim": "deny",
+        "ready.reclaim": "back",
+        "reclaimed.take": "deny"
+      },
+      "goals": []
+    },
+    "C13": {
+      "source": "S4",
+      "rows": {
+        "ready.take": "give",
+        "taken.reclaim": "deny",
+        "ready.reclaim": "back",
+        "reclaimed.take": "deny",
+        "taken.take": "deny",
+        "reclaimed.reclaim": "deny"
+      },
+      "goals": [
+        "once.release"
+      ]
+    },
+    "C14": {
+      "source": "S4",
+      "rows": {
+        "empty.other": "deny",
+        "ready.other": "deny",
+        "taken.other": "deny",
+        "reclaimed.other": "deny",
+        "empty.reclaim": "deny",
+        "ready.put": "deny",
+        "taken.put": "deny",
+        "taken.take": "deny",
+        "taken.reclaim": "deny",
+        "reclaimed.put": "deny",
+        "reclaimed.take": "deny",
+        "reclaimed.reclaim": "deny"
+      },
+      "goals": []
+    }
+  }
+}

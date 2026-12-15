@@ -1,0 +1,674 @@
+{
+  "name": "合并办理 · 共享处理时间",
+  "version": "1",
+  "scope": {
+    "inside": "甲乙两名作者各有一份文档，同一位审阅人审两份。审批模块授权，发布模块消费。每个请求原子完成。两件同时到达，一个人一次只能处理一件事，全部直接串行执行，不能插队或空等。",
+    "outside": "撤销、改稿、再次发布、消息延迟。 只计获准办理步骤。"
+  },
+  "sources": {
+    "S1": {
+      "kind": "contract",
+      "text": "甲乙两份均未获批且未发布。只有审阅人可以批准未获批、未发布的文档。批准只标记指定文档。"
+    },
+    "S2": {
+      "kind": "contract",
+      "text": "发布只改变自己的发布标记。作者只能发布自己尚未发布的文档。必须本份有批准。未授予的其他请求拒绝。"
+    },
+    "S3": {
+      "kind": "contract",
+      "text": "单独办理时每份文档均须先获自己的批准。合并办理后，看到的许可和结果应当与单独办理相同。对另一份的操作不能改变这一份。",
+      "requires": [
+        "projection"
+      ]
+    },
+    "S4": {
+      "kind": "contract",
+      "text": "两份文档都要有正常发布的路径。",
+      "requires": [
+        "reach"
+      ]
+    },
+    "S5": {
+      "kind": "contract",
+      "text": "批准每份用 1 秒，发布每份最多 2 秒且至少 1 秒。两份必须在到达后 4 秒内都发布。",
+      "requires": [
+        "deadline"
+      ]
+    }
+  },
+  "questions": [],
+  "state": {
+    "okA": [
+      false,
+      true
+    ],
+    "publishedA": [
+      false,
+      true
+    ],
+    "okB": [
+      false,
+      true
+    ],
+    "publishedB": [
+      false,
+      true
+    ]
+  },
+  "context": {
+    "doc": [
+      "A",
+      "B"
+    ],
+    "actor": [
+      "A",
+      "B",
+      "reviewer"
+    ]
+  },
+  "initial": {
+    "from": [
+      "S1"
+    ],
+    "test": [
+      "and",
+      [
+        "not",
+        "$okA"
+      ],
+      [
+        "not",
+        "$publishedA"
+      ],
+      [
+        "not",
+        "$okB"
+      ],
+      [
+        "not",
+        "$publishedB"
+      ]
+    ]
+  },
+  "relations": {
+    "R1": {
+      "from": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "meaning": "A 和 B 分别为甲、乙。审阅人相同，批准的对象各自记录。",
+      "vars": [
+        "okA",
+        "publishedA",
+        "okB",
+        "publishedB"
+      ]
+    }
+  },
+  "invariants": {},
+  "operations": {
+    "approve": [
+      {
+        "id": "ApproveA",
+        "from": [
+          "S1"
+        ],
+        "decision": "allow",
+        "when": [
+          "and",
+          [
+            "eq",
+            "@doc",
+            "A"
+          ],
+          [
+            "eq",
+            "@actor",
+            "reviewer"
+          ],
+          [
+            "not",
+            "$okA"
+          ],
+          [
+            "not",
+            "$publishedA"
+          ]
+        ],
+        "writes": [
+          "okA"
+        ],
+        "post": "^okA",
+        "effect": "change"
+      },
+      {
+        "id": "ApproveB",
+        "from": [
+          "S1"
+        ],
+        "decision": "allow",
+        "when": [
+          "and",
+          [
+            "eq",
+            "@doc",
+            "B"
+          ],
+          [
+            "eq",
+            "@actor",
+            "reviewer"
+          ],
+          [
+            "not",
+            "$okB"
+          ],
+          [
+            "not",
+            "$publishedB"
+          ]
+        ],
+        "writes": [
+          "okB"
+        ],
+        "post": "^okB",
+        "effect": "change"
+      },
+      {
+        "id": "Dap",
+        "from": [
+          "S2"
+        ],
+        "decision": "deny",
+        "when": [
+          "not",
+          [
+            "or",
+            [
+              "and",
+              [
+                "eq",
+                "@doc",
+                "A"
+              ],
+              [
+                "eq",
+                "@actor",
+                "reviewer"
+              ],
+              [
+                "not",
+                "$okA"
+              ],
+              [
+                "not",
+                "$publishedA"
+              ]
+            ],
+            [
+              "and",
+              [
+                "eq",
+                "@doc",
+                "B"
+              ],
+              [
+                "eq",
+                "@actor",
+                "reviewer"
+              ],
+              [
+                "not",
+                "$okB"
+              ],
+              [
+                "not",
+                "$publishedB"
+              ]
+            ]
+          ]
+        ]
+      }
+    ],
+    "publish": [
+      {
+        "id": "PublishA",
+        "from": [
+          "S2",
+          "R1"
+        ],
+        "decision": "allow",
+        "when": [
+          "and",
+          [
+            "eq",
+            "@doc",
+            "A"
+          ],
+          [
+            "eq",
+            "@actor",
+            "A"
+          ],
+          [
+            "not",
+            "$publishedA"
+          ],
+          "$okA"
+        ],
+        "writes": [
+          "publishedA"
+        ],
+        "post": "^publishedA",
+        "effect": "change"
+      },
+      {
+        "id": "PublishB",
+        "from": [
+          "S2",
+          "R1"
+        ],
+        "decision": "allow",
+        "when": [
+          "and",
+          [
+            "eq",
+            "@doc",
+            "B"
+          ],
+          [
+            "eq",
+            "@actor",
+            "B"
+          ],
+          [
+            "not",
+            "$publishedB"
+          ],
+          "$okB"
+        ],
+        "writes": [
+          "publishedB"
+        ],
+        "post": "^publishedB",
+        "effect": "change"
+      },
+      {
+        "id": "Dpub",
+        "from": [
+          "S2"
+        ],
+        "decision": "deny",
+        "when": [
+          "not",
+          [
+            "or",
+            [
+              "and",
+              [
+                "eq",
+                "@doc",
+                "A"
+              ],
+              [
+                "eq",
+                "@actor",
+                "A"
+              ],
+              [
+                "not",
+                "$publishedA"
+              ],
+              "$okA"
+            ],
+            [
+              "and",
+              [
+                "eq",
+                "@doc",
+                "B"
+              ],
+              [
+                "eq",
+                "@actor",
+                "B"
+              ],
+              [
+                "not",
+                "$publishedB"
+              ],
+              "$okB"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "goals": {
+    "G1": {
+      "from": [
+        "S3"
+      ],
+      "kind": "projection",
+      "local": {
+        "name": "单独一份文档",
+        "version": "1",
+        "scope": {
+          "inside": "作者、他人、审阅人各一，原子操作。",
+          "outside": "其他文档。"
+        },
+        "sources": {
+          "L1": {
+            "kind": "contract",
+            "text": "初始未批准、未发布。审阅人仅可批准尚未批准且未发布的文档。仅作者可在已批准且未发布时发布，其余拒绝。发布必须有自己的批准。",
+            "requires": [
+              "entry"
+            ]
+          }
+        },
+        "state": {
+          "ok": [
+            false,
+            true
+          ],
+          "published": [
+            false,
+            true
+          ]
+        },
+        "context": {
+          "actor": [
+            "owner",
+            "peer",
+            "reviewer"
+          ]
+        },
+        "initial": {
+          "from": [
+            "L1"
+          ],
+          "test": [
+            "and",
+            [
+              "not",
+              "$ok"
+            ],
+            [
+              "not",
+              "$published"
+            ]
+          ]
+        },
+        "invariants": {},
+        "relations": {
+          "LR": {
+            "from": [
+              "L1"
+            ],
+            "meaning": "本份文档单独记录批准与发布。",
+            "vars": [
+              "ok",
+              "published"
+            ]
+          }
+        },
+        "questions": [],
+        "finite_reason": "审批和发布各为布尔值，身份只有三类。",
+        "goals": {
+          "LG": {
+            "from": [
+              "L1"
+            ],
+            "kind": "entry",
+            "where": [
+              "and",
+              "$ok",
+              [
+                "eq",
+                "@actor",
+                "owner"
+              ]
+            ],
+            "via": [
+              "publish"
+            ],
+            "target": "$published"
+          }
+        },
+        "operations": {
+          "approve": [
+            {
+              "id": "LA",
+              "from": [
+                "LR"
+              ],
+              "decision": "allow",
+              "when": [
+                "and",
+                [
+                  "eq",
+                  "@actor",
+                  "reviewer"
+                ],
+                [
+                  "not",
+                  "$ok"
+                ],
+                [
+                  "not",
+                  "$published"
+                ]
+              ],
+              "writes": [
+                "ok"
+              ],
+              "post": "^ok",
+              "effect": "change"
+            },
+            {
+              "id": "LDa",
+              "from": [
+                "L1"
+              ],
+              "decision": "deny",
+              "when": [
+                "not",
+                [
+                  "or",
+                  [
+                    "and",
+                    [
+                      "eq",
+                      "@actor",
+                      "reviewer"
+                    ],
+                    [
+                      "not",
+                      "$ok"
+                    ],
+                    [
+                      "not",
+                      "$published"
+                    ]
+                  ]
+                ]
+              ]
+            }
+          ],
+          "publish": [
+            {
+              "id": "LP",
+              "from": [
+                "LR"
+              ],
+              "decision": "allow",
+              "when": [
+                "and",
+                [
+                  "eq",
+                  "@actor",
+                  "owner"
+                ],
+                "$ok",
+                [
+                  "not",
+                  "$published"
+                ]
+              ],
+              "writes": [
+                "published"
+              ],
+              "post": "^published",
+              "effect": "change"
+            },
+            {
+              "id": "LDp",
+              "from": [
+                "L1"
+              ],
+              "decision": "deny",
+              "when": [
+                "not",
+                [
+                  "or",
+                  [
+                    "and",
+                    [
+                      "eq",
+                      "@actor",
+                      "owner"
+                    ],
+                    "$ok",
+                    [
+                      "not",
+                      "$published"
+                    ]
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "views": {
+        "A": {
+          "select": [
+            "eq",
+            "@doc",
+            "A"
+          ],
+          "state": {
+            "ok": "okA",
+            "published": "publishedA"
+          },
+          "inputs": {
+            "actor": {
+              "field": "actor",
+              "values": [
+                "owner",
+                "peer",
+                "reviewer"
+              ]
+            }
+          },
+          "operations": {
+            "approve": "approve",
+            "publish": "publish"
+          }
+        },
+        "B": {
+          "select": [
+            "eq",
+            "@doc",
+            "B"
+          ],
+          "state": {
+            "ok": "okB",
+            "published": "publishedB"
+          },
+          "inputs": {
+            "actor": {
+              "field": "actor",
+              "values": [
+                "peer",
+                "owner",
+                "reviewer"
+              ]
+            }
+          },
+          "operations": {
+            "approve": "approve",
+            "publish": "publish"
+          }
+        }
+      }
+    },
+    "G2": {
+      "from": [
+        "S4"
+      ],
+      "kind": "reach",
+      "target": [
+        "and",
+        "$publishedA",
+        "$publishedB"
+      ]
+    },
+    "G3": {
+      "from": [
+        "S5"
+      ],
+      "kind": "deadline",
+      "where": [
+        "and",
+        [
+          "not",
+          "$okA"
+        ],
+        [
+          "not",
+          "$publishedA"
+        ],
+        [
+          "not",
+          "$okB"
+        ],
+        [
+          "not",
+          "$publishedB"
+        ]
+      ],
+      "target": [
+        "and",
+        "$publishedA",
+        "$publishedB"
+      ],
+      "limit": 4,
+      "unit": "秒",
+      "durations": {
+        "ApproveA": [
+          1,
+          1
+        ],
+        "ApproveB": [
+          1,
+          1
+        ],
+        "PublishA": [
+          1,
+          2
+        ],
+        "PublishB": [
+          1,
+          2
+        ]
+      },
+      "control": [
+        "doc",
+        "actor"
+      ]
+    }
+  },
+  "finite_reason": "每个文档两个布尔量。完整列举两名作者和同一名审阅人的全部目标与请求。"
+}

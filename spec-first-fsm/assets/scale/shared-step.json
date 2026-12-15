@@ -1,0 +1,152 @@
+{
+  "name": "shared-step",
+  "version": "1",
+  "scope": {
+    "inside": "两个步骤状态和独立的启动许可",
+    "outside": "并发与计时"
+  },
+  "sources": {
+    "S1": {
+      "kind": "contract",
+      "text": "两个任务都未完成，从未解锁开始。允许一次同时完成两件。其余拒绝。必须能做完这两件。",
+      "requires": [
+        "reach"
+      ]
+    }
+  },
+  "relations": {
+    "R1": {
+      "from": [
+        "S1"
+      ],
+      "meaning": "两个任务同一批办理。",
+      "vars": [
+        "a",
+        "b",
+        "ready"
+      ]
+    }
+  },
+  "initial": {
+    "from": [
+      "S1"
+    ],
+    "test": [
+      "and",
+      [
+        "eq",
+        "$a",
+        false
+      ],
+      [
+        "eq",
+        "$b",
+        false
+      ],
+      [
+        "eq",
+        "$ready",
+        false
+      ]
+    ]
+  },
+  "state": {
+    "a": [
+      false,
+      true
+    ],
+    "b": [
+      false,
+      true
+    ],
+    "ready": [
+      false,
+      true
+    ]
+  },
+  "context": {},
+  "invariants": {},
+  "questions": [],
+  "finite_reason": "三个布尔位。",
+  "operations": {
+    "together": [
+      {
+        "id": "yestogether",
+        "from": [
+          "R1"
+        ],
+        "when": [
+          "and",
+          [
+            "not",
+            "$a"
+          ],
+          [
+            "not",
+            "$b"
+          ]
+        ],
+        "writes": [
+          "a",
+          "b"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^a",
+            true
+          ],
+          [
+            "eq",
+            "^b",
+            true
+          ]
+        ]
+      },
+      {
+        "id": "notogether",
+        "from": [
+          "R1"
+        ],
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "not",
+              "$a"
+            ],
+            [
+              "not",
+              "$b"
+            ]
+          ]
+        ],
+        "decision": "deny"
+      }
+    ]
+  },
+  "goals": {
+    "G1": {
+      "kind": "reach",
+      "from": [
+        "S1"
+      ],
+      "target": [
+        "and",
+        [
+          "eq",
+          "$a",
+          true
+        ],
+        [
+          "eq",
+          "$b",
+          true
+        ]
+      ]
+    }
+  }
+}

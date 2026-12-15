@@ -1,0 +1,28 @@
+{
+  "counter": "total",
+  "token": "retried",
+  "basis": "第四版独立教学契约 S1 至 S4。以下附加收尾检查限定在这个例子，不更改原文。",
+  "assumed": false,
+  "protocol": "操作者每步选一条已允许指令，任何允许指令都可能被调度。拒绝、未发出请求和时间流逝不计步。策略只供能控制指令选择的一方。",
+  "objectives": {
+    "reported": {
+      "text": "每个索引至少有一次成功回报。",
+      "accept": [
+        "ok",
+        "first",
+        "settled"
+      ]
+    },
+    "drained": {
+      "text": "所有索引已成功且无尚待收尾的副本。",
+      "accept": [
+        "ok",
+        "settled"
+      ]
+    }
+  },
+  "require": [
+    "strategy",
+    "inevitable"
+  ]
+}

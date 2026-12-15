@@ -1,0 +1,36 @@
+{
+  "export": "default",
+  "setup": [
+    {
+      "call": "enqueue",
+      "args": [
+        "A"
+      ]
+    },
+    {
+      "call": "enqueue",
+      "args": [
+        "B"
+      ]
+    }
+  ],
+  "actions": {
+    "dequeue": {
+      "call": "dequeue",
+      "args": []
+    },
+    "peek": {
+      "call": "peek",
+      "args": []
+    },
+    "clear": {
+      "call": "clear",
+      "args": []
+    }
+  },
+  "observations": {
+    "size": "size",
+    "queue": "@iterable"
+  },
+  "depth": 3
+}

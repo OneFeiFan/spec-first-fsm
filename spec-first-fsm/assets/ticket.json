@@ -1,0 +1,235 @@
+{
+  "name": "工单发送",
+  "version": "1",
+  "scope": {
+    "inside": "单张工单，一次发送为一个原子步骤，可控方式和不可控网络都按次提供。",
+    "outside": "不设时限、公平性、网络概率，不推演未发出请求时的时间流逝或其他外部影响。"
+  },
+  "sources": {
+    "S1": {
+      "kind": "user",
+      "text": "新工单总是处于待处理阶段。"
+    },
+    "S2": {
+      "kind": "user",
+      "text": "只允许在待处理阶段选择自动发送或者人工发送。"
+    },
+    "S3": {
+      "kind": "user",
+      "text": "每次操作我可以选择发送方式，无法控制网络是在线还是离线，网络可能每次都不同。"
+    },
+    "S4": {
+      "kind": "user",
+      "text": "自动发送在线会完成，离线原地等待。"
+    },
+    "S5": {
+      "kind": "user",
+      "text": "人工发送总能完成。"
+    },
+    "S6": {
+      "kind": "user",
+      "text": "完成后请求都要拒绝。",
+      "requires": [
+        "forbid"
+      ]
+    },
+    "S7": {
+      "kind": "user",
+      "text": "我的业务要求是能选到一种策略，保证工单完成。",
+      "requires": [
+        "strategy"
+      ]
+    }
+  },
+  "relations": {
+    "R1": {
+      "from": [
+        "S1",
+        "S2",
+        "S6"
+      ],
+      "meaning": "单个工单始终有唯一阶段，只有待处理时可发送。",
+      "vars": [
+        "phase"
+      ]
+    }
+  },
+  "state": {
+    "phase": [
+      "pending",
+      "done"
+    ]
+  },
+  "context": {
+    "method": [
+      "auto",
+      "manual"
+    ],
+    "network": [
+      "online",
+      "offline"
+    ]
+  },
+  "initial": {
+    "from": [
+      "S1"
+    ],
+    "test": [
+      "eq",
+      "$phase",
+      "pending"
+    ]
+  },
+  "invariants": {},
+  "operations": {
+    "send": [
+      {
+        "id": "A1",
+        "from": [
+          "R1",
+          "S3",
+          "S4"
+        ],
+        "when": [
+          "and",
+          [
+            "eq",
+            "$phase",
+            "pending"
+          ],
+          [
+            "eq",
+            "@method",
+            "auto"
+          ],
+          [
+            "eq",
+            "@network",
+            "online"
+          ]
+        ],
+        "decision": "allow",
+        "writes": [
+          "phase"
+        ],
+        "post": [
+          "eq",
+          "^phase",
+          "done"
+        ]
+      },
+      {
+        "id": "A2",
+        "from": [
+          "R1",
+          "S3",
+          "S4"
+        ],
+        "when": [
+          "and",
+          [
+            "eq",
+            "$phase",
+            "pending"
+          ],
+          [
+            "eq",
+            "@method",
+            "auto"
+          ],
+          [
+            "eq",
+            "@network",
+            "offline"
+          ]
+        ],
+        "decision": "allow",
+        "writes": [],
+        "post": true,
+        "effect": "same"
+      },
+      {
+        "id": "A3",
+        "from": [
+          "R1",
+          "S3",
+          "S5"
+        ],
+        "when": [
+          "and",
+          [
+            "eq",
+            "$phase",
+            "pending"
+          ],
+          [
+            "eq",
+            "@method",
+            "manual"
+          ]
+        ],
+        "decision": "allow",
+        "writes": [
+          "phase"
+        ],
+        "post": [
+          "eq",
+          "^phase",
+          "done"
+        ]
+      },
+      {
+        "id": "D1",
+        "from": [
+          "S6"
+        ],
+        "when": [
+          "eq",
+          "$phase",
+          "done"
+        ],
+        "decision": "deny"
+      }
+    ]
+  },
+  "goals": {
+    "G1": {
+      "kind": "progress",
+      "from": [
+        "S7",
+        "S3"
+      ],
+      "where": [
+        "eq",
+        "$phase",
+        "pending"
+      ],
+      "target": [
+        "eq",
+        "$phase",
+        "done"
+      ],
+      "require": "strategy",
+      "control": [
+        "method"
+      ]
+    },
+    "G2": {
+      "kind": "forbid",
+      "from": [
+        "S6"
+      ],
+      "when": [
+        "eq",
+        "$phase",
+        "done"
+      ],
+      "via": [
+        "send"
+      ],
+      "target": true
+    }
+  },
+  "questions": [],
+  "finite_reason": "阶段唯一由单枚举保证，无额外状态不变量。在给定流程内列全待处理和完成两阶段，以及两种方式、两种网络的全部组合。"
+}

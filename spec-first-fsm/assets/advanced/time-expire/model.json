@@ -1,0 +1,268 @@
+{
+  "name": "五秒交付 · 超时也是结论",
+  "version": "1",
+  "scope": {
+    "inside": "一份已发起的交付，时间从初态算起。每步立即选一个已允许请求，串行、无间隙。每个时长区间内的整数秒和每个结果可以自由组合，含两个端点。",
+    "outside": "真实网络、排队、人手不足、指令间的停顿。不假设重试会成功。"
+  },
+  "sources": {
+    "S1": {
+      "kind": "contract",
+      "text": "初始为待处理。操作者能选择允许的方式，不能选择结果或耗时。待处理时也可人工送达，耗时 4 至 5 秒。终态无后续操作，不适用的操作全部拒绝。"
+    },
+    "S2": {
+      "kind": "contract",
+      "text": "首次自动发送恰好耗时 2 秒，结果是送达或转入最后一次自动处理。最后一次恰好耗时 3 秒，结果可能为送达或者超时关闭。"
+    },
+    "S3": {
+      "kind": "contract",
+      "text": "每条允许执行都必须在发起后 5 秒内实际送达，含第 5 秒。",
+      "requires": [
+        "deadline"
+      ]
+    },
+    "S4": {
+      "kind": "contract",
+      "text": "另外独立要求每条执行必须在 5 秒内得到送达或超时关闭的明确结论。",
+      "requires": [
+        "deadline"
+      ]
+    }
+  },
+  "questions": [],
+  "state": {
+    "phase": [
+      "pending",
+      "done",
+      "last",
+      "expired"
+    ]
+  },
+  "context": {},
+  "initial": {
+    "from": [
+      "S1"
+    ],
+    "test": [
+      "eq",
+      "$phase",
+      "pending"
+    ]
+  },
+  "invariants": {},
+  "relations": {
+    "R1": {
+      "from": [
+        "S1",
+        "S2"
+      ],
+      "meaning": "每个阶段唯一，时间外部累计，从进入待处理起计算。",
+      "vars": [
+        "phase"
+      ]
+    }
+  },
+  "finite_reason": "单笔，列全等待、最后处理和合同承认的各终态。",
+  "operations": {
+    "send": [
+      {
+        "id": "Asend",
+        "from": [
+          "S2",
+          "R1"
+        ],
+        "decision": "allow",
+        "when": [
+          "eq",
+          "$phase",
+          "pending"
+        ],
+        "writes": [
+          "phase"
+        ],
+        "post": [
+          "one_of",
+          "^phase",
+          "done",
+          "last"
+        ],
+        "effect": "change",
+        "many": true
+      },
+      {
+        "id": "Dsend",
+        "from": [
+          "S1"
+        ],
+        "decision": "deny",
+        "when": [
+          "not",
+          [
+            "or",
+            [
+              "eq",
+              "$phase",
+              "pending"
+            ]
+          ]
+        ]
+      }
+    ],
+    "manual": [
+      {
+        "id": "Amanual",
+        "from": [
+          "S1",
+          "R1"
+        ],
+        "decision": "allow",
+        "when": [
+          "eq",
+          "$phase",
+          "pending"
+        ],
+        "writes": [
+          "phase"
+        ],
+        "post": [
+          "one_of",
+          "^phase",
+          "done"
+        ],
+        "effect": "change",
+        "many": false
+      },
+      {
+        "id": "Dmanual",
+        "from": [
+          "S1"
+        ],
+        "decision": "deny",
+        "when": [
+          "not",
+          [
+            "or",
+            [
+              "eq",
+              "$phase",
+              "pending"
+            ]
+          ]
+        ]
+      }
+    ],
+    "resolve": [
+      {
+        "id": "Aresolve",
+        "from": [
+          "S2",
+          "R1"
+        ],
+        "decision": "allow",
+        "when": [
+          "eq",
+          "$phase",
+          "last"
+        ],
+        "writes": [
+          "phase"
+        ],
+        "post": [
+          "one_of",
+          "^phase",
+          "done",
+          "expired"
+        ],
+        "effect": "change",
+        "many": true
+      },
+      {
+        "id": "Dresolve",
+        "from": [
+          "S1"
+        ],
+        "decision": "deny",
+        "when": [
+          "not",
+          [
+            "or",
+            [
+              "eq",
+              "$phase",
+              "last"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "goals": {
+    "G1": {
+      "from": [
+        "S3"
+      ],
+      "kind": "deadline",
+      "where": [
+        "eq",
+        "$phase",
+        "pending"
+      ],
+      "target": [
+        "one_of",
+        "$phase",
+        "done"
+      ],
+      "limit": 5,
+      "unit": "秒",
+      "durations": {
+        "Asend": [
+          2,
+          2
+        ],
+        "Amanual": [
+          4,
+          5
+        ],
+        "Aresolve": [
+          3,
+          3
+        ]
+      },
+      "control": []
+    },
+    "G2": {
+      "from": [
+        "S4"
+      ],
+      "kind": "deadline",
+      "where": [
+        "eq",
+        "$phase",
+        "pending"
+      ],
+      "target": [
+        "one_of",
+        "$phase",
+        "done",
+        "expired"
+      ],
+      "limit": 5,
+      "unit": "秒",
+      "durations": {
+        "Asend": [
+          2,
+          2
+        ],
+        "Amanual": [
+          4,
+          5
+        ],
+        "Aresolve": [
+          3,
+          3
+        ]
+      },
+      "control": []
+    }
+  }
+}

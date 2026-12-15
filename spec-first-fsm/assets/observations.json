@@ -1,0 +1,103 @@
+{
+  "revision": "独立演示 · 静态阅读 8 行假想实现，未执行示例或项目",
+  "observations": [
+    {
+      "op": "submit",
+      "context": {
+        "role": "author"
+      },
+      "before": {
+        "phase": "draft",
+        "pending": false
+      },
+      "decision": "accept",
+      "after": {
+        "phase": "review",
+        "pending": true
+      },
+      "evidence": "observed-source.txt 第 2–3 行"
+    },
+    {
+      "op": "archive",
+      "context": {
+        "role": "author"
+      },
+      "before": {
+        "phase": "review",
+        "pending": true
+      },
+      "decision": "accept",
+      "after": {
+        "phase": "archived",
+        "pending": false
+      },
+      "evidence": "observed-source.txt 第 4–5 行"
+    },
+    {
+      "op": "withdraw",
+      "context": {
+        "role": "author"
+      },
+      "before": {
+        "phase": "review",
+        "pending": true
+      },
+      "decision": "accept",
+      "after": {
+        "phase": "published",
+        "pending": false
+      },
+      "evidence": "observed-source.txt 第 6–7 行"
+    },
+    {
+      "op": "publish",
+      "context": {
+        "role": "reviewer"
+      },
+      "before": {
+        "phase": "review",
+        "pending": true
+      },
+      "decision": "reject",
+      "after": {
+        "phase": "review",
+        "pending": true
+      },
+      "evidence": "observed-source.txt 第 2–8 行"
+    },
+    {
+      "op": "archive",
+      "context": {
+        "role": "guest"
+      },
+      "before": {
+        "phase": "draft",
+        "pending": false
+      },
+      "decision": "reject",
+      "after": {
+        "phase": "draft",
+        "pending": false
+      },
+      "evidence": "observed-source.txt 第 4–8 行"
+    }
+  ],
+  "traces": [
+    {
+      "id": "提交后违规归档",
+      "start": "initial",
+      "steps": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "故意拼接两条单独吻合的观察",
+      "start": "initial",
+      "steps": [
+        1,
+        5
+      ]
+    }
+  ]
+}

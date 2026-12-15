@@ -1,0 +1,231 @@
+{
+  "version": "1",
+  "questions": [],
+  "context": {},
+  "goals": {
+    "G1": {
+      "from": ["S1"],
+      "kind": "avoid",
+      "target": [
+        "and",
+        ["eq", "$A", "won"],
+        ["eq", "$B", "won"]
+      ]
+    },
+    "G2": {
+      "from": ["S2", "S4"],
+      "kind": "serial",
+      "where": [
+        "and",
+        "$stock",
+        ["eq", "$A", "idle"],
+        ["eq", "$B", "idle"]
+      ],
+      "plans": {
+        "A": ["readA", "commitA"],
+        "B": ["readB", "commitB"]
+      },
+      "observe": ["stock", "A", "B"]
+    }
+  },
+  "operations": {
+    "readA": [
+      {
+        "id": "A1",
+        "from": ["S2"],
+        "when": ["eq", "$A", "idle"],
+        "decision": "allow",
+        "writes": ["A"],
+        "post": [
+          "or",
+          [
+            "and",
+            "$stock",
+            ["eq", "^A", "seen"]
+          ],
+          [
+            "and",
+            ["not", "$stock"],
+            ["eq", "^A", "empty"]
+          ]
+        ]
+      },
+      {
+        "id": "D1",
+        "from": ["S2", "S4"],
+        "when": [
+          "not",
+          ["eq", "$A", "idle"]
+        ],
+        "decision": "deny"
+      }
+    ],
+    "commitA": [
+      {
+        "id": "A2",
+        "from": ["S3", "R1"],
+        "when": ["one_of", "$A", "seen", "empty"],
+        "decision": "allow",
+        "writes": ["A", "stock"],
+        "post": [
+          "or",
+          [
+            "and",
+            ["eq", "$A", "seen"],
+            ["eq", "^A", "won"],
+            ["not", "^stock"]
+          ],
+          [
+            "and",
+            [
+              "not",
+              ["eq", "$A", "seen"]
+            ],
+            ["eq", "^A", "lost"],
+            ["eq", "^stock", "$stock"]
+          ]
+        ]
+      },
+      {
+        "id": "D2",
+        "from": ["S3", "S4"],
+        "when": [
+          "not",
+          ["one_of", "$A", "seen", "empty"]
+        ],
+        "decision": "deny"
+      }
+    ],
+    "readB": [
+      {
+        "id": "A3",
+        "from": ["S2"],
+        "when": ["eq", "$B", "idle"],
+        "decision": "allow",
+        "writes": ["B"],
+        "post": [
+          "or",
+          [
+            "and",
+            "$stock",
+            ["eq", "^B", "seen"]
+          ],
+          [
+            "and",
+            ["not", "$stock"],
+            ["eq", "^B", "empty"]
+          ]
+        ]
+      },
+      {
+        "id": "D3",
+        "from": ["S2", "S4"],
+        "when": [
+          "not",
+          ["eq", "$B", "idle"]
+        ],
+        "decision": "deny"
+      }
+    ],
+    "commitB": [
+      {
+        "id": "A4",
+        "from": ["S3", "R1"],
+        "when": ["one_of", "$B", "seen", "empty"],
+        "decision": "allow",
+        "writes": ["B", "stock"],
+        "post": [
+          "or",
+          [
+            "and",
+            ["eq", "$B", "seen"],
+            ["eq", "^B", "won"],
+            ["not", "^stock"]
+          ],
+          [
+            "and",
+            [
+              "not",
+              ["eq", "$B", "seen"]
+            ],
+            ["eq", "^B", "lost"],
+            ["eq", "^stock", "$stock"]
+          ]
+        ]
+      },
+      {
+        "id": "D4",
+        "from": ["S3", "S4"],
+        "when": [
+          "not",
+          ["one_of", "$B", "seen", "empty"]
+        ],
+        "decision": "deny"
+      }
+    ]
+  },
+  "name": "最后一份库存 · 只依赖早先的查看",
+  "scope": {
+    "inside": "同一份库存，甲乙各发起一次领取。查看和交付分别是原子步骤，允许交错。",
+    "outside": "没有取消、崩溃或其他客户端。内部查看的临时结果对外不可见。"
+  },
+  "sources": {
+    "S1": {
+      "kind": "product",
+      "text": "库存初始只有一份。甲和乙各自最多领取一次，不能同时领到。",
+      "requires": ["avoid"]
+    },
+    "S2": {
+      "kind": "product",
+      "text": "每人先查看一次，暂存当时有没有库存，再提交一次。内部查看只产生个人临时记录。"
+    },
+    "S3": {
+      "kind": "product",
+      "text": "先前看到有库存的人，提交时直接取走并把库存置空。先前看到没有库存的人报告未领到。"
+    },
+    "S4": {
+      "kind": "contract",
+      "text": "查和交付可交错。对外只看每个人最后是否领到及最终库存，结果必须等价于以某种顺序先后完成。其他请求拒绝。",
+      "requires": ["serial"]
+    }
+  },
+  "relations": {
+    "R1": {
+      "from": ["S1", "S2"],
+      "meaning": "两份独立进度共享同一库存。一旦有人领取成功，库存即为空。",
+      "vars": ["stock", "A", "B"]
+    }
+  },
+  "state": {
+    "stock": [
+      false,
+      true
+    ],
+    "A": ["idle", "seen", "empty", "won", "lost"],
+    "B": ["idle", "seen", "empty", "won", "lost"]
+  },
+  "initial": {
+    "from": ["S1", "S2"],
+    "test": [
+      "and",
+      "$stock",
+      ["eq", "$A", "idle"],
+      ["eq", "$B", "idle"]
+    ]
+  },
+  "invariants": {
+    "I1": {
+      "from": ["R1"],
+      "test": [
+        "iff",
+        ["not", "$stock"],
+        [
+          "or",
+          ["eq", "$A", "won"],
+          ["eq", "$B", "won"]
+        ]
+      ]
+    }
+  },
+  "finite_reason": "只含甲乙两人、一个库存位、每人一次查看与提交。每人一个进度枚举。"
+}

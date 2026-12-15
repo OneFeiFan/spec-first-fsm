@@ -1,0 +1,133 @@
+{
+  "name": "一篇稿件",
+  "version": "1",
+  "inside": "同一份内容可以修改、批准和发布。每次按当前版本判断。",
+  "outside": "多人同时编辑、定时发布和撤回未展开。",
+  "initial": "draft",
+  "states": {
+    "draft": "待审核",
+    "fresh": "当前版已经获批",
+    "stale": "旧版曾获批，正文已经改了",
+    "live": "当前版已经发布"
+  },
+  "effects": {
+    "send": "向读者发送一份通知"
+  },
+  "sources": {
+    "S": {
+      "kind": "contract",
+      "text": "稿件经审核后可以发布。"
+    },
+    "P": {
+      "kind": "proposal",
+      "text": "允许在批准后改稿，是否保留批准、能否发布改过的版本待决定。"
+    }
+  },
+  "events": {
+    "approve": {
+      "action": "审核人批准当前版本",
+      "question": "能批准吗？",
+      "outcomes": {
+        "accept": {
+          "text": "记录批准",
+          "to": "fresh",
+          "at": [
+            "draft",
+            "stale"
+          ]
+        },
+        "deny": {
+          "text": "不办理，原状不变",
+          "to": "="
+        }
+      }
+    },
+    "edit": {
+      "action": "作者改了正文",
+      "question": "原来的批准应怎样处理？",
+      "outcomes": {
+        "reset": {
+          "text": "退回待审核",
+          "to": "draft",
+          "at": [
+            "fresh"
+          ]
+        },
+        "mark": {
+          "text": "保留历史并标明正文已改",
+          "to": "stale",
+          "at": [
+            "fresh"
+          ]
+        },
+        "revise": {
+          "text": "仍然待审核",
+          "to": "=",
+          "at": [
+            "draft"
+          ]
+        },
+        "deny": {
+          "text": "不办理，原状不变",
+          "to": "="
+        }
+      }
+    },
+    "publish": {
+      "action": "编辑请求发布",
+      "question": "这次发布请求怎样处理？",
+      "outcomes": {
+        "send": {
+          "text": "立即发布并通知读者",
+          "to": "live",
+          "at": [
+            "fresh",
+            "stale",
+            "live"
+          ],
+          "emit": [
+            "send"
+          ]
+        },
+        "ack": {
+          "text": "显示已发布，不再发通知",
+          "to": "=",
+          "at": [
+            "live"
+          ]
+        },
+        "deny": {
+          "text": "不办理，原状不变",
+          "to": "="
+        }
+      }
+    }
+  },
+  "rules": [
+    {
+      "at": "draft",
+      "on": "approve",
+      "result": "accept",
+      "source": "P"
+    },
+    {
+      "at": "fresh",
+      "on": "publish",
+      "result": "send",
+      "source": "P"
+    },
+    {
+      "at": "draft",
+      "on": "edit",
+      "result": "revise",
+      "source": "P"
+    }
+  ],
+  "obligations": [
+    {
+      "kind": "reach",
+      "value": "live",
+      "source": "S"
+    }
+  ]
+}

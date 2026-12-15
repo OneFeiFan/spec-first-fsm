@@ -1,0 +1,13 @@
+{
+  "cumulative": {
+    "verdict": "SAT",
+    "length": 2,
+    "operations": [
+      "convert",
+      "revoke"
+    ]
+  },
+  "net": {
+    "verdict": "UNSAT"
+  }
+}

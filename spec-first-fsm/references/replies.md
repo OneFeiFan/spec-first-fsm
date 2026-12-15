@@ -1,0 +1,71 @@
+# 连续的中文自由答复如何处理
+
+有原问题和用户自然回答时，由助手负责语义拆解。脚本整理原话、标记时间和改口线索，检查引用、版本与部分重复。不要把用户没答过的选项、不确定的猜测或外人的话写成承诺。
+
+## 首问怎样选
+
+先让一句话中的名词落到具体对象。用户口中的一单会拆成几份，一份按次数还是日历计，谁的许可对哪一版有效？先确认会改变一大片后续答案的前提。别把取用写成配送，把习惯叫法当成时间单位，或用尚未出现的流程逼用户二选一。
+
+核对原先的安排、剩余额度和到期日能否独立变化。试着只撤销部分、撤回后重新做同一件事、两人拿不同版本同时操作、恢复到过期的版本。提醒要分别核对接收人、起算点、重置条件、收到回复但仍未同意的情形。只保留能说出两种不同后果的真分歧。相同决定影响很多步骤时，合成一个能看懂的场景，先问这一个。
+
+## 留下下一轮可继续用的材料
+
+原材料是一份 JSON。id 标记业务，opening 是原始首句。turns 按轮次存 id、question、reply。首句来源编号固定为 opening。先从原话找有业务后果的分歧。每步只展示最重要的一题，不直接发问题总表。
+
+```powershell
+python -I -B -X utf8 scripts/reply_review.py raw.json --through 0 --out opening
+python -I -B -X utf8 scripts/reply_review.py raw.json --through 0 --annotate first.json --out first
+python -I -B -X utf8 scripts/reply_review.py raw.json --annotate all.json --prev first --out last
+```
+
+不写 --through 表示读到最后一条。first.json 和 all.json 的格式如下。questions 可以为空。一个回答里的多个独立决定分开记录，不可将整段改口一并覆盖。接续时 claims 列表在原有条目后追加，questions 是根据目前仍有效的信息重新筛选的问题。
+
+```json
+{
+ "claims":[
+  {"id":"A","turn":"opening","quote":"可以预约","topic":"access","kind":"stated","statement":"允许提出预约"},
+  {"id":"B","turn":"01.1","quote":"可能要等一下","topic":"wait","kind":"uncertain","statement":"是否保留资格还未定"}
+ ],
+ "questions":[
+  {"topic":"wait","refs":["A","B"],"change":"假如只剩最后一个位置，申请还没办完，别人也来申请。","question":"要先留给第一位吗？","options":["先留给第一位","先办完的人取得位置"],"impact":"决定申请时是否先占名额"}
+ ]
+}
+```
+
+- quote 必须连续、逐字来自对应回复。问题只能用来解释答复，不能假扮用户的话。跨句支撑用 also 数组追加 turn 和 quote。可据一个短回答结合原问题解释原意。时间点、单位、区间端点、谁能用、例外、撤销范围和后果要分开核实。
+- stated 明确陈述，outside 明确排除，uncertain 犹豫或缺依据，reported 转述，proposal 助手补出的待审假说，defer 明确暂缓，context 只记背景或不新增含义的重复。不能用 context 隐藏约束。原话再明确也不自动批准整份规范。
+- topic 是稳定的决定编号。明确改口在相同 topic 下加新的 stated，replaces 数组只列被替代的当前声明 id。仅撤销用 withdraw 加 replaces，不推断撤回就同意相反做法。已确认的主规则有局部例外时分清范围，未被撤回的部分保留。仍冲突的两句话用相同 topic 同时保留并确认。转述或未确定表达不能覆盖确定的前提。暂缓的事不立刻再问。
+- 主动变换操作人、入口、数量、时间边界、失败和操作先后。对照两种仍有依据的实际后果。仅在影响开发且原文仍无法决定时追问，按损失和依赖排序，别把已知事实反问一遍。回答已有明确口径时不要因提问模板强行制造争议。
+- review.json 内含原始输入、有效项、替代关系、出处及未决。next.md 只显示首问。负担记录区分输入里的历史问答、助手提出的问题和实际人类回复。未经现场回答的项目保持空值。
+
+### 查看一份完整样例
+
+[取书柜演练](../assets/replies/raw.json)把三轮原话作为一批输入，另附[注释](../assets/replies/annotations.json)和[映射](../assets/replies/links.json)。真实逐轮使用时，每轮都传 --prev，不能只截取最后一问。
+
+```powershell
+$example = "assets/replies"
+python -I -B -X utf8 scripts/reply_review.py "$example/raw.json" --annotate "$example/annotations.json" --out answers
+python -I -B -X utf8 scripts/discover.py "$example/brief.json" --replies answers/review.json --bindings "$example/links.json" --out inspect-book
+```
+
+先看 inspect-book/review.md。家人原可代取，后来明确改成仅本人可取。交接须能找到原决定、替代者和拒绝家人代取的具体请求。此处停在审阅页。
+
+“只推这一单”这样的正向范围记为 scope，在 inside 逐字保留，不能放到“不覆盖”下面。scope 与 outside 都不直接授权行为。覆盖每个可达请求，显式列出相应原话和被排除的入口。只给一个允许结果不能支撑“只允许”之类的承诺。还要给出拒绝、不同处理或禁止、限次目标。词语提示只能发现一部分情况，尤其要人工检查是否漏列了违规身份。
+
+### 上轮的问题去哪了
+
+接续时，原主题仍有疑问就在 questions 保留。改名、合并、得到明确答案或用户要求暂缓时，在新注释的 followup 标明去向。不得把用户改谈别的事当成已经回答。以下是两种去向的格式，编号按本轮实际记录替换。
+
+```json
+{"followup":{"原有期限":{"to":"跨日取时","reason":"日期明确，但整点按哪边时间还不清楚"},"通知次数":{"claims":["C"],"reason":"本轮已明确同一笔只发一回"}}}
+```
+
+pending 集中列出未决声明、追问、重合主题、未引用片段和疑似不确定的定论。兼容的补充可用 `"compatible":{"时限":{"refs":["A","B"],"reason":"A 说明时间单位，B 说明从哪一刻开始"}}` 明示理由，须人工核实，并覆盖当前该主题的所有编号。矛盾保留，不可强行解释为互补。原话含多种含义时分段引述，避免把暂缓同已经决定的部分混在一起。误解或改口在新一轮用替代关系改正，不能直接覆盖原声明。无法定案时先按多个候选推演。
+
+只在需要评估问答负担时运行 `reply_cost.py log.json counts.json`。log 填 source 和 turns，每轮列 id、origin、prompt、decisions 与 reply。decisions 填实际需决定的事项数，未收到回答时 reply 为 null。live 为这次真人问答，historical 为以往明确配对的问答，replay 为回放，preview 为尚未发出的预览。脚本只核对相同措辞，是否换个说法重问仍须审阅。
+
+### 从原话到交接
+
+使用 `python -I -B -X utf8 scripts/reply_binding.py draft.json last/review.json links.json` 生成空白映射。逐条填写 map 中的 source、rows、goals。source 指向需求里含连续原话的 user 或 contract 来源。rows 填可达的“阶段.动作”和确定结果，含拒绝。goals 填对应的证明目标，例如 `["reach.live","once.send"]`。禁止把无直接关系的目标硬挂到所有回答上。只涉及一格的要求可留空目标数组，但整个范围至少需要一个已关联的证明目标。明确排除的内容须在 outside 逐字写出，行为和目标留空。仅作背景的陈述不得授权。
+
+首次进入推演时在 discover.py 的 brief 文件后加 `--replies last/review.json --bindings links.json`。有旧策略意见时一并加 `--carry 旧目录/session.json` 并原样保留未决回复。后续回答选项用 --prev。原话有补充时先追加注释，再以新版本文档、新映射和 --revision-of 指向上一轮，不沿用批准。看 review.md 核实原文与后果，阻塞时先处理原话。明确采纳后按 discovery.md 交接，tasks.json 的 claims 对应原话，任务带有可执行前缀、责任模块和核对项。语义、原话的真实性和采纳权限仍由经手人核实。

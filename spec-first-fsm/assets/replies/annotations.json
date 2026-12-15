@@ -1,0 +1,126 @@
+{
+  "claims": [
+    {
+      "id": "C1",
+      "turn": "opening",
+      "quote": "社区图书角的取书柜",
+      "topic": "place",
+      "kind": "context",
+      "statement": "场景是社区图书角的取书柜。"
+    },
+    {
+      "id": "C2",
+      "turn": "opening",
+      "quote": "管理员把预约书放好",
+      "topic": "put",
+      "kind": "stated",
+      "statement": "管理员能把预约书放入柜内。"
+    },
+    {
+      "id": "C3",
+      "turn": "opening",
+      "quote": "读者能来取",
+      "topic": "collect",
+      "kind": "stated",
+      "statement": "书放好后读者有一条取到书的路径。",
+      "also": [
+        {
+          "turn": "opening",
+          "quote": "管理员把预约书放好"
+        }
+      ]
+    },
+    {
+      "turn": "T1",
+      "kind": "stated",
+      "id": "C4",
+      "quote": "柜里只放这一单",
+      "topic": "order",
+      "statement": "本柜只承载当前这一单。"
+    },
+    {
+      "turn": "T1",
+      "kind": "stated",
+      "id": "C5",
+      "quote": "放好前取不了",
+      "topic": "before",
+      "statement": "书放好之前，本人和家人都取不到。"
+    },
+    {
+      "turn": "T1",
+      "kind": "stated",
+      "id": "C6",
+      "quote": "取书码能让家里人用",
+      "topic": "who",
+      "statement": "允许家人凭本单取书码代取。"
+    },
+    {
+      "turn": "T2",
+      "kind": "stated",
+      "id": "C7",
+      "quote": "不对，家里人不行，只给本人",
+      "topic": "who",
+      "statement": "只有本人可取，家人即使持码也不能代领。",
+      "replaces": [
+        "C6"
+      ]
+    },
+    {
+      "turn": "T2",
+      "kind": "stated",
+      "id": "C8",
+      "quote": "取过一次就不能再取",
+      "topic": "retry",
+      "statement": "本人取过一次后不再交书。"
+    },
+    {
+      "turn": "T2",
+      "kind": "stated",
+      "id": "C9",
+      "quote": "没取前管理员能收回",
+      "topic": "return",
+      "statement": "管理员在书已放好、尚未取走时可以收回。"
+    },
+    {
+      "turn": "T2",
+      "kind": "stated",
+      "id": "C10",
+      "quote": "收回就结束",
+      "topic": "terminal",
+      "statement": "管理员一旦收回，本单不能再办。"
+    },
+    {
+      "turn": "T3",
+      "kind": "scope",
+      "id": "C11",
+      "quote": "只推这一单",
+      "topic": "scope",
+      "statement": "本次只推这一单。"
+    },
+    {
+      "turn": "T3",
+      "kind": "stated",
+      "id": "C12",
+      "quote": "读者取到和管理员收回按柜机先记下的办",
+      "topic": "race",
+      "statement": "取书与收回冲突时，柜机先记下的成功，后记下的不办理。"
+    },
+    {
+      "turn": "T3",
+      "kind": "stated",
+      "id": "C13",
+      "quote": "不能把同一册书交两次",
+      "topic": "single",
+      "statement": "同一册书从柜中交出至多一次，含交给本人或交回管理员。"
+    },
+    {
+      "turn": "T3",
+      "kind": "stated",
+      "id": "C14",
+      "quote": "别的都不办理",
+      "topic": "else",
+      "statement": "本单只办理已授权的放书、本人取走和管理员收回，其余请求均拒绝。"
+    }
+  ],
+  "questions": []
+}

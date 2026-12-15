@@ -1,0 +1,211 @@
+{
+  "name": "单份文档的审阅与归档",
+  "version": "2",
+  "scope": {
+    "inside": "一份文档，一次操作原子完成。审阅单只记录有无。每次操作都重新选择身份。",
+    "outside": "多人同时操作、定时处理、通知、审批人选择和持久化。"
+  },
+  "sources": {
+    "S1": {
+      "kind": "product",
+      "text": "初始文档是草稿。阶段只有草稿、审阅中、已发布、已归档。存在未结审阅单当且仅当文档处于审阅中。"
+    },
+    "S2": {
+      "kind": "product",
+      "text": "作者能提交草稿进入审阅，也能把审阅中的文档撤回为草稿。"
+    },
+    "S3": {
+      "kind": "product",
+      "text": "只有审阅人能把审阅中的文档发布。所有发布都必须经过这一步。",
+      "requires": ["entry"]
+    },
+    "S4": {
+      "kind": "product",
+      "text": "作者只能归档草稿或已发布的文档，归档后不能再操作。",
+      "requires": ["forbid"]
+    },
+    "S5": {
+      "kind": "contract",
+      "text": "角色为作者、审阅人或访客。只有上述四种操作，所有没有被明确授权的请求均拒绝，且文档和审阅单不变。"
+    },
+    "S6": {
+      "kind": "user",
+      "text": "必须能从起点完成归档，也必须能从任意可达的审阅状态撤回到草稿。",
+      "requires": ["reach", "possible"]
+    }
+  },
+  "relations": {
+    "R1": {
+      "from": ["S1"],
+      "meaning": "文档阶段与未结审阅单是一一对应的状态条件。",
+      "vars": ["phase", "pending"]
+    }
+  },
+  "state": {
+    "phase": ["draft", "review", "published", "archived"],
+    "pending": [
+      false,
+      true
+    ]
+  },
+  "context": {
+    "role": ["author", "reviewer", "guest"]
+  },
+  "small": {
+    "context": {
+      "role": ["author", "reviewer"]
+    }
+  },
+  "initial": {
+    "from": ["S1"],
+    "test": ["eq", "$phase", "draft"]
+  },
+  "invariants": {
+    "I1": {
+      "from": ["R1"],
+      "test": [
+        "iff",
+        ["eq", "$phase", "review"],
+        "$pending"
+      ]
+    }
+  },
+  "operations": {
+    "submit": [
+      {
+        "id": "A1",
+        "from": ["S2", "R1"],
+        "when": [
+          "and",
+          ["eq", "@role", "author"],
+          ["one_of", "$phase", "draft"]
+        ],
+        "decision": "allow",
+        "writes": ["phase", "pending"],
+        "post": ["eq", "^phase", "review"]
+      },
+      {
+        "id": "D1",
+        "from": ["S5", "S2"],
+        "when": [
+          "not",
+          [
+            "and",
+            ["eq", "@role", "author"],
+            ["one_of", "$phase", "draft"]
+          ]
+        ],
+        "decision": "deny"
+      }
+    ],
+    "withdraw": [
+      {
+        "id": "A2",
+        "from": ["S2", "R1"],
+        "when": [
+          "and",
+          ["eq", "@role", "author"],
+          ["one_of", "$phase", "review"]
+        ],
+        "decision": "allow",
+        "writes": ["phase", "pending"],
+        "post": ["eq", "^phase", "draft"]
+      },
+      {
+        "id": "D2",
+        "from": ["S5", "S2"],
+        "when": [
+          "not",
+          [
+            "and",
+            ["eq", "@role", "author"],
+            ["one_of", "$phase", "review"]
+          ]
+        ],
+        "decision": "deny"
+      }
+    ],
+    "publish": [
+      {
+        "id": "A3",
+        "from": ["S3", "R1"],
+        "when": [
+          "and",
+          ["eq", "@role", "reviewer"],
+          ["one_of", "$phase", "review"]
+        ],
+        "decision": "allow",
+        "writes": ["phase", "pending"],
+        "post": ["eq", "^phase", "published"]
+      },
+      {
+        "id": "D3",
+        "from": ["S5", "S3"],
+        "when": [
+          "not",
+          [
+            "and",
+            ["eq", "@role", "reviewer"],
+            ["one_of", "$phase", "review"]
+          ]
+        ],
+        "decision": "deny"
+      }
+    ],
+    "archive": [
+      {
+        "id": "A4",
+        "from": ["S4", "R1"],
+        "when": [
+          "and",
+          ["eq", "@role", "author"],
+          ["one_of", "$phase", "draft", "published"]
+        ],
+        "decision": "allow",
+        "writes": ["phase", "pending"],
+        "post": ["eq", "^phase", "archived"]
+      },
+      {
+        "id": "D4",
+        "from": ["S5", "S4"],
+        "when": [
+          "not",
+          [
+            "and",
+            ["eq", "@role", "author"],
+            ["one_of", "$phase", "draft", "published"]
+          ]
+        ],
+        "decision": "deny"
+      }
+    ]
+  },
+  "goals": {
+    "G1": {
+      "kind": "reach",
+      "from": ["S6"],
+      "target": ["eq", "$phase", "archived"]
+    },
+    "G2": {
+      "kind": "recover",
+      "from": ["S6"],
+      "where": ["eq", "$phase", "review"],
+      "target": ["eq", "$phase", "draft"]
+    },
+    "G3": {
+      "kind": "entry",
+      "from": ["S3"],
+      "target": ["eq", "$phase", "published"],
+      "where": ["and", ["eq", "$phase", "review"], ["eq", "@role", "reviewer"]],
+      "via": ["publish"]
+    },
+    "G4": {
+      "kind": "forbid",
+      "from": ["S4"],
+      "via": ["archive"],
+      "when": ["eq", "$phase", "review"],
+      "target": true
+    }
+  },
+  "questions": []
+}

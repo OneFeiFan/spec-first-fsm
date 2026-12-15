@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Keep the bytes of historical models and proof inputs stable.
+/spec-first-fsm/** -text

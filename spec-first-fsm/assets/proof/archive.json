@@ -1,0 +1,4237 @@
+{
+  "name": "分级材料归档",
+  "version": "1",
+  "scope": {
+    "inside": "一批材料的登记、复核、快速通道和积分。",
+    "outside": "人员身份、网络和办理耗时。"
+  },
+  "sources": {
+    "S1": {
+      "kind": "contract",
+      "text": "独立教学案例。二十四份材料初始待登记，积分为零，快速通道空闲。"
+    },
+    "S2": {
+      "kind": "contract",
+      "text": "登记后普通材料可归档，编号从零开始且为三的倍数的材料必须再通过一次复核才可归档。归档普通材料加一分，复核类加两分。"
+    },
+    "S3": {
+      "kind": "contract",
+      "text": "允许任选一份普通材料直接走一次快速归档，加一分，全批只能使用一次。未列的请求拒绝。"
+    },
+    "S4": {
+      "kind": "contract",
+      "text": "满分时不能有任何尚未归档的材料。",
+      "requires": [
+        "avoid"
+      ]
+    }
+  },
+  "relations": {
+    "R1": {
+      "meaning": "各份材料共享一次快速通道和同一总分。",
+      "vars": [
+        "doc0",
+        "doc1",
+        "doc2",
+        "doc3",
+        "doc4",
+        "doc5",
+        "doc6",
+        "doc7",
+        "doc8",
+        "doc9",
+        "doc10",
+        "doc11",
+        "doc12",
+        "doc13",
+        "doc14",
+        "doc15",
+        "doc16",
+        "doc17",
+        "doc18",
+        "doc19",
+        "doc20",
+        "doc21",
+        "doc22",
+        "doc23",
+        "score",
+        "fast"
+      ],
+      "from": [
+        "S2",
+        "S3"
+      ]
+    }
+  },
+  "state": {
+    "score": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "fast": [
+      false,
+      true
+    ],
+    "doc0": [
+      "new",
+      "ready",
+      "filed",
+      "checked"
+    ],
+    "doc1": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc2": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc3": [
+      "new",
+      "ready",
+      "filed",
+      "checked"
+    ],
+    "doc4": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc5": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc6": [
+      "new",
+      "ready",
+      "filed",
+      "checked"
+    ],
+    "doc7": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc8": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc9": [
+      "new",
+      "ready",
+      "filed",
+      "checked"
+    ],
+    "doc10": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc11": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc12": [
+      "new",
+      "ready",
+      "filed",
+      "checked"
+    ],
+    "doc13": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc14": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc15": [
+      "new",
+      "ready",
+      "filed",
+      "checked"
+    ],
+    "doc16": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc17": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc18": [
+      "new",
+      "ready",
+      "filed",
+      "checked"
+    ],
+    "doc19": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc20": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc21": [
+      "new",
+      "ready",
+      "filed",
+      "checked"
+    ],
+    "doc22": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ],
+    "doc23": [
+      "new",
+      "ready",
+      "filed",
+      "expedited"
+    ]
+  },
+  "context": {},
+  "invariants": {},
+  "questions": [],
+  "operations": {
+    "registerdoc0": [
+      {
+        "id": "Aregisterdoc0",
+        "when": [
+          "eq",
+          "$doc0",
+          "new"
+        ],
+        "writes": [
+          "doc0"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc0",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc0",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc0",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "checkdoc0": [
+      {
+        "id": "Acheckdoc0",
+        "when": [
+          "eq",
+          "$doc0",
+          "ready"
+        ],
+        "writes": [
+          "doc0"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc0",
+            "checked"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dcheckdoc0",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc0",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc0": [
+      {
+        "id": "Afiledoc0",
+        "when": [
+          "eq",
+          "$doc0",
+          "checked"
+        ],
+        "writes": [
+          "doc0",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc0",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              2
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc0",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc0",
+            "checked"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc1": [
+      {
+        "id": "Aregisterdoc1",
+        "when": [
+          "eq",
+          "$doc1",
+          "new"
+        ],
+        "writes": [
+          "doc1"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc1",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc1",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc1",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc1": [
+      {
+        "id": "Aexpressdoc1",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc1",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc1",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc1",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc1",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc1",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc1": [
+      {
+        "id": "Afiledoc1",
+        "when": [
+          "eq",
+          "$doc1",
+          "ready"
+        ],
+        "writes": [
+          "doc1",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc1",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc1",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc1",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc2": [
+      {
+        "id": "Aregisterdoc2",
+        "when": [
+          "eq",
+          "$doc2",
+          "new"
+        ],
+        "writes": [
+          "doc2"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc2",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc2",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc2",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc2": [
+      {
+        "id": "Aexpressdoc2",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc2",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc2",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc2",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc2",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc2",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc2": [
+      {
+        "id": "Afiledoc2",
+        "when": [
+          "eq",
+          "$doc2",
+          "ready"
+        ],
+        "writes": [
+          "doc2",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc2",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc2",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc2",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc3": [
+      {
+        "id": "Aregisterdoc3",
+        "when": [
+          "eq",
+          "$doc3",
+          "new"
+        ],
+        "writes": [
+          "doc3"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc3",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc3",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc3",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "checkdoc3": [
+      {
+        "id": "Acheckdoc3",
+        "when": [
+          "eq",
+          "$doc3",
+          "ready"
+        ],
+        "writes": [
+          "doc3"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc3",
+            "checked"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dcheckdoc3",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc3",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc3": [
+      {
+        "id": "Afiledoc3",
+        "when": [
+          "eq",
+          "$doc3",
+          "checked"
+        ],
+        "writes": [
+          "doc3",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc3",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              2
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc3",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc3",
+            "checked"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc4": [
+      {
+        "id": "Aregisterdoc4",
+        "when": [
+          "eq",
+          "$doc4",
+          "new"
+        ],
+        "writes": [
+          "doc4"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc4",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc4",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc4",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc4": [
+      {
+        "id": "Aexpressdoc4",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc4",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc4",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc4",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc4",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc4",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc4": [
+      {
+        "id": "Afiledoc4",
+        "when": [
+          "eq",
+          "$doc4",
+          "ready"
+        ],
+        "writes": [
+          "doc4",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc4",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc4",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc4",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc5": [
+      {
+        "id": "Aregisterdoc5",
+        "when": [
+          "eq",
+          "$doc5",
+          "new"
+        ],
+        "writes": [
+          "doc5"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc5",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc5",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc5",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc5": [
+      {
+        "id": "Aexpressdoc5",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc5",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc5",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc5",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc5",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc5",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc5": [
+      {
+        "id": "Afiledoc5",
+        "when": [
+          "eq",
+          "$doc5",
+          "ready"
+        ],
+        "writes": [
+          "doc5",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc5",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc5",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc5",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc6": [
+      {
+        "id": "Aregisterdoc6",
+        "when": [
+          "eq",
+          "$doc6",
+          "new"
+        ],
+        "writes": [
+          "doc6"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc6",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc6",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc6",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "checkdoc6": [
+      {
+        "id": "Acheckdoc6",
+        "when": [
+          "eq",
+          "$doc6",
+          "ready"
+        ],
+        "writes": [
+          "doc6"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc6",
+            "checked"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dcheckdoc6",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc6",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc6": [
+      {
+        "id": "Afiledoc6",
+        "when": [
+          "eq",
+          "$doc6",
+          "checked"
+        ],
+        "writes": [
+          "doc6",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc6",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              2
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc6",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc6",
+            "checked"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc7": [
+      {
+        "id": "Aregisterdoc7",
+        "when": [
+          "eq",
+          "$doc7",
+          "new"
+        ],
+        "writes": [
+          "doc7"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc7",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc7",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc7",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc7": [
+      {
+        "id": "Aexpressdoc7",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc7",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc7",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc7",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc7",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc7",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc7": [
+      {
+        "id": "Afiledoc7",
+        "when": [
+          "eq",
+          "$doc7",
+          "ready"
+        ],
+        "writes": [
+          "doc7",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc7",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc7",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc7",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc8": [
+      {
+        "id": "Aregisterdoc8",
+        "when": [
+          "eq",
+          "$doc8",
+          "new"
+        ],
+        "writes": [
+          "doc8"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc8",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc8",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc8",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc8": [
+      {
+        "id": "Aexpressdoc8",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc8",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc8",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc8",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc8",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc8",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc8": [
+      {
+        "id": "Afiledoc8",
+        "when": [
+          "eq",
+          "$doc8",
+          "ready"
+        ],
+        "writes": [
+          "doc8",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc8",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc8",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc8",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc9": [
+      {
+        "id": "Aregisterdoc9",
+        "when": [
+          "eq",
+          "$doc9",
+          "new"
+        ],
+        "writes": [
+          "doc9"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc9",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc9",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc9",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "checkdoc9": [
+      {
+        "id": "Acheckdoc9",
+        "when": [
+          "eq",
+          "$doc9",
+          "ready"
+        ],
+        "writes": [
+          "doc9"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc9",
+            "checked"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dcheckdoc9",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc9",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc9": [
+      {
+        "id": "Afiledoc9",
+        "when": [
+          "eq",
+          "$doc9",
+          "checked"
+        ],
+        "writes": [
+          "doc9",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc9",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              2
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc9",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc9",
+            "checked"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc10": [
+      {
+        "id": "Aregisterdoc10",
+        "when": [
+          "eq",
+          "$doc10",
+          "new"
+        ],
+        "writes": [
+          "doc10"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc10",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc10",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc10",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc10": [
+      {
+        "id": "Aexpressdoc10",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc10",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc10",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc10",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc10",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc10",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc10": [
+      {
+        "id": "Afiledoc10",
+        "when": [
+          "eq",
+          "$doc10",
+          "ready"
+        ],
+        "writes": [
+          "doc10",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc10",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc10",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc10",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc11": [
+      {
+        "id": "Aregisterdoc11",
+        "when": [
+          "eq",
+          "$doc11",
+          "new"
+        ],
+        "writes": [
+          "doc11"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc11",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc11",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc11",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc11": [
+      {
+        "id": "Aexpressdoc11",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc11",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc11",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc11",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc11",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc11",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc11": [
+      {
+        "id": "Afiledoc11",
+        "when": [
+          "eq",
+          "$doc11",
+          "ready"
+        ],
+        "writes": [
+          "doc11",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc11",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc11",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc11",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc12": [
+      {
+        "id": "Aregisterdoc12",
+        "when": [
+          "eq",
+          "$doc12",
+          "new"
+        ],
+        "writes": [
+          "doc12"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc12",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc12",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc12",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "checkdoc12": [
+      {
+        "id": "Acheckdoc12",
+        "when": [
+          "eq",
+          "$doc12",
+          "ready"
+        ],
+        "writes": [
+          "doc12"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc12",
+            "checked"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dcheckdoc12",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc12",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc12": [
+      {
+        "id": "Afiledoc12",
+        "when": [
+          "eq",
+          "$doc12",
+          "checked"
+        ],
+        "writes": [
+          "doc12",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc12",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              2
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc12",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc12",
+            "checked"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc13": [
+      {
+        "id": "Aregisterdoc13",
+        "when": [
+          "eq",
+          "$doc13",
+          "new"
+        ],
+        "writes": [
+          "doc13"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc13",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc13",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc13",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc13": [
+      {
+        "id": "Aexpressdoc13",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc13",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc13",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc13",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc13",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc13",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc13": [
+      {
+        "id": "Afiledoc13",
+        "when": [
+          "eq",
+          "$doc13",
+          "ready"
+        ],
+        "writes": [
+          "doc13",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc13",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc13",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc13",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc14": [
+      {
+        "id": "Aregisterdoc14",
+        "when": [
+          "eq",
+          "$doc14",
+          "new"
+        ],
+        "writes": [
+          "doc14"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc14",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc14",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc14",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc14": [
+      {
+        "id": "Aexpressdoc14",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc14",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc14",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc14",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc14",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc14",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc14": [
+      {
+        "id": "Afiledoc14",
+        "when": [
+          "eq",
+          "$doc14",
+          "ready"
+        ],
+        "writes": [
+          "doc14",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc14",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc14",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc14",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc15": [
+      {
+        "id": "Aregisterdoc15",
+        "when": [
+          "eq",
+          "$doc15",
+          "new"
+        ],
+        "writes": [
+          "doc15"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc15",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc15",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc15",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "checkdoc15": [
+      {
+        "id": "Acheckdoc15",
+        "when": [
+          "eq",
+          "$doc15",
+          "ready"
+        ],
+        "writes": [
+          "doc15"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc15",
+            "checked"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dcheckdoc15",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc15",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc15": [
+      {
+        "id": "Afiledoc15",
+        "when": [
+          "eq",
+          "$doc15",
+          "checked"
+        ],
+        "writes": [
+          "doc15",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc15",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              2
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc15",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc15",
+            "checked"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc16": [
+      {
+        "id": "Aregisterdoc16",
+        "when": [
+          "eq",
+          "$doc16",
+          "new"
+        ],
+        "writes": [
+          "doc16"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc16",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc16",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc16",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc16": [
+      {
+        "id": "Aexpressdoc16",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc16",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc16",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc16",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc16",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc16",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc16": [
+      {
+        "id": "Afiledoc16",
+        "when": [
+          "eq",
+          "$doc16",
+          "ready"
+        ],
+        "writes": [
+          "doc16",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc16",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc16",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc16",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc17": [
+      {
+        "id": "Aregisterdoc17",
+        "when": [
+          "eq",
+          "$doc17",
+          "new"
+        ],
+        "writes": [
+          "doc17"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc17",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc17",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc17",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc17": [
+      {
+        "id": "Aexpressdoc17",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc17",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc17",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc17",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc17",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc17",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc17": [
+      {
+        "id": "Afiledoc17",
+        "when": [
+          "eq",
+          "$doc17",
+          "ready"
+        ],
+        "writes": [
+          "doc17",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc17",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc17",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc17",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc18": [
+      {
+        "id": "Aregisterdoc18",
+        "when": [
+          "eq",
+          "$doc18",
+          "new"
+        ],
+        "writes": [
+          "doc18"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc18",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc18",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc18",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "checkdoc18": [
+      {
+        "id": "Acheckdoc18",
+        "when": [
+          "eq",
+          "$doc18",
+          "ready"
+        ],
+        "writes": [
+          "doc18"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc18",
+            "checked"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dcheckdoc18",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc18",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc18": [
+      {
+        "id": "Afiledoc18",
+        "when": [
+          "eq",
+          "$doc18",
+          "checked"
+        ],
+        "writes": [
+          "doc18",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc18",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              2
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc18",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc18",
+            "checked"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc19": [
+      {
+        "id": "Aregisterdoc19",
+        "when": [
+          "eq",
+          "$doc19",
+          "new"
+        ],
+        "writes": [
+          "doc19"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc19",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc19",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc19",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc19": [
+      {
+        "id": "Aexpressdoc19",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc19",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc19",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc19",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc19",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc19",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc19": [
+      {
+        "id": "Afiledoc19",
+        "when": [
+          "eq",
+          "$doc19",
+          "ready"
+        ],
+        "writes": [
+          "doc19",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc19",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc19",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc19",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc20": [
+      {
+        "id": "Aregisterdoc20",
+        "when": [
+          "eq",
+          "$doc20",
+          "new"
+        ],
+        "writes": [
+          "doc20"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc20",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc20",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc20",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc20": [
+      {
+        "id": "Aexpressdoc20",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc20",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc20",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc20",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc20",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc20",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc20": [
+      {
+        "id": "Afiledoc20",
+        "when": [
+          "eq",
+          "$doc20",
+          "ready"
+        ],
+        "writes": [
+          "doc20",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc20",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc20",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc20",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc21": [
+      {
+        "id": "Aregisterdoc21",
+        "when": [
+          "eq",
+          "$doc21",
+          "new"
+        ],
+        "writes": [
+          "doc21"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc21",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc21",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc21",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "checkdoc21": [
+      {
+        "id": "Acheckdoc21",
+        "when": [
+          "eq",
+          "$doc21",
+          "ready"
+        ],
+        "writes": [
+          "doc21"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc21",
+            "checked"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dcheckdoc21",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc21",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc21": [
+      {
+        "id": "Afiledoc21",
+        "when": [
+          "eq",
+          "$doc21",
+          "checked"
+        ],
+        "writes": [
+          "doc21",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc21",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              2
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc21",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc21",
+            "checked"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc22": [
+      {
+        "id": "Aregisterdoc22",
+        "when": [
+          "eq",
+          "$doc22",
+          "new"
+        ],
+        "writes": [
+          "doc22"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc22",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc22",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc22",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc22": [
+      {
+        "id": "Aexpressdoc22",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc22",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc22",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc22",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc22",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc22",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc22": [
+      {
+        "id": "Afiledoc22",
+        "when": [
+          "eq",
+          "$doc22",
+          "ready"
+        ],
+        "writes": [
+          "doc22",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc22",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc22",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc22",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "registerdoc23": [
+      {
+        "id": "Aregisterdoc23",
+        "when": [
+          "eq",
+          "$doc23",
+          "new"
+        ],
+        "writes": [
+          "doc23"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc23",
+            "ready"
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dregisterdoc23",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc23",
+            "new"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "expressdoc23": [
+      {
+        "id": "Aexpressdoc23",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$doc23",
+            "new"
+          ],
+          [
+            "not",
+            "$fast"
+          ]
+        ],
+        "writes": [
+          "doc23",
+          "score",
+          "fast"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc23",
+            "expedited"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ],
+          "^fast"
+        ],
+        "from": [
+          "R1",
+          "S3"
+        ]
+      },
+      {
+        "id": "Dexpressdoc23",
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "$doc23",
+              "new"
+            ],
+            [
+              "not",
+              "$fast"
+            ]
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ],
+    "filedoc23": [
+      {
+        "id": "Afiledoc23",
+        "when": [
+          "eq",
+          "$doc23",
+          "ready"
+        ],
+        "writes": [
+          "doc23",
+          "score"
+        ],
+        "decision": "allow",
+        "post": [
+          "and",
+          [
+            "eq",
+            "^doc23",
+            "filed"
+          ],
+          [
+            "eq",
+            "^score",
+            [
+              "add",
+              "$score",
+              1
+            ]
+          ]
+        ],
+        "from": [
+          "R1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Dfiledoc23",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$doc23",
+            "ready"
+          ]
+        ],
+        "decision": "deny",
+        "from": [
+          "S3"
+        ]
+      }
+    ]
+  },
+  "goals": {
+    "G1": {
+      "kind": "avoid",
+      "target": [
+        "and",
+        [
+          "eq",
+          "$score",
+          32
+        ],
+        [
+          "or",
+          [
+            "not",
+            [
+              "one_of",
+              "$doc0",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc1",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc2",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc3",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc4",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc5",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc6",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc7",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc8",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc9",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc10",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc11",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc12",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc13",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc14",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc15",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc16",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc17",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc18",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc19",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc20",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc21",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc22",
+              "filed",
+              "expedited"
+            ]
+          ],
+          [
+            "not",
+            [
+              "one_of",
+              "$doc23",
+              "filed",
+              "expedited"
+            ]
+          ]
+        ]
+      ],
+      "from": [
+        "S4"
+      ]
+    }
+  },
+  "initial": {
+    "from": [
+      "S1"
+    ],
+    "test": [
+      "and",
+      [
+        "not",
+        "$fast"
+      ],
+      [
+        "eq",
+        "$score",
+        0
+      ],
+      [
+        "eq",
+        "$doc0",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc1",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc2",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc3",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc4",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc5",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc6",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc7",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc8",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc9",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc10",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc11",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc12",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc13",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc14",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc15",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc16",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc17",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc18",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc19",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc20",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc21",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc22",
+        "new"
+      ],
+      [
+        "eq",
+        "$doc23",
+        "new"
+      ]
+    ]
+  },
+  "finite_reason": "本批恰好 24 份材料。16 份普通材料各一分，8 份复核类各两分。快速通道只有一次。"
+}

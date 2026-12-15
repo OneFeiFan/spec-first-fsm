@@ -1,0 +1,12 @@
+def dispatch(op, actor, phase, owner):
+    if op == "book" and phase == "free" and actor in ("A", "B"):
+        return "accept", "held", actor
+    if op == "cancel" and phase == "held" and actor in ("A", "B"):
+        return "accept", "free", "none"
+    if op == "checkin" and phase == "held" and actor == "staff":
+        return "accept", "busy", "A"
+    if op == "checkout" and phase == "busy" and actor == "staff" and owner == "A":
+        return "accept", "free", "none"
+    if op == "suspend" and phase == "free" and actor == "staff":
+        return "accept", "offline", "none"
+    return "reject", phase, owner

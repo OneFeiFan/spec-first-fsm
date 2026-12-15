@@ -1,0 +1,8 @@
+{
+  "basis": "左右灯为由开关决定的输出，给定每种开关值应有且仅有一对结果。",
+  "assumed": false,
+  "definitions": {
+    "left": "Ileft",
+    "right": "Iright"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "counter": "score",
+  "token": "fast",
+  "basis": "独立教学附约。按 S2 和 S3 分别处理普通材料与复核类材料，所有归档方式均计为完成。",
+  "assumed": false,
+  "protocol": "操作者每步选一条已允许指令，任何允许指令都可能被调度。拒绝、未发出请求和时间流逝不计步。策略只供能控制指令选择的一方。",
+  "objectives": {
+    "filed": {
+      "text": "所有材料按要求归档。",
+      "accept": [
+        "filed",
+        "expedited"
+      ]
+    }
+  },
+  "require": [
+    "strategy",
+    "inevitable"
+  ]
+}

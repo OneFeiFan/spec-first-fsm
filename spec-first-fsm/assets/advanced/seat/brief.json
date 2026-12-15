@@ -1,0 +1,77 @@
+{
+  "name": "图书馆 · 单席预约",
+  "version": "1",
+  "scope": {
+    "inside": "一张座位，甲乙两位读者和一名值班员。每人每次提交一个请求，按提交次序处理。只讨论预约、取消、签到、签退与座位归属。",
+    "outside": "计时、缴费、通知、多席及未约定入口。其他入口如果存在，需另行建模。"
+  },
+  "basis": "全新教学契约。仅按下列五条业务陈述推演，未读实现。",
+  "contact": "unseen",
+  "sources": {
+    "S1": {
+      "kind": "contract",
+      "text": "初始空闲且无归属。座位非空闲时有且只有一名读者持有。甲乙都能在空闲时给自己预约。预约后阶段为已预约。"
+    },
+    "S2": {
+      "kind": "contract",
+      "text": "签到前仅原预约人能取消。使用中只能由值班员签退。取消或签退均释放座位并清空原归属。任一可达的非空闲状态都有办法回到空闲。",
+      "requires": [
+        "possible"
+      ]
+    },
+    "S3": {
+      "kind": "contract",
+      "text": "只有值班员可对已预约席位办理签到，签到后进入使用中，必须保留该读者。每次进入使用中都要经过这一步。",
+      "requires": [
+        "entry"
+      ]
+    },
+    "S4": {
+      "kind": "contract",
+      "text": "两个读者不能替对方取消。对上述四种操作，所有未授权请求都应拒绝并保持不变。",
+      "requires": [
+        "forbid"
+      ]
+    },
+    "S5": {
+      "kind": "contract",
+      "text": "甲和乙都必须分别有从空闲到自己实际使用座位的路径。",
+      "requires": [
+        "reach"
+      ]
+    }
+  },
+  "questions": [],
+  "predictions": {
+    "G1": {
+      "source": "S2",
+      "require": "possible",
+      "expect": "每个非空闲状态都能释放座位。",
+      "challenge": "使用中试图取消，仍有谁可以释放？"
+    },
+    "G2": {
+      "source": "S3",
+      "require": "entry",
+      "expect": "所有使用入口均为值班员从已预约办理签到。",
+      "challenge": "读者自行签到或空闲直接签到。"
+    },
+    "G3": {
+      "source": "S4",
+      "require": "forbid",
+      "expect": "读者无法代另一位读者取消。",
+      "challenge": "甲预约，乙尝试取消。"
+    },
+    "G4": {
+      "source": "S5",
+      "require": "reach",
+      "expect": "甲能用到自己的座位。",
+      "challenge": "甲预约后签到却被记在乙名下。"
+    },
+    "G5": {
+      "source": "S5",
+      "require": "reach",
+      "expect": "乙同样能用到自己的座位。",
+      "challenge": "交换甲乙，复核结果是否仍成立。"
+    }
+  }
+}

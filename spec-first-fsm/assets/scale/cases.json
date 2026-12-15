@@ -1,0 +1,303 @@
+[
+  {
+    "name": "docs-shared",
+    "model": "assets/advanced/docs-shared/model.json",
+    "query": "assets/scale/docs-shared.query.json",
+    "expected_length": 2,
+    "group": "v3"
+  },
+  {
+    "name": "docs-bound",
+    "model": "assets/advanced/docs-bound/model.json",
+    "query": "assets/scale/docs-bound.query.json",
+    "expected_length": null,
+    "group": "v3"
+  },
+  {
+    "name": "pair-busy",
+    "model": "assets/advanced/pair-busy/model.json",
+    "query": "assets/scale/pair-busy.query.json",
+    "expected_length": 4,
+    "group": "v3"
+  },
+  {
+    "name": "pair-split",
+    "model": "assets/advanced/pair-split/model.json",
+    "query": "assets/scale/pair-split.query.json",
+    "expected_length": null,
+    "group": "v3"
+  },
+  {
+    "name": "retry-race",
+    "model": "assets/advanced/retry-race/model.json",
+    "query": "assets/scale/retry-race.query.json",
+    "expected_length": 4,
+    "group": "v3"
+  },
+  {
+    "name": "retry-lost",
+    "model": "assets/advanced/retry-lost/model.json",
+    "query": "assets/scale/retry-lost.query.json",
+    "expected_length": 4,
+    "group": "v3"
+  },
+  {
+    "name": "retry-replay",
+    "model": "assets/advanced/retry-replay/model.json",
+    "query": "assets/scale/retry-replay.query.json",
+    "expected_length": null,
+    "group": "v3"
+  },
+  {
+    "name": "joint-slow",
+    "model": "assets/advanced/joint-slow/model.json",
+    "query": "assets/scale/joint-slow.query.json",
+    "expected_length": 7,
+    "group": "v3"
+  },
+  {
+    "name": "joint-fast",
+    "model": "assets/advanced/joint-fast/model.json",
+    "query": "assets/scale/joint-fast.query.json",
+    "expected_length": null,
+    "group": "v3"
+  },
+  {
+    "name": "time-wait",
+    "model": "assets/advanced/time-wait/model.json",
+    "query": "assets/scale/time-wait.query.json",
+    "expected_length": 2,
+    "group": "v3"
+  },
+  {
+    "name": "time-late",
+    "model": "assets/advanced/time-late/model.json",
+    "query": "assets/scale/time-late.query.json",
+    "expected_length": 2,
+    "group": "v3"
+  },
+  {
+    "name": "time-bound",
+    "model": "assets/advanced/time-bound/model.json",
+    "query": "assets/scale/time-bound.query.json",
+    "expected_length": null,
+    "group": "v3"
+  },
+  {
+    "name": "time-expire",
+    "model": "assets/advanced/time-expire/model.json",
+    "query": "assets/scale/time-expire.query.json",
+    "expected_length": 2,
+    "group": "v3"
+  },
+  {
+    "name": "seat",
+    "model": "assets/advanced/seat/model.json",
+    "query": "assets/scale/seat.query.json",
+    "expected_length": null,
+    "group": "v3"
+  },
+  {
+    "name": "approval-stale",
+    "model": "assets/approval-stale.json",
+    "query": "assets/scale/approval-stale.query.json",
+    "expected_length": 3,
+    "group": "v2"
+  },
+  {
+    "name": "approval-fixed",
+    "model": "assets/approval-fixed.json",
+    "query": "assets/scale/approval-fixed.query.json",
+    "expected_length": null,
+    "group": "v2"
+  },
+  {
+    "name": "recovery-gap",
+    "model": "assets/recovery-gap.json",
+    "query": "assets/scale/recovery-gap.query.json",
+    "expected_length": 3,
+    "group": "v2"
+  },
+  {
+    "name": "recovery-fixed",
+    "model": "assets/recovery-fixed.json",
+    "query": "assets/scale/recovery-fixed.query.json",
+    "expected_length": null,
+    "group": "v2"
+  },
+  {
+    "name": "claim-race",
+    "model": "assets/claim-race.json",
+    "query": "assets/scale/claim-race.query.json",
+    "expected_length": 4,
+    "group": "v2"
+  },
+  {
+    "name": "claim-fixed",
+    "model": "assets/claim-fixed.json",
+    "query": "assets/scale/claim-fixed.query.json",
+    "expected_length": null,
+    "group": "v2"
+  },
+  {
+    "name": "montage-origin",
+    "model": "assets/scale/montage.json",
+    "query": "assets/scale/montage-origin.json",
+    "expected_length": null,
+    "group": "montage"
+  },
+  {
+    "name": "montage-omit",
+    "model": "assets/scale/montage.json",
+    "query": "assets/scale/montage-omit.json",
+    "expected_length": 4725,
+    "group": "montage"
+  },
+  {
+    "name": "job-4-bug",
+    "model": "assets/scale/job-4-bug.json",
+    "query": "assets/scale/jobs.query.json",
+    "expected_length": 4,
+    "group": "jobs"
+  },
+  {
+    "name": "job-4-ok",
+    "model": "assets/scale/job-4-ok.json",
+    "query": "assets/scale/jobs.query.json",
+    "expected_length": null,
+    "group": "jobs"
+  },
+  {
+    "name": "job-8-bug",
+    "model": "assets/scale/job-8-bug.json",
+    "query": "assets/scale/jobs.query.json",
+    "expected_length": 4,
+    "group": "jobs"
+  },
+  {
+    "name": "job-8-ok",
+    "model": "assets/scale/job-8-ok.json",
+    "query": "assets/scale/jobs.query.json",
+    "expected_length": null,
+    "group": "jobs"
+  },
+  {
+    "name": "job-16-bug",
+    "model": "assets/scale/job-16-bug.json",
+    "query": "assets/scale/jobs.query.json",
+    "expected_length": 4,
+    "group": "jobs"
+  },
+  {
+    "name": "job-16-ok",
+    "model": "assets/scale/job-16-ok.json",
+    "query": "assets/scale/jobs.query.json",
+    "expected_length": null,
+    "group": "jobs"
+  },
+  {
+    "name": "job-32-bug",
+    "model": "assets/scale/job-32-bug.json",
+    "query": "assets/scale/jobs.query.json",
+    "expected_length": 4,
+    "group": "jobs"
+  },
+  {
+    "name": "job-32-ok",
+    "model": "assets/scale/job-32-ok.json",
+    "query": "assets/scale/jobs.query.json",
+    "expected_length": null,
+    "group": "jobs"
+  },
+  {
+    "name": "job-64-bug",
+    "model": "assets/scale/job-64-bug.json",
+    "query": "assets/scale/jobs.query.json",
+    "expected_length": 4,
+    "group": "jobs"
+  },
+  {
+    "name": "job-64-ok",
+    "model": "assets/scale/job-64-ok.json",
+    "query": "assets/scale/jobs.query.json",
+    "expected_length": null,
+    "group": "jobs"
+  },
+  {
+    "name": "job-128-bug",
+    "model": "assets/scale/job-128-bug.json",
+    "query": "assets/scale/jobs.query.json",
+    "expected_length": 4,
+    "group": "jobs"
+  },
+  {
+    "name": "job-128-ok",
+    "model": "assets/scale/job-128-ok.json",
+    "query": "assets/scale/jobs.query.json",
+    "expected_length": null,
+    "group": "jobs"
+  },
+  {
+    "name": "delayed",
+    "model": "assets/scale/delayed.json",
+    "query": "assets/scale/delayed.query.json",
+    "expected_length": 5,
+    "group": "depth"
+  },
+  {
+    "name": "short",
+    "model": "assets/scale/job-4-bug.json",
+    "query": "assets/scale/short.query.json",
+    "expected_length": null,
+    "group": "depth"
+  },
+  {
+    "name": "deep",
+    "model": "assets/scale/job-128-bug.json",
+    "query": "assets/scale/deep.query.json",
+    "expected_length": 4,
+    "group": "depth"
+  },
+  {
+    "name": "mixed-8",
+    "model": "assets/scale/job-8-ok.json",
+    "query": "assets/scale/mixed-8.query.json",
+    "expected_length": 10,
+    "group": "mixed"
+  },
+  {
+    "name": "mixed-64",
+    "model": "assets/scale/job-64-ok.json",
+    "query": "assets/scale/mixed-64.query.json",
+    "expected_length": 10,
+    "group": "mixed"
+  },
+  {
+    "name": "cumulative",
+    "model": "assets/scale/trial/cumulative.json",
+    "query": "assets/scale/trial/query.json",
+    "expected_length": 2,
+    "group": "blind"
+  },
+  {
+    "name": "net",
+    "model": "assets/scale/trial/net.json",
+    "query": "assets/scale/trial/query.json",
+    "expected_length": null,
+    "group": "blind"
+  },
+  {
+    "name": "guard-step",
+    "model": "assets/scale/guard-step.json",
+    "query": "assets/scale/guard-step.query.json",
+    "expected_length": 3,
+    "group": "guard"
+  },
+  {
+    "name": "shared-step",
+    "model": "assets/scale/shared-step.json",
+    "query": "assets/scale/shared-step.query.json",
+    "expected_length": 1,
+    "group": "guard"
+  }
+]

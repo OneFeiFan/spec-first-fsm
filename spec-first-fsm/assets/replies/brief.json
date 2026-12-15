@@ -1,0 +1,339 @@
+{
+  "name": "取书柜教学演练",
+  "version": "3a",
+  "inside": "只推这一单。本柜本单，跟踪一册预约书。起初未放好。柜机记录为唯一顺序，取走与收回共用一个交出次数。每次记录处理一个请求，三个授权入口穷尽，其他请求拒绝且无副作用。",
+  "outside": "排除其他单自身的生命周期、同单多册拆分、实际身份核验、硬件开门、掉电、并行写入实现、超时与完成保证。只检查本柜拒绝另一单。",
+  "initial": "empty",
+  "states": {
+    "empty": "管理员还没放好书",
+    "ready": "书已放好，等待读者",
+    "taken": "本人已取到书",
+    "reclaimed": "管理员已收回，本单结束"
+  },
+  "effects": {
+    "handover": "交给本人一次",
+    "release": "书从柜中交出一次，含交回管理员"
+  },
+  "sources": {
+    "S1": {
+      "kind": "contract",
+      "text": "社区图书角的取书柜，管理员把预约书放好，读者能来取。"
+    },
+    "S2": {
+      "kind": "contract",
+      "text": "柜里只放这一单，放好前取不了。取书码能让家里人用。"
+    },
+    "S3": {
+      "kind": "contract",
+      "text": "不对，家里人不行，只给本人。取过一次就不能再取。没取前管理员能收回，收回就结束。"
+    },
+    "S4": {
+      "kind": "contract",
+      "text": "只推这一单，读者取到和管理员收回按柜机先记下的办，不能把同一册书交两次。别的都不办理。"
+    },
+    "P": {
+      "kind": "proposal",
+      "text": "仅供教学。以身份已核实、柜机记录可严格排序、记录和书本交付视作同一原子动作作为演练前提。取书码不能替代本人身份。前版“取书码能让家里人用”已被第三条来源明确撤回。"
+    }
+  },
+  "events": {
+    "put": {
+      "action": "管理员放书",
+      "question": "能把这本书放入柜内吗？",
+      "outcomes": {
+        "store": {
+          "text": "将书放好",
+          "to": "ready",
+          "at": [
+            "empty"
+          ]
+        },
+        "deny": {
+          "text": "不办理，书和记录都不变",
+          "to": "="
+        }
+      }
+    },
+    "take": {
+      "action": "已核实的本人来取",
+      "question": "本人能取这本书吗？",
+      "outcomes": {
+        "give": {
+          "text": "把书交给本人",
+          "to": "taken",
+          "at": [
+            "ready",
+            "taken"
+          ],
+          "emit": [
+            "handover",
+            "release"
+          ]
+        },
+        "deny": {
+          "text": "不办理，书和记录都不变",
+          "to": "="
+        },
+        "ack": {
+          "text": "只答复已经取过，不再交书",
+          "to": "=",
+          "at": [
+            "taken"
+          ]
+        }
+      }
+    },
+    "family": {
+      "action": "家人持本单取书码来取",
+      "question": "家人能代取这本书吗？",
+      "outcomes": {
+        "deny": {
+          "text": "不办理，书和记录都不变",
+          "to": "="
+        }
+      }
+    },
+    "stranger": {
+      "action": "其他非本人来取",
+      "question": "能交给他人吗？",
+      "outcomes": {
+        "deny": {
+          "text": "不办理，书和记录都不变",
+          "to": "="
+        }
+      }
+    },
+    "another": {
+      "action": "管理员尝试给柜里放另一单",
+      "question": "还可办理另一单吗？",
+      "outcomes": {
+        "deny": {
+          "text": "不办理，书和记录都不变",
+          "to": "="
+        }
+      }
+    },
+    "reclaim": {
+      "action": "管理员请求收回本单",
+      "question": "管理员能收回吗？",
+      "outcomes": {
+        "back": {
+          "text": "将书交回管理员，本单结束",
+          "to": "reclaimed",
+          "at": [
+            "ready"
+          ],
+          "emit": [
+            "release"
+          ]
+        },
+        "deny": {
+          "text": "不办理，书和记录都不变",
+          "to": "="
+        }
+      }
+    },
+    "other": {
+      "action": "其他未获授权的请求",
+      "question": "可以办理吗？",
+      "outcomes": {
+        "deny": {
+          "text": "不办理，书和记录都不变",
+          "to": "="
+        }
+      }
+    }
+  },
+  "rules": [
+    {
+      "at": "empty",
+      "on": "put",
+      "result": "store",
+      "source": "S1"
+    },
+    {
+      "at": "ready",
+      "on": "take",
+      "result": "give",
+      "source": "S1"
+    },
+    {
+      "at": "empty",
+      "on": "take",
+      "result": "deny",
+      "source": "S2"
+    },
+    {
+      "at": "empty",
+      "on": "family",
+      "result": "deny",
+      "source": "S2"
+    },
+    {
+      "at": "empty",
+      "on": "another",
+      "result": "deny",
+      "source": "S2"
+    },
+    {
+      "at": "ready",
+      "on": "another",
+      "result": "deny",
+      "source": "S2"
+    },
+    {
+      "at": "taken",
+      "on": "another",
+      "result": "deny",
+      "source": "S2"
+    },
+    {
+      "at": "reclaimed",
+      "on": "another",
+      "result": "deny",
+      "source": "S2"
+    },
+    {
+      "at": "empty",
+      "on": "stranger",
+      "result": "deny",
+      "source": "S2"
+    },
+    {
+      "at": "ready",
+      "on": "family",
+      "result": "deny",
+      "source": "S3"
+    },
+    {
+      "at": "taken",
+      "on": "family",
+      "result": "deny",
+      "source": "S3"
+    },
+    {
+      "at": "reclaimed",
+      "on": "family",
+      "result": "deny",
+      "source": "S3"
+    },
+    {
+      "at": "ready",
+      "on": "stranger",
+      "result": "deny",
+      "source": "S3"
+    },
+    {
+      "at": "taken",
+      "on": "stranger",
+      "result": "deny",
+      "source": "S3"
+    },
+    {
+      "at": "reclaimed",
+      "on": "stranger",
+      "result": "deny",
+      "source": "S3"
+    },
+    {
+      "at": "ready",
+      "on": "reclaim",
+      "result": "back",
+      "source": "S3"
+    },
+    {
+      "at": "reclaimed",
+      "on": "put",
+      "result": "deny",
+      "source": "S3"
+    },
+    {
+      "at": "reclaimed",
+      "on": "take",
+      "result": "deny",
+      "source": "S3"
+    },
+    {
+      "at": "reclaimed",
+      "on": "reclaim",
+      "result": "deny",
+      "source": "S3"
+    },
+    {
+      "at": "taken",
+      "on": "take",
+      "result": "deny",
+      "source": "S3"
+    },
+    {
+      "at": "reclaimed",
+      "on": "other",
+      "result": "deny",
+      "source": "S3"
+    },
+    {
+      "at": "taken",
+      "on": "reclaim",
+      "result": "deny",
+      "source": "S4"
+    },
+    {
+      "at": "empty",
+      "on": "other",
+      "result": "deny",
+      "source": "S4"
+    },
+    {
+      "at": "ready",
+      "on": "other",
+      "result": "deny",
+      "source": "S4"
+    },
+    {
+      "at": "taken",
+      "on": "other",
+      "result": "deny",
+      "source": "S4"
+    },
+    {
+      "at": "empty",
+      "on": "reclaim",
+      "result": "deny",
+      "source": "S4"
+    },
+    {
+      "at": "ready",
+      "on": "put",
+      "result": "deny",
+      "source": "S4"
+    },
+    {
+      "at": "taken",
+      "on": "put",
+      "result": "deny",
+      "source": "S4"
+    }
+  ],
+  "obligations": [
+    {
+      "kind": "reach",
+      "value": "taken",
+      "source": "S1"
+    },
+    {
+      "kind": "reach",
+      "value": "reclaimed",
+      "source": "S3"
+    },
+    {
+      "kind": "once",
+      "value": "handover",
+      "source": "S3"
+    },
+    {
+      "kind": "once",
+      "value": "release",
+      "source": "S4"
+    }
+  ]
+}

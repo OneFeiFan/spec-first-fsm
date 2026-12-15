@@ -1,0 +1,503 @@
+{
+  "name": "图书馆 · 单席预约",
+  "version": "1",
+  "scope": {
+    "inside": "一张座位，甲乙两位读者和一名值班员。每人每次提交一个请求，按提交次序处理。只讨论预约、取消、签到、签退与座位归属。",
+    "outside": "计时、缴费、通知、多席及未约定入口。其他入口如果存在，需另行建模。"
+  },
+  "sources": {
+    "S1": {
+      "kind": "contract",
+      "text": "初始空闲且无归属。座位非空闲时有且只有一名读者持有。甲乙都能在空闲时给自己预约。预约后阶段为已预约。"
+    },
+    "S2": {
+      "kind": "contract",
+      "text": "签到前仅原预约人能取消。使用中只能由值班员签退。取消或签退均释放座位并清空原归属。任一可达的非空闲状态都有办法回到空闲。",
+      "requires": [
+        "possible"
+      ]
+    },
+    "S3": {
+      "kind": "contract",
+      "text": "只有值班员可对已预约席位办理签到，签到后进入使用中，必须保留该读者。每次进入使用中都要经过这一步。",
+      "requires": [
+        "entry"
+      ]
+    },
+    "S4": {
+      "kind": "contract",
+      "text": "两个读者不能替对方取消。对上述四种操作，所有未授权请求都应拒绝并保持不变。",
+      "requires": [
+        "forbid"
+      ]
+    },
+    "S5": {
+      "kind": "contract",
+      "text": "甲和乙都必须分别有从空闲到自己实际使用座位的路径。",
+      "requires": [
+        "reach"
+      ]
+    }
+  },
+  "questions": [],
+  "state": {
+    "phase": [
+      "free",
+      "held",
+      "busy"
+    ],
+    "owner": [
+      "none",
+      "A",
+      "B"
+    ]
+  },
+  "context": {
+    "actor": [
+      "A",
+      "B",
+      "staff"
+    ]
+  },
+  "initial": {
+    "from": [
+      "S1"
+    ],
+    "test": [
+      "eq",
+      "$phase",
+      "free"
+    ]
+  },
+  "invariants": {
+    "I1": {
+      "from": [
+        "R1"
+      ],
+      "test": [
+        "iff",
+        [
+          "eq",
+          "$phase",
+          "free"
+        ],
+        [
+          "eq",
+          "$owner",
+          "none"
+        ]
+      ]
+    }
+  },
+  "relations": {
+    "R1": {
+      "from": [
+        "S1",
+        "S2"
+      ],
+      "meaning": "非空闲席位与当前唯一读者绑定，释放时清除。",
+      "vars": [
+        "phase",
+        "owner"
+      ]
+    }
+  },
+  "operations": {
+    "book": [
+      {
+        "id": "Dobook",
+        "from": [
+          "S1",
+          "R1"
+        ],
+        "decision": "allow",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$phase",
+            "free"
+          ],
+          [
+            "one_of",
+            "@actor",
+            "A",
+            "B"
+          ]
+        ],
+        "writes": [
+          "phase",
+          "owner"
+        ],
+        "post": [
+          "and",
+          [
+            "eq",
+            "^phase",
+            "held"
+          ],
+          [
+            "eq",
+            "^owner",
+            "@actor"
+          ]
+        ],
+        "effect": "change"
+      },
+      {
+        "id": "Nobook",
+        "from": [
+          "S1",
+          "S4"
+        ],
+        "decision": "deny",
+        "when": [
+          "not",
+          [
+            "or",
+            [
+              "and",
+              [
+                "eq",
+                "$phase",
+                "free"
+              ],
+              [
+                "one_of",
+                "@actor",
+                "A",
+                "B"
+              ]
+            ]
+          ]
+        ]
+      }
+    ],
+    "cancel": [
+      {
+        "id": "Docancel",
+        "from": [
+          "S2",
+          "R1"
+        ],
+        "decision": "allow",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$phase",
+            "held"
+          ],
+          [
+            "one_of",
+            "@actor",
+            "A",
+            "B"
+          ],
+          [
+            "eq",
+            "@actor",
+            "$owner"
+          ]
+        ],
+        "writes": [
+          "phase",
+          "owner"
+        ],
+        "post": [
+          "and",
+          [
+            "eq",
+            "^phase",
+            "free"
+          ],
+          [
+            "eq",
+            "^owner",
+            "none"
+          ]
+        ],
+        "effect": "change"
+      },
+      {
+        "id": "Nocancel",
+        "from": [
+          "S2",
+          "S4"
+        ],
+        "decision": "deny",
+        "when": [
+          "not",
+          [
+            "or",
+            [
+              "and",
+              [
+                "eq",
+                "$phase",
+                "held"
+              ],
+              [
+                "one_of",
+                "@actor",
+                "A",
+                "B"
+              ],
+              [
+                "eq",
+                "@actor",
+                "$owner"
+              ]
+            ]
+          ]
+        ]
+      }
+    ],
+    "checkin": [
+      {
+        "id": "Docheckin",
+        "from": [
+          "S3",
+          "R1"
+        ],
+        "decision": "allow",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$phase",
+            "held"
+          ],
+          [
+            "eq",
+            "@actor",
+            "staff"
+          ]
+        ],
+        "writes": [
+          "phase"
+        ],
+        "post": [
+          "eq",
+          "^phase",
+          "busy"
+        ],
+        "effect": "change"
+      },
+      {
+        "id": "Nocheckin",
+        "from": [
+          "S3",
+          "S4"
+        ],
+        "decision": "deny",
+        "when": [
+          "not",
+          [
+            "or",
+            [
+              "and",
+              [
+                "eq",
+                "$phase",
+                "held"
+              ],
+              [
+                "eq",
+                "@actor",
+                "staff"
+              ]
+            ]
+          ]
+        ]
+      }
+    ],
+    "checkout": [
+      {
+        "id": "Docheckout",
+        "from": [
+          "S2",
+          "R1"
+        ],
+        "decision": "allow",
+        "when": [
+          "and",
+          [
+            "eq",
+            "$phase",
+            "busy"
+          ],
+          [
+            "eq",
+            "@actor",
+            "staff"
+          ]
+        ],
+        "writes": [
+          "phase",
+          "owner"
+        ],
+        "post": [
+          "and",
+          [
+            "eq",
+            "^phase",
+            "free"
+          ],
+          [
+            "eq",
+            "^owner",
+            "none"
+          ]
+        ],
+        "effect": "change"
+      },
+      {
+        "id": "Nocheckout",
+        "from": [
+          "S2",
+          "S4"
+        ],
+        "decision": "deny",
+        "when": [
+          "not",
+          [
+            "or",
+            [
+              "and",
+              [
+                "eq",
+                "$phase",
+                "busy"
+              ],
+              [
+                "eq",
+                "@actor",
+                "staff"
+              ]
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "finite_reason": "单席，三个阶段，归属为无、甲或乙。三类请求人。每次只操作这一席。",
+  "goals": {
+    "G1": {
+      "from": [
+        "S2"
+      ],
+      "kind": "recover",
+      "where": [
+        "not",
+        [
+          "eq",
+          "$phase",
+          "free"
+        ]
+      ],
+      "target": [
+        "eq",
+        "$phase",
+        "free"
+      ]
+    },
+    "G2": {
+      "from": [
+        "S3"
+      ],
+      "kind": "entry",
+      "where": [
+        "and",
+        [
+          "eq",
+          "$phase",
+          "held"
+        ],
+        [
+          "eq",
+          "@actor",
+          "staff"
+        ]
+      ],
+      "target": [
+        "eq",
+        "$phase",
+        "busy"
+      ],
+      "via": [
+        "checkin"
+      ]
+    },
+    "G3": {
+      "from": [
+        "S4"
+      ],
+      "kind": "forbid",
+      "when": [
+        "and",
+        [
+          "eq",
+          "$phase",
+          "held"
+        ],
+        [
+          "one_of",
+          "@actor",
+          "A",
+          "B"
+        ],
+        [
+          "not",
+          [
+            "eq",
+            "@actor",
+            "$owner"
+          ]
+        ]
+      ],
+      "via": [
+        "cancel"
+      ],
+      "target": true
+    },
+    "G4": {
+      "from": [
+        "S5"
+      ],
+      "kind": "reach",
+      "target": [
+        "and",
+        [
+          "eq",
+          "$phase",
+          "busy"
+        ],
+        [
+          "eq",
+          "$owner",
+          "A"
+        ]
+      ]
+    },
+    "G5": {
+      "from": [
+        "S5"
+      ],
+      "kind": "reach",
+      "target": [
+        "and",
+        [
+          "eq",
+          "$phase",
+          "busy"
+        ],
+        [
+          "eq",
+          "$owner",
+          "B"
+        ]
+      ]
+    }
+  }
+}

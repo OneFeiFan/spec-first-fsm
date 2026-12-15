@@ -1,0 +1,216 @@
+{
+  "name": "单张凭证一次转换",
+  "version": "累计转换数",
+  "scope": {
+    "inside": "唯一凭证，转换与撤回均为原子操作。角色相斥且穷尽。",
+    "outside": "无重发、恢复、并行拆步、时间或外部副作用。"
+  },
+  "sources": {
+    "S1": {
+      "kind": "user",
+      "text": "一张凭证允许持有人转换一次，也可能被撤回，涉及角色、布尔状态及计数。"
+    },
+    "S2": {
+      "kind": "product",
+      "assumed": true,
+      "text": "规则一。初始凭证有效、未转换，计数为零。仅持有人可转换有效且未转换的凭证，保留效力、记录已转换并将计数加一。其他转换一律拒绝。"
+    },
+    "S3": {
+      "kind": "product",
+      "assumed": true,
+      "text": "规则二。仅签发人能撤回有效凭证，凭证永久失效，保留转换标志。其他撤回一律拒绝。撤回时保留累计计数。"
+    },
+    "S4": {
+      "kind": "user",
+      "text": "只依据规则，判断是否会出现计数大于有效凭证数量的情况。",
+      "requires": [
+        "reach"
+      ]
+    }
+  },
+  "relations": {
+    "R1": {
+      "from": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "meaning": "一张凭证，与两种角色相关。有效性决定当前是否计入有效凭证数量，转换历史与计数单独记录。",
+      "vars": [
+        "valid",
+        "converted",
+        "total"
+      ]
+    }
+  },
+  "state": {
+    "valid": [
+      true,
+      false
+    ],
+    "converted": [
+      false,
+      true
+    ],
+    "total": [
+      0,
+      1
+    ]
+  },
+  "context": {
+    "role": [
+      "issuer",
+      "holder"
+    ]
+  },
+  "initial": {
+    "from": [
+      "S2"
+    ],
+    "test": [
+      "and",
+      "$valid",
+      [
+        "not",
+        "$converted"
+      ],
+      [
+        "eq",
+        "$total",
+        0
+      ]
+    ]
+  },
+  "invariants": {},
+  "operations": {
+    "convert": [
+      {
+        "id": "C1",
+        "from": [
+          "S2",
+          "R1"
+        ],
+        "when": [
+          "and",
+          [
+            "eq",
+            "@role",
+            "holder"
+          ],
+          "$valid",
+          [
+            "not",
+            "$converted"
+          ]
+        ],
+        "decision": "allow",
+        "writes": [
+          "converted",
+          "total"
+        ],
+        "post": [
+          "and",
+          "^converted",
+          [
+            "eq",
+            "^total",
+            [
+              "add",
+              "$total",
+              1
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "C2",
+        "from": [
+          "S2"
+        ],
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "@role",
+              "holder"
+            ],
+            "$valid",
+            [
+              "not",
+              "$converted"
+            ]
+          ]
+        ],
+        "decision": "deny"
+      }
+    ],
+    "revoke": [
+      {
+        "id": "W1",
+        "from": [
+          "S3",
+          "R1"
+        ],
+        "when": [
+          "and",
+          [
+            "eq",
+            "@role",
+            "issuer"
+          ],
+          "$valid"
+        ],
+        "decision": "allow",
+        "writes": [
+          "valid"
+        ],
+        "post": [
+          "not",
+          "^valid"
+        ]
+      },
+      {
+        "id": "W2",
+        "from": [
+          "S3"
+        ],
+        "when": [
+          "not",
+          [
+            "and",
+            [
+              "eq",
+              "@role",
+              "issuer"
+            ],
+            "$valid"
+          ]
+        ],
+        "decision": "deny"
+      }
+    ]
+  },
+  "goals": {
+    "G1": {
+      "kind": "reach",
+      "from": [
+        "S4",
+        "R1"
+      ],
+      "target": [
+        "gt",
+        "$total",
+        [
+          "count",
+          "$valid"
+        ]
+      ]
+    }
+  },
+  "questions": [
+    "撤回已转换凭证时，计数指累计次数还是仍然有效的转换次数？"
+  ],
+  "finite_reason": "唯一凭证每次成功转换后永久标为已转换，至多加一次。撤回只可成功一次，按规则至多扣回此前的一次。无需额外不变量。"
+}

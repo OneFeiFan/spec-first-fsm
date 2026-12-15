@@ -1,0 +1,300 @@
+{
+  "name": "改稿后旧批准是否仍有效 · 改稿退回草稿",
+  "version": "2",
+  "scope": {
+    "inside": "一份文档。改稿表示内容确实改变。阶段是业务状态，fresh 只供推演观察，不参与许可。",
+    "outside": "文件历史、撤销改稿、多版本并存、多人会签和批准时间限制。"
+  },
+  "sources": {
+    "S1": {
+      "kind": "contract",
+      "text": "最初是草稿，没有任何有效批准。草稿可以获批，进入已批准阶段。"
+    },
+    "S2": {
+      "kind": "contract",
+      "text": "仅在已批准时能改稿。每次改稿都会改变待发布的内容。改稿后立即退回草稿。"
+    },
+    "S3": {
+      "kind": "contract",
+      "text": "处于已批准阶段时可以发布。必须能发布。只允许通过发布操作从已批准阶段进入已发布阶段。",
+      "requires": [
+        "reach",
+        "entry"
+      ]
+    },
+    "S4": {
+      "kind": "contract",
+      "text": "只有当前版本获批才能发布。改稿使此前批准失效。绝不能出现已经发布的内容未经批准的情况。",
+      "requires": [
+        "forbid",
+        "avoid"
+      ]
+    },
+    "S5": {
+      "kind": "contract",
+      "text": "只有批准、改稿和发布三种操作。其他条件下的请求均拒绝，发布后不再变动。"
+    }
+  },
+  "relations": {
+    "R1": {
+      "from": [
+        "S1",
+        "S4"
+      ],
+      "meaning": "fresh 表示最近一次改稿之后获过批准。批准置真，修改清零，发布不改变它。草稿无有效批准。",
+      "vars": [
+        "phase",
+        "fresh"
+      ]
+    }
+  },
+  "state": {
+    "phase": [
+      "draft",
+      "approved",
+      "published"
+    ],
+    "fresh": [
+      false,
+      true
+    ]
+  },
+  "context": {},
+  "initial": {
+    "from": [
+      "S1"
+    ],
+    "test": [
+      "and",
+      [
+        "eq",
+        "$phase",
+        "draft"
+      ],
+      [
+        "not",
+        "$fresh"
+      ]
+    ]
+  },
+  "invariants": {
+    "I1": {
+      "from": [
+        "R1"
+      ],
+      "test": [
+        "implies",
+        [
+          "eq",
+          "$phase",
+          "draft"
+        ],
+        [
+          "not",
+          "$fresh"
+        ]
+      ]
+    }
+  },
+  "operations": {
+    "approve": [
+      {
+        "id": "A1",
+        "decision": "allow",
+        "when": [
+          "eq",
+          "$phase",
+          "draft"
+        ],
+        "writes": [
+          "phase",
+          "fresh"
+        ],
+        "post": [
+          "and",
+          [
+            "eq",
+            "^phase",
+            "approved"
+          ],
+          "^fresh"
+        ],
+        "effect": "change",
+        "from": [
+          "S1",
+          "R1"
+        ]
+      },
+      {
+        "id": "D1",
+        "decision": "deny",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$phase",
+            "draft"
+          ]
+        ],
+        "from": [
+          "S1",
+          "S5"
+        ]
+      }
+    ],
+    "edit": [
+      {
+        "id": "A2",
+        "decision": "allow",
+        "when": [
+          "eq",
+          "$phase",
+          "approved"
+        ],
+        "writes": [
+          "phase",
+          "fresh"
+        ],
+        "post": [
+          "and",
+          [
+            "eq",
+            "^phase",
+            "draft"
+          ],
+          [
+            "not",
+            "^fresh"
+          ]
+        ],
+        "effect": "change",
+        "from": [
+          "S2",
+          "R1"
+        ]
+      },
+      {
+        "id": "D2",
+        "decision": "deny",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$phase",
+            "approved"
+          ]
+        ],
+        "from": [
+          "S2",
+          "S5"
+        ]
+      }
+    ],
+    "publish": [
+      {
+        "id": "A3",
+        "decision": "allow",
+        "when": [
+          "eq",
+          "$phase",
+          "approved"
+        ],
+        "writes": [
+          "phase"
+        ],
+        "post": [
+          "eq",
+          "^phase",
+          "published"
+        ],
+        "effect": "change",
+        "from": [
+          "S3",
+          "R1"
+        ]
+      },
+      {
+        "id": "D3",
+        "decision": "deny",
+        "when": [
+          "not",
+          [
+            "eq",
+            "$phase",
+            "approved"
+          ]
+        ],
+        "from": [
+          "S3",
+          "S5"
+        ]
+      }
+    ]
+  },
+  "goals": {
+    "G1": {
+      "from": [
+        "S3"
+      ],
+      "kind": "reach",
+      "target": [
+        "eq",
+        "$phase",
+        "published"
+      ]
+    },
+    "G2": {
+      "from": [
+        "S3"
+      ],
+      "kind": "entry",
+      "target": [
+        "eq",
+        "$phase",
+        "published"
+      ],
+      "via": [
+        "publish"
+      ],
+      "where": [
+        "eq",
+        "$phase",
+        "approved"
+      ]
+    },
+    "G3": {
+      "from": [
+        "S4"
+      ],
+      "kind": "forbid",
+      "via": [
+        "publish"
+      ],
+      "when": [
+        "not",
+        "$fresh"
+      ],
+      "target": true
+    },
+    "G4": {
+      "from": [
+        "S4"
+      ],
+      "kind": "avoid",
+      "target": [
+        "and",
+        [
+          "eq",
+          "$phase",
+          "published"
+        ],
+        [
+          "not",
+          "$fresh"
+        ]
+      ]
+    }
+  },
+  "questions": [],
+  "finite_reason": "同一阶段的历史按最近改稿后是否获批区分。重复改稿仍使批准失效，重复次数没有其他影响。"
+}
