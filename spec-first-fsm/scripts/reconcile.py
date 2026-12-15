@@ -120,6 +120,17 @@ def reconcile(m,budget,old=None):
         q=m['questions'][k]
         inspection=consequence_check(q,func) if ('when' in q or 'effects' in q) else None
         if inspection and not inspection['supported']:
+            surviving=[i for i,row in enumerate(inspection['results']) if row['feasible']]
+            if len(surviving)==1 and not inspection['other_outcomes'] and not inspection['results'][surviving[0]]['wrong_side']:
+                i=surviving[0]
+                effects=q.get('effects',[q['test'],['not',q['test']]])
+                winning=compile_pred(effects[i],dom,'$')
+                guard=compile_pred(q['when'],dom,'$') if 'when' in q else lambda x:True
+                contrary=[(x,z) for x,z in all_states if guard(x) and (not winning(x) or func(x)!=(i==0))]
+                basis=minimal(certain,contrary)
+                out['decisions'][k]=dict(status='implied_in_scene' if basis else 'no_difference',
+                        answer=i==0,basis=basis,inspection=inspection)
+                continue
             out['decisions'][k]=dict(status='revise_scenario',inspection=inspection)
             continue
         if inspection:
@@ -163,7 +174,7 @@ def reconcile(m,budget,old=None):
             out['decisions'][k].update(status='same_decision',use=group[0])
     out['ask'].sort(key=lambda k:(-m['questions'][k]['risk'],-min(out['decisions'][k]['counts']),k))
     if old:
-        out['reopened']=[k for k in out['ask'] if old.get('decisions',{}).get(k,{}).get('status') in ('implied','deferred','revise_scenario')]
+        out['reopened']=[k for k in out['ask'] if old.get('decisions',{}).get(k,{}).get('status') in ('implied','implied_in_scene','deferred','revise_scenario')]
     out['status']='review' if out.get('assumption_conflict') else 'conditional'
     return out
 
