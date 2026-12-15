@@ -11,7 +11,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from contrast import read
-from finite_rules import basis, complexity, learn, predicate
+from finite_rules import basis, complexity, learn
 from learn_rules import check_quote, modules
 from premises import Budget, Limit
 from spec_only import digest, keys, label, require
@@ -136,7 +136,7 @@ def infer(m, rows, forced, constraints, width, branches, b):
         b.check(len(rows))
         outcomes = [bool(mask >> i & 1) for i in range(len(rows))]
         worlds.append(dict(id=digest([m['attributes'], [sorted(row) for row in rows], outcomes])[:16],
-                           rule=rule, predicate=predicate(rule), decisions=outcomes,
+                           rule=rule, decisions=outcomes,
                            witness={k: next(indices(v)) for k, v in options.items()}))
     require(len({w['id'] for w in worlds}) == len(worlds), '行为摘要冲突')
     return worlds, completions
@@ -393,7 +393,7 @@ def main():
             r = solve(m, b, width=a.width, branches=a.branches)
         except (Limit, RecursionError) as e:
             r = dict(status='unknown', reason=str(e), input=digest(m), adopted=False, frozen=False)
-        r.update(stats=b.stats(), format='attribute-explore-1', modules=modules('attribute_explore'))
+        r.update(stats=b.stats(), format='attribute-explore-2', modules=modules('attribute_explore'))
         r['seal'] = digest(r)
         content = page(m, r)
         a.out.mkdir(exist_ok=False, parents=True)

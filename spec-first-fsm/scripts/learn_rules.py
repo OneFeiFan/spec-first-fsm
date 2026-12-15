@@ -11,7 +11,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from contrast import read, sha
-from finite_rules import basis, complexity, learn, matches, predicate
+from finite_rules import basis, complexity, learn, matches
 from premises import Budget, Limit, after, validate
 from reply_review import tentative_quote
 from spec_only import digest, require
@@ -215,7 +215,6 @@ def solve(model, budget, *, width=2, branches=2, implications=True):
             reps[k] = rule
     worlds = []
     common_mask = (1 << len(rows)) - 1
-    hard_tests = tuple(action.get('requires', []))
     for (applicable, allowed), rule in sorted(reps.items(), key=lambda pair: complexity(pair[1])):
         budget.check(len(rows))
         common_mask &= allowed
@@ -228,7 +227,6 @@ def solve(model, budget, *, width=2, branches=2, implications=True):
         conditional = not issues and all(decisions[e['index']] == e['allow'] for e in soft)
         ident = digest([target, decisions, result['contexts']])[:16]
         worlds.append(dict(id=ident, rule=rule, decisions=decisions,
-                           predicate=predicate([hard_tests + clause for clause in rule]),
                            fits_also_assumed=conditional))
     require(len({w['id'] for w in worlds}) == len(worlds), '行为摘要冲突')
     _, common = walk(start, graph, index, target, common_mask, budget)
@@ -306,7 +304,7 @@ def main():
         except (Limit, RecursionError) as ex:
             r = dict(status='unknown', reason=str(ex), input=digest(model), frozen=False, adopted=False)
         r['stats'] = budget.stats()
-        r['format'] = 'learn-rules-1'
+        r['format'] = 'learn-rules-2'
         r['modules'] = modules()
         r['seal'] = digest(r)
         human = page(model, r)
