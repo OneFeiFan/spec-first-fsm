@@ -1,0 +1,30 @@
+{
+  "source": "作者把原稿交给画展后，布展组可以接下作品。接下以后要保留展出它的办法。展出前作者能取回原稿。布展组可以挂原稿，也可以挂作者认可的展览复制件。复制件要在取回原稿前用原稿制成并由作者签字。",
+  "facts": {
+    "original": "馆内有原稿",
+    "accepted": "布展组已经接下作品",
+    "signed": "馆内有作者签过字的复制件"
+  },
+  "initial": ["original"],
+  "actions": {
+    "accept": {"say":"布展组接下作品","quote":"布展组可以接下作品","needs":["original"],"unless":["accepted"],"adds":["accepted"],"loses":[]},
+    "authorize": {"say":"制成复制件并取得作者签字","quote":"用原稿制成并由作者签字","needs":["original"],"unless":["signed"],"adds":["signed"],"loses":[]},
+    "return_art": {"say":"作者取回原稿","quote":"展出前作者能取回原稿","needs":["original"],"adds":[],"loses":["original"]},
+    "show_copy": {"say":"挂出签过字的复制件","quote":"可以挂作者认可的展览复制件","needs":["accepted","signed"],"adds":[],"loses":[]},
+    "show_original": {"say":"挂出原稿","quote":"可以挂原稿","needs":["accepted","original"],"adds":[],"loses":[]}
+  },
+  "agency": {
+    "accept": "local",
+    "authorize": "joint",
+    "return_art": "external",
+    "show_copy": "local",
+    "show_original": "local"
+  },
+  "promise": {
+    "trigger": "accept",
+    "finish": ["show_original","show_copy"],
+    "say": "作品能够展出",
+    "quote": "接下以后要保留展出它的办法",
+    "basis": "given"
+  }
+}
