@@ -1,0 +1,17 @@
+{
+  "source": "排练室只接待领队和普通团员。领队带工牌一定能开门。普通团员没带工牌又没有钥匙就开不了。普通团员小邱带着工牌开了门，没记她有没有钥匙。普通团员小齐带了工牌，没带钥匙，她能开门吗？",
+  "attributes": {
+    "leader": ["是领队", "是普通团员"],
+    "badge": ["带着工牌", "没带工牌"],
+    "key": ["带着钥匙", "没带钥匙"]
+  },
+  "ask": {"anchor": "开门", "question": "能开门吗？", "yes": "可以开门", "no": "不能开门"},
+  "rules": [
+    {"id": "team", "quote": "领队带工牌一定能开门", "when": {"leader": true, "badge": true}, "then": true},
+    {"id": "neither", "quote": "普通团员没带工牌又没有钥匙就开不了", "when": {"leader": false, "badge": false, "key": false}, "then": false}
+  ],
+  "records": [
+    {"id": "qiu", "quote": "普通团员小邱带着工牌开了门", "known": {"leader": false, "badge": true}, "outcome": true}
+  ],
+  "case": {"quote": "普通团员小齐带了工牌，没带钥匙", "known": {"leader": false, "badge": true, "key": false}}
+}
