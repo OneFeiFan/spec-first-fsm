@@ -28,6 +28,7 @@ def clause(text,start,end):
 # Keep trailing question marks with the clause they qualify. Match only the
 # body for overlap, so a quote starting at a comma cannot inherit earlier doubt.
 _CLAUSE=re.compile(r'([^，。；？！,;?!.\r\n]+)[！!？?]*')
+_CHECK_TAIL=re.compile(r'(?:[ \t\r\n]+[？?]|[，,。.\r\n][ \t\r\n]*(?:对吗|对不对|是吗|是不是这样|是这样吗|没错吧|行吗|可以吗|是吧|对吧|好不好|可以不)[ \t]*[。！？?!]?(?=$|[，,；;\r\n。！？?!]))')
 _IMPOSSIBLE=re.compile(r'(?<![不没非未])(?<!不是)(?<!没有)(?<!未必)(?<!不能)不可能(?![不没非未])')
 _PAUSE=re.compile(r'(?<![不没非别])(?<!不是)(?<!不要)(?<!不能)(?<!无需)(?:'+HOLD+r')')
 
@@ -43,9 +44,11 @@ def _fragments(text,quote):
             if pos<0:break
         if pos<part.end(1):
             yield part.group()
+            if part.end()==part.end(1) and _CHECK_TAIL.match(text,part.end()):
+                yield '？'
 
 def _doubt(fragment):
-    return bool(re.search(r'[？?]',fragment)) or tentative_text(_IMPOSSIBLE.sub('不…',fragment.rstrip('！!')))
+    return bool(re.search(r'[？?]|请问',fragment)) or tentative_text(_IMPOSSIBLE.sub('不…',fragment.rstrip('！!')))
 
 def tentative_quote(text,quote) -> bool:
     """Flag visible uncertainty cues. Meaning and the scope of negation still require review."""

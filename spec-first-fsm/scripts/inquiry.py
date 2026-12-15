@@ -7,7 +7,7 @@ import re
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from spec_only import label, require, unique, keys, digest
-from reply_review import tentative_quote
+from reply_review import tentative_quote, _CHECK_TAIL
 
 # Hypotheses below are deliberately alternatives. A keyword never commits either side.
 ANGLES = {
@@ -51,6 +51,9 @@ def scan(text, origin):
         tags=[k for k,r in (("疑问或未定",UNCERTAIN),("有否定",NEGATED),("条件或量词",RESTRICT))
               if re.search(r,quote)]
         clauses[f"S{len(clauses)+1}"]=dict(quote=quote,start=start,end=start+len(quote),hints=tags)
+        if (quote[-1] not in '。！？!?；;' and _CHECK_TAIL.match(text,start+len(quote))
+                or quote[-1]=='。' and _CHECK_TAIL.match(text,start+len(quote)-1)):
+            clauses[f"S{len(clauses)}"]['trailing_check']=True
     require(clauses,"原话为空")
     hypotheses=[]
     for kind,(pattern,scenario,left,right) in ANGLES.items():
@@ -96,7 +99,8 @@ def review(record,cards):
                 "事实或边界必须保留直接原话")
         if row["status"] in ("given","out"):
             for ref in (row,*row.get("also",[])):
-                require(not tentative_quote(record["clauses"][ref["source"]]["quote"],ref["quote"]),
+                unit=record["clauses"][ref["source"]]
+                require(not unit.get("trailing_check") and not tentative_quote(unit["quote"],ref["quote"]),
                         "原句含疑问、转述或未定措辞。请保留未决并检查完整上下文")
             excluded.add(topic)
     require(not (settled & (cards["known"].keys()-excluded)),"未定或转述不能记为已定")
