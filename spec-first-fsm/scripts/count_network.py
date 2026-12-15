@@ -22,7 +22,7 @@ class Budget:
     def stats(self):
         return dict(ms=round((time.perf_counter()-self.start)*1000,3),work=self.steps)
 
-def rules(m,budget):
+def rules(m,budget,*,with_scope=True):
     keys(m,'name groups starts visible definitions safety goal actions')
     require(label(m['name']) and isinstance(m['groups'],dict) and m['groups'],'需要独立说明、同类计数分组')
     fields=[]
@@ -36,8 +36,9 @@ def rules(m,budget):
         require(label(k) and type(n) is int and 0<n<=10000 and isinstance(places,list) and places and
                 all(isinstance(x,str) and x.isidentifier() for x in places),'计数域未说明或过大')
         fields.extend(places)
-        space*=math.comb(n+len(places)-1,len(places)-1)
-        concrete*=len(places)**n
+        if with_scope:
+            space*=math.comb(n+len(places)-1,len(places)-1)
+            concrete*=len(places)**n
         sizes.update(dict.fromkeys(places,n))
     require(len(set(fields))==len(fields) and isinstance(m['visible'],list) and
             set(m['visible'])<=set(fields) and len(set(m['visible']))==len(m['visible']),'重名或观察范围无效')
@@ -78,6 +79,8 @@ def rules(m,budget):
         # Reuse transitions only. Visibility, safety, timing and all strategies are computed afresh.
         sig=digest([engine,m['groups'],a,[dict(guard=expand(x['if']),delta=x['delta']) for x in row['branches']]])
         moves[a]=(sig,branches)
+    if not with_scope:
+        return fields,sizes,safety,goal,moves,None
     return fields,sizes,safety,goal,moves,dict(count_domain=str(space),labelled_bits=concrete.bit_length(),
                                             labelled_domain=str(concrete) if concrete.bit_length()<4000 else None)
 
