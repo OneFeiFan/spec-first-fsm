@@ -1,7 +1,6 @@
 """Ask one concrete question at a time. Never turn a solver witness into a decision."""
 import argparse
 import hashlib
-import re
 import importlib.util
 import json
 import subprocess
@@ -18,6 +17,7 @@ sys.path.insert(0,str(HERE))
 import z3 as z
 import spec_only as core
 import reply_binding
+from reply_binding import answers,project_scope
 from reply_review import tentative_quote
 from spec_only import require as check
 from proof_base import Budget,Unproved
@@ -46,50 +46,14 @@ def verify(p):
     return r
 
 
-def answers(history):
-    result=dict(picks={},once={},deferred={},other={})
-    for row in history:
-        op,key=row["op"],row["id"]
-        slot="once" if key.startswith("once:") else "picks"
-        if op=="undo":
-            for d in result.values():d.pop(key,None)
-            continue
-        if op=="approve":continue
-        check(key not in result[slot],"已确认的问题须先撤销再改答")
-        check(key not in result["other"],"有选项以外的原话，请修订模型或先明确撤回旧意见")
-        result["deferred"].pop(key,None)
-        result["other"].pop(key,None)
-        result[op][key]=dict(choice=row.get("choice"),quote=row["quote"])
-    result["once"]={k[5:]:v for k,v in result["once"].items()}
-    return result
-
-
-def project_scope(record,quote):
-    """Check active answers even when importing a previously recorded approval."""
-    check(core.label(quote) and not tentative_quote(quote,quote),
-          "原话含疑问、犹豫、转述或暂缓，不能确认项目范围")
-    if (record.get('revision') or {}).get('quotes'):
-        check(record.get('reply_bundle'),"候选之外的答复尚未逐条对应模型")
-    check(not re.search(r'没[有想定]|先[不别]|不要|不[能确认通过同批接采冻结]|等等|暂[缓停不]|撤[回销]|[?？]|演练|示例|仅供',quote)
-          and not re.search(r'(?:未|没|拒绝|并非|不是|无法|不能算|不代表|尚未|不予|有待|再|请|待)(?:正式|最终|我|你|他|她|我们|对方|被|予以|作出|给出|\s){0,3}(?:同意|采纳|确认|批准|通过|接受|认可|冻结)',quote)
-          and re.search(r'同意|采纳|确认|按这|批准|通过|就这样|可以冻结|确认冻结|接受|认可',quote),
-          "没有清楚的项目采纳原话，请先保留待审")
-    active=answers(record['history'])
-    check(not active['deferred'] and not active['other'],'仍有暂缓或候选以外的意见，请明确处理去向')
-    for kind in ('picks','once'):
-        for row in active[kind].values():
-            text=row['quote']
-            check(core.label(text) and not tentative_quote(text,text),'旧选择仍有疑问或未定措辞，请先复核')
-
-
 def update(prev,args):
     log=list(prev["history"])
     check(prev["result"]["status"]!="unknown","求解未决，请调整预算后重试")
     check(core.label(args.quote),"须保留确认或修改的原话")
     q=prev["result"]
     visible={w["id"]:w for w in q.get("questions",[])}
-    if args.choose or args.once or args.undo:
-        text=re.sub(r'撤[回销]暂缓','撤回决定',args.quote) if args.undo else args.quote
+    if args.choose or args.once:
+        text=args.quote
         check(not tentative_quote(text,text),
               "答复仍有疑问或未定措辞，保留原话，不据此选择、增加约束或撤销")
     if args.approve:
@@ -115,6 +79,7 @@ def update(prev,args):
         key=args.other or args.defer
         check(key in visible,"只能对本轮有依据的问题保留意见")
         log.append(dict(op="other" if args.other else "deferred",id=key,quote=args.quote))
+    answers(log)
     return log
 
 
@@ -173,6 +138,8 @@ def review(b,r,a,history,bundle=None):
         for row in history:
             if row["op"]=="approve":continue
             label={"picks":"选择","once":"只允许一次","undo":"撤销","other":"需要补充","deferred":"暂缓"}[row["op"]]
+            if row.get("from_round"):
+                label="从上一版保留的暂缓　"+row["id"]
             lines.append("- "+label+"　"+row["quote"])
         lines.append("")
     if status=="unknown":return lines+["未决　"+r["reason"]]
@@ -255,6 +222,7 @@ def main():
     modules={f:sha(HERE/f) for f in ("discover.py","synthesis.py","spec_only.py","proof_base.py")}
     legacy=dict(modules)
     modules["reply_review.py"]=sha(HERE/"reply_review.py")
+    modules["reply_binding.py"]=sha(HERE/"reply_binding.py")
     lineage=None
     bundle=None
     if args.prev:
@@ -267,9 +235,10 @@ def main():
         bundle=old.get("reply_bundle")
         allowed=(modules,v8,v10,v12)
         if bundle:
-            modules.update({f:sha(HERE/f) for f in ("reply_review.py","reply_binding.py")})
             allowed=(modules,)
         check(old["modules"] in allowed and old["z3"]==z.get_version_string(),"求解环境已变，需要新版本复核")
+        reply_binding.previous_pauses(old)
+        check(answers(old["history"])==old["answers"],"历史与当前答复不一致")
         lineage=old.get("revision")
         source=args.prev/"brief.json"
         history=update(old,args)
@@ -282,6 +251,10 @@ def main():
     check_brief(b)
     if args.revision_of:
         previous=verify(args.revision_of)
+        reply_binding.previous_pauses(previous)
+        check(answers(previous["history"])==previous["answers"],"旧版历史与答复不一致")
+        for key,row in previous["answers"]["deferred"].items():
+            history.append(dict(op="deferred",id=key,quote=row["quote"],from_round=previous["seal"]))
         check(not previous.get("reply_bundle") or args.replies,"修订不能丢掉旧的答复及关联规则")
         earlier=read(args.revision_of/"brief.json")
         check(earlier["version"]!=b["version"],"修订必须使用新版本号")
@@ -301,7 +274,6 @@ def main():
         if lineage:
             check(set(lineage["quotes"])<={v["reply"] for v in bundle["review"]["data"]["turns"]},
                   "原话记录缺少前版尚未覆盖的自由回复")
-        modules.update({f:sha(HERE/f) for f in ("reply_review.py","reply_binding.py")})
     a=answers(history)
     t=Budget(args.ms)
     if args.prev and a["picks"]==old["answers"]["picks"] and a["once"]==old["answers"]["once"]:
@@ -334,6 +306,8 @@ def main():
     folder.mkdir(parents=True,exist_ok=False)
     (folder/"brief.json").write_bytes(source.read_bytes())
     prompt=next_page(b,r)
+    if held_outside and r["status"]=="ask":
+        prompt=["# 先核对暂缓范围","","原问题在新版中已改名、消失或暂不可达。请先查明它与新问题的关系，勿换个说法追问。"]
     if bound and bound["issues"] and r["status"]=="review":
         prompt=["# 暂不能确认","",bound["issues"][0],"","请先核对审阅页中的原话与行为。"]
     (folder/"next.md").write_text("\n".join(prompt)+"\n",encoding="utf8")

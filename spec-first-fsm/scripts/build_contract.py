@@ -138,7 +138,7 @@ def compile_model(folder,kind,document=None,reach=()):
 def engine(linked=False):
     modules=("spec_only","prove","prior","symbolic","proof_base","proof_matrix","proof_product","axiom_audit",
              "synthesis","discover","build_contract","handoff","reply_review")
-    if linked:modules+=("reply_binding",)
+    modules+=("reply_binding",)
     return dict(python=platform.python_version(),z3=z3.get_version_string(),platform=sys.platform,
                 files={k:sha(HERE/(k+".py")) for k in modules})
 

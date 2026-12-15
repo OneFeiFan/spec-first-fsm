@@ -3,7 +3,88 @@ from pathlib import Path
 import sys,re
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from spec_only import canonical,digest,require,keys,label
-from reply_review import prefix,make,verify_record
+from reply_review import prefix,make,verify_record,release_pause,tentative_quote,_explicit_hold
+
+
+# Keep the history interpreter independent of z3. The compiler and task handoff
+# also use it when opening an archive created under older quote rules.
+def answers(history):
+    result=dict(picks={},once={},deferred={},other={})
+    for row in history:
+        op,key=row['op'],row['id']
+        if op=='approve':continue
+        text=row['quote']
+        require(label(text),'答复缺少原话')
+        if key in result['deferred']:
+            require(op=='undo' and release_pause(text),'原问题已暂缓，须先明确单独解除本项暂缓')
+            del result['deferred'][key]
+            continue
+        if op=='undo':
+            require(any(key in d for d in result.values()),'没有可撤销的旧选择')
+            require(not tentative_quote(text,text) and re.search(r'撤[回销]|收回|取消|作废',text)
+                    and not re.search(r'不|没|别|如果|假如|考虑|等到|之后|请问|吗|能否|是否|不要',text),
+                    '撤销原话未定或未明确要求撤回本项选择')
+            for d in result.values():d.pop(key,None)
+            continue
+        require(op in result and key.startswith('once:')==(op=='once'),'记录类型与操作不符')
+        require(key not in result['once'] and key not in result['picks'],'已确认的问题须先撤销再改答')
+        require(key not in result['other'],'有选项以外的原话，请修订模型或先明确撤回旧意见')
+        if op=='deferred':
+            require(_explicit_hold({'q':dict(original=text)},[dict(turn='q',quote=text)])
+                    and not re.search(r'如果|假如|只要|才暂缓|是否|吗|能否|建议|考虑',text),
+                    '没有明确暂缓的原话，保留意见，先核对范围')
+        result[op][key]=dict(choice=row.get('choice'),quote=text)
+    result['once']={k[5:]:v for k,v in result['once'].items()}
+    return result
+
+
+def previous_pauses(record):
+    revision=record.get('revision') or {}
+    old=answers(revision.get('old_decisions_for_review',[]))['deferred']
+    prefix=record['history'][:len(old)]
+    require(len(prefix)==len(old) and
+            all(row['op']=='deferred' and row.get('from_round')==revision['previous'] for row in prefix)
+            and answers(prefix)['deferred']==old,'旧版暂缓未原样移交，请回到仍含原话的轮次修订')
+
+
+# Only a narrowly worded assent to the whole proposal can pass automatically.
+# Even a match needs the reviewer to verify the speaker, authority and scope.
+_APPROVAL=re.compile(
+    r'(?:我们?)?(?:现在|正式|明确)?(?:全部|整体|完全)?(?:同意|采纳|批准|接受|认可|确认(?:采纳|通过|冻结))'
+    r'(?:(?:按|采用|采纳|使用|执行|冻结|通过|将|把)?(?:这份|这套|这张|这版|本次|本版|本|整份|整套|整张|整|全部|所有)'
+    r'(?:审阅页(?:中|上)?的?|审阅材料中的?)?(?:全部|所有|整套|完整)?(?:项目|业务)?'
+    r'(?:规则|方案|表|材料|审阅页|审阅材料|决策表|操作表|行为表|规范|版本)'
+    r'(?:执行|实施|开发|冻结|用于(?:实际|本)?项目(?:开发)?|作为(?:本次|项目)?开发依据)?)?[。！!]?')
+
+
+def project_scope(record,quote):
+    require(label(quote) and _APPROVAL.fullmatch(quote.strip()),
+            '没有清楚的整份项目采纳原话，收到材料、局部同意或带条件的表态均保留待审')
+    previous_pauses(record)
+    active=answers(record['history'])
+    if 'answers' in record:
+        require(active==record['answers'],'历史与当前答复不一致，先复核原记录')
+    require(not active['deferred'] and not active['other'],'仍有暂缓或候选以外的意见，请明确处理去向')
+    for kind in ('picks','once'):
+        for row in active[kind].values():
+            text=row['quote']
+            require(not tentative_quote(text,text),'旧选择仍有疑问或未定措辞，请先复核')
+    notes=(record.get('revision') or {}).get('quotes',[])
+    if notes:
+        bundle=record.get('reply_bundle')
+        require(bundle,'候选之外的答复尚未逐条对应模型')
+        require(not omitted_notes(bundle['review'],notes),'旧意见仍缺少可追溯的声明和处理去向')
+
+
+def omitted_notes(material,notes):
+    """Each old remark must be reviewed in its own turn, beyond background."""
+    covered={x['turn'] for x in material['claims'] if x['kind']!='context'}
+    missing=[]
+    for text in notes:
+        turns={r['id'] for r in material['data']['turns'] if r['reply']==text}
+        if not turns or not turns<=covered:
+            missing.append(text)
+    return missing
 
 
 def validate_material(material):
@@ -57,10 +138,8 @@ def inspect(bundle,brief,table,duties):
     if material['pending']['tentative']:issues.append('疑似把犹豫或转述当作定论　'+'、'.join(material['pending']['tentative']))
     if material['conflicts']:issues.append('同一事项有多条口径，须核对是否冲突')
     if material['unquoted']:issues.append('有原话片段未审阅　'+'、'.join(material['unquoted']))
-    for note in bundle['notes']:
-        covered={row['id'] for row in material['data']['turns'] if row['reply']==note['quote']}
-        if not any(x['turn'] in covered and x['kind']!='context' for x in by_id.values()):
-            issues.append('未核对旧版意见　'+note['quote'])
+    for text in omitted_notes(material,[n['quote'] for n in bundle['notes']]):
+        issues.append('未核对旧版意见　'+text)
     for cid in active:
         claim=by_id[cid]
         kind=claim['kind']

@@ -127,6 +127,8 @@ def tasks(build,folder,owners):
             and c['kind']==r['history'][-1].get('scope','demo')
             and r['result']['status']=='approved' and not r['result']['questions'] and not r['answers']['other'],
             '未确认、未冻结或来源不一致')
+    if c['kind']=='project':
+        reply_binding.project_scope(r,c['approval'])
     trace=reply_binding.ready(r,brief,c['duties'])
     require(trace==c.get('reply_check'),'原始回答与合同的依据不同')
     if trace:

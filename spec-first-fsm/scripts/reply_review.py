@@ -62,9 +62,12 @@ def _explicit_hold(facts,refs):
 
 # Mentioning the old pause is essential in an explicit release. Require a
 # standalone utterance, its full words and a precise link to the old pause.
-_RESUME=re.compile(r'(?:我们?)?(?:现在|正式|决定)?(?:撤回|收回|取消)(?:(?:之前|此前|上次|刚才|原来)的?)?'
+_RESUME=re.compile(r'(?:我们?)?(?:现在|正式|决定)?(?:撤回|撤销|收回|取消)(?:(?:之前|此前|上次|刚才|原来)的?)?'
                    r'(?:暂缓|先不定|先不决定)(?:的(?:要求|决定|安排|说法))?')
-_UNDO_PAUSE=re.compile(r'(?:撤回|收回|取消|不想|不必|无需|不再|不用)(?:(?:之前|此前|上次|刚才|原来)的?)?(?:'+HOLD+r')')
+_UNDO_PAUSE=re.compile(r'(?:撤回|撤销|收回|取消|不想|不必|无需|不再|不用)(?:(?:之前|此前|上次|刚才|原来)的?)?(?:'+HOLD+r')')
+
+def release_pause(text):
+    return label(text) and bool(_RESUME.fullmatch(text.strip().rstrip('。！!')))
 
 def _resume(facts,item,prior,active,doubtful):
     if item['kind']!='withdraw' or not prior or item.get('also'):
@@ -72,7 +75,7 @@ def _resume(facts,item,prior,active,doubtful):
     if not all(k in active and active[k]['kind']=='defer' and k not in doubtful for k in prior):
         return False
     original=facts[item['turn']]['original'].strip().rstrip('。！!')
-    return item['quote'].strip().rstrip('。！!')==original and bool(_RESUME.fullmatch(original))
+    return item['quote'].strip().rstrip('。！!')==original and release_pause(original)
 
 KINDS={'stated','uncertain','reported','outside','scope','proposal','withdraw','defer','context'}
 DECISIONS=('stated','outside','scope')
@@ -141,7 +144,10 @@ def make(data,annot,previous=None,*,archive=None):
         require(item['kind']!='withdraw' or prior,'撤回应指明范围')
         require(not prior or item['kind'] in ('withdraw','stated','outside','scope','defer'),
                 '猜测、转述或不确定的说法不能自动替代原有条件')
-        if item['kind'] in (*DECISIONS,'withdraw') and not _resume(facts,item,prior,active,doubtful) and any(
+        resume=_resume(facts,item,prior,active,doubtful)
+        if item['kind']=='withdraw' and any(active.get(k,{}).get('kind')=='defer' for k in prior):
+            require(resume,'未定或未明确解除暂缓，须整句单独对应本项')
+        if item['kind'] in (*DECISIONS,'withdraw') and not resume and any(
                 tentative_quote(facts[o['turn']]['original'],o['quote']) for o in origins[cid]):
             doubtful.add(cid)
         if item['kind']=='defer' and not _explicit_hold(facts,origins[cid]):
