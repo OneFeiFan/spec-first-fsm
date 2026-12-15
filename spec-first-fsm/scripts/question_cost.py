@@ -21,9 +21,9 @@ def _prepare(m, b):
             '须列出非空世界及各题的回复表')
     b.check(len(outcomes) + len(questions))
     require(all(label(w) and label(v) for w, v in outcomes.items()), '世界与结果类须为非空文本')
-    replies, active, held = {}, [], []
+    replies, active, held, domains = {}, [], [], {}
     for q, item in questions.items():
-        keys(item, 'replies', 'cost risk deferred')
+        keys(item, 'replies', 'cost risk deferred domains')
         table = item['replies']
         b.check(len(outcomes))
         require(label(q) and isinstance(table, dict) and table.keys() == outcomes.keys(),
@@ -34,6 +34,15 @@ def _prepare(m, b):
         if 'cost' in item:
             require(type(item['cost']) is int and item['cost'] > 0, '题目成本须为正整数')
         (held if item.get('deferred') else active).append(q)
+        if 'domains' in item:
+            require(isinstance(item['domains'], list), '提问题设需要逐一列出相容的世界组')
+            domains[q] = []
+            for group in item['domains']:
+                require(isinstance(group, list) and group, '每个可用的题设须有非空范围')
+                b.check(len(group))
+                require(all(label(w) and w in outcomes for w in group) and len(set(group)) == len(group),
+                        '题设组中有未知或重复的世界')
+                domains[q].append(frozenset(group))
         replies[q] = {}
         for w, values in table.items():
             require(isinstance(values, list) and values, '可行回复须为非空列表')
@@ -48,7 +57,7 @@ def _prepare(m, b):
     require(len({'risk' in questions[q] for q in active}) <= 1, '可问题的风险请全部给出或全部省略')
     active.sort()
     held.sort()
-    return replies, active, held
+    return replies, active, held, domains
 
 
 def _protected(replies, held, worlds, b):
@@ -63,7 +72,7 @@ def _protected(replies, held, worlds, b):
     return held, support.values()
 
 
-def _rank(m, state, replies, active, parked, b):
+def _rank(m, state, replies, active, parked, domains, b):
     """Build overlapping branches by filtering, never summing their sizes."""
     questions, outcomes = m['questions'], m['worlds']
     held, supports = parked
@@ -79,8 +88,13 @@ def _rank(m, state, replies, active, parked, b):
     # Reply renaming can hide a direct repeat even when every pair of
     # parked replies overlaps and the support test alone would let it pass.
     aliases = {frozenset(build_branches(q).values()) for q in held}
-    moves, excluded = {}, []
+    moves, excluded, unavailable = {}, [], []
     for q in active:
+        if q in domains:
+            b.check(1 + len(state) * len(domains[q]))
+            if not any(state <= region for region in domains[q]):
+                unavailable.append(q)
+                continue
         groups = build_branches(q)
         if aliases and frozenset(groups.values()) in aliases:
             excluded.append(q)
@@ -120,13 +134,13 @@ def _rank(m, state, replies, active, parked, b):
         ranking.append(dict(id=q, cut=cut, cost=questions[q].get('cost', 1),
                             risk=questions[q].get('risk'), branches=stats))
     ranking.sort(key=lambda t: (-Fraction(t['cut'], t['cost']), -(t['risk'] or 0), t['cost'], t['id']))
-    return dict(summary, ranking=ranking, protected=excluded), moves
+    return dict(summary, ranking=ranking, protected=excluded, unavailable=unavailable), moves
 
 
 def _obstruction(state, outcomes, info, moves):
     left = min(state)
     right = min(w for w in state if outcomes[w] != outcomes[left])
-    return dict(pair=[left, right], protected=info['protected'],
+    return dict(pair=[left, right], protected=info['protected'], unavailable=info['unavailable'],
                 shared={q: next(a for a, child in branches.items() if child == state)
                         for q, branches in moves.items()}, path=[])
 
@@ -195,7 +209,7 @@ def select(model, budget=None, *, mode='greedy', max_cost=None):
     b = budget if budget is not None else Budget()
     empty = dict(mode=mode, next=None, worst_cost=None, ranking=[], policy={}, adopted=False, frozen=False)
     try:
-        replies, active, held = _prepare(model, b)
+        replies, active, held, domains = _prepare(model, b)
         outcomes = model['worlds']
         state = frozenset(outcomes)
         base = dict(empty, deferred=held, metric='cost' if 'cost_basis' in model else 'questions',
@@ -203,7 +217,7 @@ def select(model, budget=None, *, mode='greedy', max_cost=None):
         if len(base['outcomes']) == 1:
             return dict(base, status='same', worst_cost=0, pairs=0)
         parked = _protected(replies, held, state, b)
-        args = replies, active, parked
+        args = replies, active, parked, domains
         info, moves = _rank(model, state, *args, b)
         base.update(info)
         if mode == 'exact':
@@ -235,6 +249,10 @@ def after_reply(model, question, reply, budget=None):
     updated = dict(model, worlds={w: model['worlds'][w] for w in keep}, questions={
         q: dict(t, replies={w: list(t['replies'][w]) for w in keep})
         for q, t in model['questions'].items()})
+    left = set(keep)
+    for item in updated['questions'].values():
+        if 'domains' in item:
+            item['domains'] = [sorted(part) for group in item['domains'] if (part := left.intersection(group))]
     return dict(status='continue', model=updated)
 
 
