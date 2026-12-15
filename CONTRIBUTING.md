@@ -20,7 +20,9 @@ python -I -B -X utf8 tools/skill.py status
 | 比较、打包、安装 | [tools/skill.py](tools/skill.py) |
 | 检查说明与历史摘录 | [tools/check_docs.py](tools/check_docs.py) |
 
-运行时入口与相对链接都在 `spec-first-fsm/` 内。手册里的 `scripts/...` 命令以这个子目录为起点，本页命令从仓库根执行。临时试算放在 `work/`，压缩包放在 `dist/`。别把真实业务代码、聊天、密钥、虚拟环境或用户目录复制进技能。仓库尚未指定开源许可证。
+运行时入口与相对链接都在 `spec-first-fsm/` 内。手册里的 `scripts/...` 命令以这个子目录为起点，本页命令从仓库根执行。临时试算放在 `work/`，压缩包放在 `dist/`。别把真实业务代码、聊天、密钥、虚拟环境或用户目录复制进技能。
+
+本项目的原创内容采用 [MIT 许可证](LICENSE)。引入第三方示例时，请写明来源、做过的修改和适用许可。现有的 Montage 数据见[首页的许可说明](README.md#许可证)。
 
 ## 环境按任务准备
 

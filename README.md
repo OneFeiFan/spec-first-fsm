@@ -12,7 +12,14 @@
 
 > 用 $spec-first-fsm 先只看需求，不读代码。找出两种都说得通、但会改变当事人结果的做法。一次只问我一个关键问题，不确定的先留着。我们给客户每两周排一次保洁，既能单独挪其中一次，也能从某一单起整串改期。
 
-只有仓库也能试。用 Python 3.10 或以上版本，在仓库根目录运行拣货例子。输出目录需要是新目录，已有结果可以直接打开。
+还没安装技能，也可以先试拣货例子。准备好 Git 和 Python 3.10 或更高版本，在 PowerShell 里下载仓库。
+
+```powershell
+git clone https://github.com/OneFeiFan/spec-first-fsm.git
+Set-Location spec-first-fsm
+```
+
+在仓库根目录运行下面两条命令。如果已经生成过 `work/warehouse`，直接用第二条查看结果，或换一个新目录重新计算。
 
 ```powershell
 python -I -B -X utf8 spec-first-fsm/scripts/premises.py spec-first-fsm/assets/premises/warehouse.json --out work/warehouse
@@ -32,3 +39,9 @@ Get-Content -Encoding UTF8 work/warehouse/scene.md
 | 安装、比较本机副本、打包和回退 | [维护指南](CONTRIBUTING.md) · [版本记录](CHANGELOG.md) |
 
 **业务决定由人确认。** 助手提出的假设、有限模型的证明和真实软件的运行证据各有适用范围。证明通过也需要核对现实中有没有漏掉的人、动作或条件。
+
+## 许可证
+
+本项目的原创代码、文档和示例采用 [MIT 许可证](LICENSE)。
+
+[Montage 示例数据](spec-first-fsm/assets/scale/montage.json)提取自 [WfCommons 的 WfInstances](https://github.com/wfcommons/WfInstances/blob/main/pegasus/montage/montage-chameleon-2mass-10d-001.json)，沿用 [LGPL 3.0](spec-first-fsm/assets/scale/WfInstances-LICENSE.txt)。仓库保留了任务编号和依赖关系，附有数据来源、原始文件摘要及 [GPL 3.0 全文](docs/licenses/GPL-3.0.txt)。
