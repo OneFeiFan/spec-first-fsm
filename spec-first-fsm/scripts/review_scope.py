@@ -4,7 +4,7 @@ from reply_review import DECISIONS, _PAUSE, clause
 from spec_only import keys, label, require
 
 
-def _status(review, topic, cited, sources):
+def _status(review, topic, cited, sources, protected):
     # The choice of excerpts cannot hide another active answer on the same topic.
     current = set(review['active'])
     active = {r['id']: r for r in review['claims'] if r['id'] in current}
@@ -30,14 +30,14 @@ def _status(review, topic, cited, sources):
         return 'scope', '用户已界定本次范围，不再追问或据此授权。'
     if kinds.intersection(DECISIONS):
         return 'decided', '这件事已有明确口径，请沿用原条件，不再重问。'
-    if any(r['kind'] in ('outside', 'defer') for r in relevant.values()):
+    if any(r['kind'] in ('outside', 'defer') and k not in protected for k,r in relevant.items()):
         return 'review', '所引主题涉及排除或暂缓，请先核实是否仍适用。'
     if topic in review['pending']['questions'] or any(r['topic'] == topic for r in review['claims']):
         return 'pending', '这件事仍未决，请结合已有问答核对不同假设的后果。'
     return 'new', '当前记录没有同编号的决定，请先检查是否换了说法。'
 
 
-def check(m, review, anchors):
+def check(m, review, anchors, *, protected=()):
     """Return permission to explore hypotheses, never permission to ask or adopt."""
     require(isinstance(m, dict) and label(m.get('source')), '需要用户原话')
     require(isinstance(anchors, list) and anchors and all(label(a) and a in m['source'] for a in anchors),
@@ -65,11 +65,17 @@ def check(m, review, anchors):
         require(any(text in ref['quote'] for ref in review['origins'][key]),
                 '引文应在所指声明的一条原话依据内，不能跨轮拼接')
 
+    # Only an adapter which enforces *joint* deferral in its own hypotheses
+    # may isolate specifically cited holds. Any other use of a hold stays blocked.
+    refs = set(protected)
+    require(refs <= links.keys(), '保护项没有对应引文')
+    blocks = {links[x] for x in refs} - {k for x,k in links.items() if x not in refs}
+    require(blocks <= {r['id'] for r in review['claims'] if r['kind']=='defer'}, '保护项应为暂缓')
     pending = review['pending']
     if any(pending.values()):
         warnings.append('记录仍有待核对内容，请保留未决项，不要把推演当成用户决定。')
     if pending['unquoted']:
         warnings.append('部分原话未被引用，请先核对遗漏的回答或限制。')
-    state, reason = _status(review, record['topic'], set(links.values()), sources)
+    state, reason = _status(review, record['topic'], set(links.values()), sources, blocks)
     return dict(result, seal=review['seal'], topic=record['topic'], pending=pending,
                 state=state, probe=state in ('new', 'pending'), reason=reason)
