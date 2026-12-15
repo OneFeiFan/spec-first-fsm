@@ -25,6 +25,60 @@ def response(graph,where='A',choice='many'):
 
 @unittest.skipUnless(z3,'需 Z3')
 class Response(unittest.TestCase):
+    def test_bad_hint_falls_back_but_never_replaces_a_certificate(self):
+        m=_case('changed_graph',('Q',),{'Q':('Q','F'),'F':('Q',)})[0]
+        hint=dict(node=[1,0])
+        for rounds,expected in [(0,'disabled'),(3,'rejected_hint')]:
+            r=pc.analyze(m,'Finish',hint=hint,rounds=rounds)
+            self.assertEqual(r['rank_search']['status'],expected)
+            self.assertEqual(r['status'],'counterexample',r.get('reason'))
+            self.assertEqual(r['verification']['reason'],'cycle')
+        r=pc.analyze(m,'Finish',certificate=dict(exclude=[],rank=hint),hint=hint)
+        self.assertEqual(r['status'],'unknown')
+        self.assertIn('不下降',r['reason'])
+        self.assertEqual(r['search'],{})
+
+    def test_valid_progress_despite_flat_hint(self):
+        m=_case('almost_done',('Q',),{'Q':('F',),'F':('Q',)})[0]
+        r=pc.analyze(m,'Finish',hint=dict(node=[0,0]))
+        self.assertEqual(r['rank_search']['status'],'rejected_hint')
+        self.assertEqual(r['verification']['method'],'snapshot')
+        self.assertEqual(r['status'],'proved')
+
+    def test_step_limit_is_local_to_each_obligation(self):
+        m=response(dict(S=('F',),F=('S',)),where='S')
+        r=pc.analyze(m,'Finish',hint=dict(node=[1,0]))
+        self.assertEqual(r['status'],'proved')
+        self.assertIn('每次从尚未办完的触发点到下次达标最多 1 步',pc.report(m,r))
+        self.assertIn('不限制达标以后',pc.report(m,r))
+
+    def test_inconsistent_start_independent_of_open_branch(self):
+        m=_case('raw_init_open',('S','F'),{'S':('S',),'F':()})[0]
+        m['invariants']['NoF']={'from':['Graph'],'test':['ne','$node','F']}
+        m['operations']['step'][1]['decision']='open'
+        found=pc.analyze(m)
+        self.assertEqual(found['status'],'invalid_model')
+        self.assertEqual(found['coverage']['contract'],'not_checked')
+        self.assertEqual(found['evidence']['trace'],dict(initial=dict(node='F'),steps=[]))
+        self.assertIn('Rule_F_0',pc.report(m,found))
+        verified=pc.analyze(m,'Finish',certificate=found['evidence'])
+        self.assertEqual(verified['verification'],dict(reason='invariant',steps=0,violated=['NoF']))
+        self.assertIn('NoF',pc.report(m,verified))
+        other=dict(trace=dict(initial=dict(node='S'),steps=[]))
+        self.assertEqual(pc.analyze(m,'Finish',certificate=other)['status'],'unknown')
+
+    def test_empty_path_needs_closed_rules_for_deadlock(self):
+        m=_case('raw_no_step',('S',),{'S':(),'F':()})[0]
+        m['operations']['step'][0]['decision']='open'
+        trace=dict(trace=dict(initial=dict(node='S'),steps=[]))
+        result=pc.analyze(m,'Finish',certificate=trace)
+        self.assertEqual(result['status'],'unknown')
+        self.assertIn('Rule_S_0',result['reason'])
+        m['operations']['step'][0]['decision']='deny'
+        closed=pc.analyze(m,'Finish',certificate=trace)
+        self.assertEqual(closed['coverage']['contract'],'checked')
+        self.assertEqual(closed['verification']['reason'],'stuck')
+
     def test_safe_service_can_loop_and_respond_repeatedly(self):
         m=response(dict(S=('S','A'),A=('F',),F=('A','D'),D=()))
         r=pc.analyze(m,'Finish',rounds=0)

@@ -27,6 +27,10 @@ from symbolic import language
 import spec_only as core
 
 
+class StaleRank(Unproved):
+    """A well-formed suggested table permits a non-decreasing step."""
+
+
 def names(m):
     prefix='monitor_'
     while any(k.startswith(prefix) for k in m['state']):
@@ -197,7 +201,8 @@ def certification(m,goal,evidence,budget):
                     nxt[o]=z.If(z.And(x[saved],active),x[o],x[k])
             else:
                 after=rank_cost(nxt,raw,rank,lit)
-                budget.exclude(z.And(rel,active,before<=after),rule['id']+' 存在不下降的一步')
+                if pdr.get_model(budget,rel,active,before<=after) is not None:
+                    raise StaleRank(rule['id']+' 存在不下降的一步')
             budget.exclude(z.And(rel,z.Not(ind(nxt))),rule['id']+' 未保持归纳式')
     return checks
 
@@ -276,6 +281,16 @@ def trigger_check(m,goal_id,compiled,evidence,v,budget,generate):
         v['trigger']='excluded'
 
 
+def initial_violation(m,compiled,evidence):
+    """Only an actual invariant failure is independent of all transition choices."""
+    trace=evidence.get('trace') if isinstance(evidence,dict) else None
+    if not isinstance(trace,dict) or trace.get('steps')!=[]:
+        return False
+    state=trace.get('initial')
+    pdr.valid(state,m['state'])
+    return compiled[0](state) and any(not test(state) for test in compiled[1].values())
+
+
 def analyze(m,goal_id=None,*,ms=30000,rounds=48,certificate=None,hint=None):
     budget=Budget(ms)
     compiled=core.prepare(m)
@@ -287,18 +302,27 @@ def analyze(m,goal_id=None,*,ms=30000,rounds=48,certificate=None,hint=None):
     warnings=m['questions']+core.grounding(m)
     states=math.prod(len(v) for v in m['state'].values())
     out=dict(format='progress-1',goal=goal_id,mode=mode,version=m['version'],name=m['name'],scope=m['scope'],
-             query=goal,raw_states=states,limit_ms=ms,rank_rounds=rounds,search={},coverage={},warnings=warnings,
+             query=goal,raw_states=states,limit_ms=ms,rank_rounds=rounds,search={},coverage={'contract':'not_checked'},warnings=warnings,
              frozen=False,status='unknown',z3=z.get_version_string())
     try:
         core.require(0<ms<=600000 and 0<=rounds<=500,'时限或候选轮数超出范围')
-        # An empty target can be a genuine progress failure. Check only
-        # the transition contract here; the monitor retains the real target.
-        test=dict(kind='avoid',target=True)
-        pdr.check_contract(m,test,budget,out['coverage'])
         evidence=certificate
+        if evidence is None and m['invariants']:
+            evidence=pdr.initial_error(m,dict(kind='avoid',target=False),budget)
+        if initial_violation(m,compiled,evidence):
+            warnings.append('仅核对原始初态，未检查操作或后续进度。')
+            pending=[r['id'] for rows in m['operations'].values() for r in rows if r['decision']=='open']
+            if pending:
+                warnings.append('仍未决定的操作分支有 '+'、'.join(pending)+'。')
+        else:
+            # Even a zero-step dead end needs the complete transition contract.
+            # An empty target can be a genuine failure, so test the contract alone.
+            pdr.check_contract(m,dict(kind='avoid',target=True),budget,out['coverage'])
         if evidence is None:
-            rank=hint
-            if hint is not None:
+            rank=hint if rounds else None
+            if not rounds and hint is not None:
+                out['rank_search']=dict(status='disabled',reason='设置了零轮，跳过外部提示')
+            elif hint is not None:
                 out['rank_search']=dict(status='supplied_hint')
             elif rounds:
                 rank,out['rank_search']=propose(m,goal,compiled,budget,rounds)
@@ -306,12 +330,25 @@ def analyze(m,goal_id=None,*,ms=30000,rounds=48,certificate=None,hint=None):
             if 'exclude' in evidence and rank is not None:
                 evidence['rank']=rank
         need(isinstance(evidence,dict),'证据须为对象')
+        if 'trace' not in evidence:
+            try:
+                info=certification(m,goal,evidence,budget)
+            except StaleRank as ex:
+                if certificate is not None or hint is None:
+                    raise
+                # A stale hint does not witness a real loop. Keep the same
+                # time budget. Verification never searches for new evidence.
+                out['rank_search']=dict(status='rejected_hint',reason=str(ex),search=out['search'])
+                budget.left()
+                out['search']={}
+                evidence=search(m,goal,True,budget,out['search'])
+                if 'trace' not in evidence:
+                    info=certification(m,goal,evidence,budget)
         if 'trace' in evidence:
             core.keys(evidence,'trace')
             info=replay(m,goal_id,compiled,evidence['trace'],budget,generated=certificate is None)
             status='invalid_model' if info['reason']=='invariant' else 'counterexample'
         else:
-            info=certification(m,goal,evidence,budget)
             trigger_check(m,goal_id,compiled,evidence,info,budget,certificate is None)
             if info.get('trigger') in ('excluded','not_established'):
                 warnings.append('没有可达的、触发时仍未满足的义务。请核对适用范围。' if info['trigger']=='excluded' else
@@ -333,11 +370,15 @@ def report(m,out):
     if status in ('conditional','proved'):
         result='在给定前提下证明成立，仍需核实范围。' if status=='conditional' else '在本次模型内成立。'
         if v['method']=='rank':
-            result+=f"各字段有非负整数分数，每走一步相关的操作，总分至少减一。最多 {v['upper']} 步。这个上界可能较宽。"
+            bound={'halt':'从起点到停止','from_initial':'从起点到首次达到目标',
+                   'response':'每次从尚未办完的触发点到下次达标'}[out['mode']]
+            result+=f"各字段有非负整数分数，每走一步相关的操作，总分至少减一。{bound}最多 {v['upper']} 步。这个上界可能较宽。"
+            if out['mode']!='halt':
+                result+='此上界不限制达标以后还能操作多少步。'
         else:
             result+='保留任意一个尚未结束时的状态，证明后续义务尚在时不可能回到该状态。'
     elif status=='invalid_model':
-        result='找到违反模型不变量的路径，先复核模型，当前不作进度判断。'
+        result=f"第 {v['steps']} 步违反模型不变量 {'、'.join(v['violated'])}，先复核模型，当前不作进度判断。"
     elif status=='unknown':
         result='本轮未得到结论。'+out['reason']
     elif v['reason']=='stuck':
