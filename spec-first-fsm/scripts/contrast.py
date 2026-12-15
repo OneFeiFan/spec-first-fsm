@@ -24,13 +24,19 @@ def name(value):
 
 
 class Matrix:
-    def __init__(self, data):
+    def __init__(self, data, *, hypotheses=False):
         check(data["backend"] == "matrix" and data["format"] == 6 and data["complete"],
               "需要第六版完整矩阵及求解记录")
         audit = data["audit"]
         check(audit["complete"] and audit["consistent"] and not audit["filtered"]
-              and not audit["initial"].get("filtered") and not audit["issues"],
-              "公理审查未清，先看原始反例")
+              and not audit["initial"].get("filtered"),
+              "公理审查未完成、不一致或有过滤掉的状态，请查看审查记录")
+        if audit["issues"]:
+            pending = "独立审查依据尚未确认"
+            check(audit["issues"] == [pending] and data.get("axioms", {}).get("assumed") is True
+                  and pending in data["blockers"],
+                  "公理审查仍有其他问题，请检查 audit.issues")
+            check(hypotheses, "独立审查依据尚未确认。仅比较候选时可加 --hypotheses，不能作为批准依据")
         s = data["scopes"][-1]
         check(s["scope"] == "full" and s["certificate"]["complete"], "缺少全域核对")
         self.states, self.initial = s["states"], s["initial"]
@@ -70,9 +76,14 @@ class Incomplete(Exception):
 
 
 class Study:
-    def __init__(self, file):
+    def __init__(self, file, *, hypotheses=False):
         b = self.spec = read(file)
-        core.keys(b, "name scenario policies events observe", "contexts required")
+        core.keys(b, "name scenario policies events observe", "contexts required ask_when")
+        self.ask_when=b.get("ask_when")
+        if "ask_when" in b:
+            core.keys(self.ask_when,"reason op before")
+            check(core.label(self.ask_when["reason"]) and self.ask_when["op"] in b["events"]
+                  and set(self.ask_when["before"])==set(b["policies"]), "需列出目标动作、每案的前态约束与原因")
         self.events, self.labels = b["events"], b["observe"]
         check(core.label(b["name"]) and core.label(b["scenario"]) and
               isinstance(b["policies"], dict) and len(b["policies"]) >= 2
@@ -96,12 +107,17 @@ class Study:
             path = (file.parent / ref["file"]).resolve()
             check(path.is_relative_to(file.parent.resolve()) and path.suffix == ".json", "记录必须在材料目录内")
             if path not in cache:
-                cache[path] = sha(path), Matrix(read(path))
+                cache[path] = sha(path), Matrix(read(path), hypotheses=hypotheses)
             digest, m = cache[path]
             check(digest == ref["sha256"], "推演记录与指定摘要不匹配")
             check(m.ops == set(self.events) and set(m.contexts) == set(self.contexts),
                   "动作或上下文不一致，不能静默删掉差异")
             self.models[key] = m
+            if self.ask_when:
+                fields=self.ask_when["before"][key]
+                check(isinstance(fields,dict) and fields and all(
+                    any(k in state and core.canonical(state[k])==core.canonical(v) for state in m.states)
+                    for k,v in fields.items()), "提问范围有未知字段或值")
             self.initial[key] = m.start(ref["initial"])
             for field, labels in self.labels.items():
                 values = {name(state[field]) for state in m.states}
@@ -110,7 +126,7 @@ class Study:
         check(len({self.view(k, i) for k, i in self.initial.items()}) == 1,
               "起点已有可见差异，先确认初态")
         self.identity = core.digest(dict(spec=sha(file), engine=sha(Path(__file__)),
-                                         core=sha(Path(core.__file__))))
+                                         core=sha(Path(core.__file__)), hypotheses=hypotheses))
 
     def screen(self, budget):
         """Reconstruct per-start conflicts, never discard a policy for another start."""
@@ -178,6 +194,13 @@ class Study:
                     action=self.events[op]["action"], edges=edges, options=opts)
         return tuple(dest), step
 
+    def relevant(self,keys,node,op):
+        cond=self.ask_when
+        if not cond:return True
+        return op==cond["op"] and all(
+            core.canonical(self.models[k].states[src][field])==core.canonical(v)
+            for k,src in zip(keys,node) for field,v in cond["before"][k].items())
+
     def shortest(self, keys, limit):
         start = tuple(self.initial[k] for k in keys)
         todo, previous = deque([start]), {start: None}
@@ -192,6 +215,7 @@ class Study:
                         steps += 1
                         dst, change = self.advance(keys, node, op, ctx)
                         if len(change["options"]) > 1:
+                            if not self.relevant(keys,node,op):continue
                             path = [change]
                             while previous[node] is not None:
                                 node, edge = previous[node]
@@ -202,11 +226,12 @@ class Study:
                             todo.append(dst)
         except Incomplete as exc:
             return dict(status="unknown", reason=str(exc), explored=steps)
-        return dict(status="indistinguishable", explored=steps, states=len(previous))
+        return dict(status="no_example" if self.ask_when else "indistinguishable", explored=steps, states=len(previous))
 
     def replay(self, keys, result):
         node = tuple(self.initial[k] for k in keys)
         for i, step in enumerate(result["trace"], 1):
+            if i==result["length"]:check(self.relevant(keys,node,step["op"]),"末步不在指定情境")
             node, actual = self.advance(keys, node, step["op"], core.canonical(step["context"]))
             check(step == actual and (len(step["options"]) > 1) == (i == result["length"]),
                   "区分路径不能逐步复现")
@@ -216,14 +241,20 @@ class Study:
 def report(study, record):
     result = record["result"]
     page = ["# " + study.spec["name"], "", study.spec["scenario"], ""]
+    if record.get("hypotheses"):
+        page += ["按假设比较。用于确认分歧，业务规则仍待决定。", ""]
+    if study.ask_when:page += [study.ask_when["reason"],""]
     if result["status"] == "ask":
         path = result["trace"]
         for step in path[:-1]:
-            page.append(step["actor"] + step["action"] + "。"
-                        + step["options"][0]["outcome"] + "。")
+            phrase=step["actor"]+step["action"]
+            opt=step["options"][0]
+            repeated=opt["decision"]=="allow" and opt["outcome"] in (step["action"], "可以"+step["action"])
+            page.append("- "+phrase+("。" if repeated else "。"+opt["outcome"]+"。"))
         change = path[-1]
-        page += ["", change["actor"] + change["action"] + "。"
-                 + study.events[change["op"]]["question"], ""]
+        question=study.events[change["op"]]["question"]
+        context=change["actor"]+change["action"]
+        page += ["", question if context in question else context+"。"+question, ""]
         options = change["options"]
         for i, opt in enumerate(options, 1):
             peers = [x for x in options if x["decision"] == opt["decision"]]
@@ -235,6 +266,7 @@ def report(study, record):
         page.append(result["reason"])
     else:
         page.append(dict(review="只剩一种候选，请核对适用范围和反例。",
+                         no_example="在这项限制下没有共同的可区分例子。放宽题设或先处理更早的分歧，不能推断各方案等价。",
                          conflict="没有候选能满足指定约定。请查看 conflicts.md 的具体路径。",
                          indistinguishable="在指定动作和观察范围内无法区分。请检查有没有漏掉的结果或角色。",
                          revise="原话超出候选，需另开修订并保留原话。", deferred="已暂缓，原候选全部保留。")[result["status"]])
@@ -259,6 +291,7 @@ def main():
     ap.add_argument("--out", type=Path)
     ap.add_argument("--prev", type=Path)
     ap.add_argument("--quote")
+    ap.add_argument("--hypotheses", action="store_true", help="只比较候选，保留未确认的独立审查依据")
     ap.add_argument("--budget", type=int, default=50000, help="maximum product transitions")
     group = ap.add_mutually_exclusive_group()
     group.add_argument("--choose", type=int)
@@ -266,7 +299,7 @@ def main():
     group.add_argument("--other", action="store_true")
     group.add_argument("--replay", type=Path)
     args = ap.parse_args()
-    study = Study(args.case.resolve())
+    study = Study(args.case.resolve(), hypotheses=args.hypotheses)
     active = list(study.models)
     history, parent, result, excluded = [], None, None, {}
     check(args.budget > 0, "预算必须为正")
@@ -309,6 +342,8 @@ def main():
     if result["status"] == "ask":
         study.replay(active, result)
     data = dict(format=8, identity=study.identity, candidates=study.spec["policies"],
+                ask_when=study.ask_when,
+                hypotheses=args.hypotheses, adopted=False, acceptance=False,
                 active=active, previous=parent, history=history, result=result, frozen=False, excluded=excluded,
                 source_blockers={k:m.notes for k,m in study.models.items()})
     page = report(study, data).encode("utf8")
