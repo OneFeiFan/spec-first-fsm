@@ -1,15 +1,39 @@
 """Keep published factual extracts tied to current reviewed quotes. No free paraphrases in the fact column."""
 from pathlib import Path
-import argparse,sys,json
+import argparse,sys,json,re
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from reply_review import verify_record,prefix
 from spec_only import digest,require,keys
 from contrast import read
 
+def source_context(text,ref,question):
+    """A literal substring may invert a rule. Keep partial sentences out of standalone extracts."""
+    lo,hi=ref['start'],ref['end']
+    mark=r'[。！？?!]'
+    left=max((m.end() for m in re.finditer(mark,text[:lo])),default=0)
+    tail=re.match(r'[。！？?!]*',text[hi:]).group()
+    right=hi+len(tail)
+    if not tail and not re.search(mark+r'$',text[:hi]):
+        end=re.search(mark+r'+',text[hi:])
+        right=hi+end.end() if end else len(text)
+    sentence=text[left:right].strip()
+    excerpt=ref['quote'].strip()
+    reasons=[]
+    if sentence.rstrip('。！!').strip()!=excerpt.rstrip('。！!').strip():
+        reasons.append('partial_sentence')
+    if re.search(r'[?？]|[吗么呢][。！!\s]*$',sentence):
+        reasons.append('possible_question')
+    if text.find(ref['quote'],lo+1)>=0:
+        reasons.append('ambiguous_location')
+    if question and re.fullmatch(r'(?:[0-9一二三四五六七八九十]+|[a-zA-Z]|是的?|对的?|行|不行|不|可以|不可以|同意|好|嗯|就这个|按你说的)[。！!\s]*',excerpt):
+        reasons.append('depends_on_question')
+    return dict(sentence=sentence,question=question,reasons=reasons)
+
 def extract(review):
     verify_record(review)
     data=prefix(review['data'])
     sources={'opening':data['opening'],**{t['id']:t['reply'] for t in data['turns']}}
+    questions={t['id']:t['question'] for t in data['turns']}
     claims={r['id']:r for r in review['claims']}
     current=review['active']
     require(len(set(current))==len(current) and set(current)<=set(claims),'当前意见编号无效')
@@ -20,6 +44,7 @@ def extract(review):
     facts=[]
     pending=[]
     notes=[]
+    context=[]
     for k in current:
         row=claims[k]
         refs=review['origins'][k]
@@ -33,12 +58,21 @@ def extract(review):
         if k in skip or row['kind'] not in ('stated','scope','outside'):
             pending.append(dict(id=k,kind=row['kind'],quote=row['quote']))
             continue
-        # An active opinion may use an older premise only as context. Never re-publish it as active.
-        facts.append(dict(id=k,turn=row['turn'],quote=row['quote']))
         if row['statement']!=row['quote']:
             notes.append(dict(id=k,interpretation=row['statement'],verified=False))
+        turn=row['turn']
+        span=source_context(sources[turn],refs[0],questions.get(turn,''))
+        if row.get('also'):span['reasons'].append('additional_context')
+        if any(other!=k and (other not in current or other in skip or claims[other]['kind'] not in ('stated','scope','outside'))
+               and refs[0]['turn']==bounds[0]['turn'] and refs[0]['start']<bounds[0]['end']
+               and bounds[0]['start']<refs[0]['end'] for other,bounds in review['origins'].items()):
+            span['reasons'].append('overlaps_noncurrent_or_pending')
+        if span['reasons']:
+            context.append(dict(id=k,turn=turn,quote=row['quote'],**span))
+            continue
+        facts.append(dict(id=k,turn=turn,quote=row['quote']))
     return dict(origin=review['seal'],facts=facts,notes_to_check=notes,withheld=pending,
-        withdrawn=review['replaced'],other_issues=review['pending'],adopted=False,frozen=False)
+        context_to_check=context,withdrawn=review['replaced'],other_issues=review['pending'],adopted=False,frozen=False)
 
 def compare(result,output):
     keys(output,'facts')
@@ -59,8 +93,16 @@ def compare(result,output):
 def page(result):
     if result.get('audit') and not result['audit']['exact']:
         return '# 请先修订事实栏\n\n有改写、遗漏或来源不符的内容，详见 evidence.json。保留原始记录，推论另列。\n'
+    context={}
+    for item in result['context_to_check']:
+        group=(item['turn'],item['sentence'],item['question'])
+        context.setdefault(group,[]).append(item['id'])
+    extra=['','## 要连同上下文读，暂不单列为事实','','同一句可能含有旧意见或待定项，不能整句视作已确认。',''] if context else []
+    for (turn,text,q),ids in context.items():
+        extra.append(f"- 第 {turn} 轮（{'、'.join(ids)}）"+(f" 当时问「{q}」" if q else '')+f" 原话「{text}」")
     return '\n'.join(['# 当前可引用的原话','','原句只约束它所说的范围。没有新的批准。','',
         *['- '+r['quote'] for r in result['facts']],'',
+        *extra,'',
         '其他转述、假设、暂缓、引文外的内容和适用范围需另行核对。',''])
 
 if __name__=='__main__':
@@ -78,7 +120,7 @@ if __name__=='__main__':
         write('evidence.json',result)
         write('facts.json',dict(facts=result['facts']))
         (opt.out/'quotes.md').write_text(page(result),encoding='utf8')
-        print(len(result['facts']),'extracts',len(result['withheld']),'withheld',result.get('audit',{}).get('exact','draft'))
+        print(len(result['facts']),'extracts',len(result['withheld']),'withheld',len(result['context_to_check']),'context',result.get('audit',{}).get('exact','draft'))
         sys.exit(1 if opt.check and not result['audit']['exact'] else 0)
     except (ValueError,OSError,TypeError,KeyError,IndexError,AttributeError) as e:
         print('无法引用',e,file=sys.stderr)
