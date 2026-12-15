@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>一张年卡的八种情况 · 先推演，再开发</title>
+<style>
+:root{color-scheme:light;--paper:#f8f7f1;--panel:#fffefa;--ink:#172923;--dim:#52615b;--fine:#d6d9cf;--pale:#e6eee6;--ok:#006c52;--strong:#075540;--inv:#f9fffb;--ask:#844f0b;--deny:#a23d35;--soft:#fff1d3}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#151d1b;--panel:#1c2725;--ink:#e5f0e9;--dim:#b5c6c1;--fine:#455550;--pale:#213f38;--ok:#75dcc2;--strong:#85ddbb;--inv:#12241c;--ask:#f9cf85;--deny:#ffa799;--soft:#382f23}}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1120px;margin:auto;padding:0 34px 22px}
+header,footer,.line,.switch,nav,.stats{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,footer,.line{justify-content:space-between}
+header,footer{color:var(--dim);font-size:14px;padding:18px 0}
+header{border-bottom:1px solid var(--fine);letter-spacing:.06em}
+header b{color:var(--ok);font-size:15px;display:flex;align-items:center;gap:10px}
+svg{width:26px;height:26px}
+h1,h2,p{margin:0}
+h1{font-weight:680;font-size:clamp(26px,3.3vw,39px);letter-spacing:-.04em;line-height:1.3;margin:24px 0 8px}
+.lead{max-width:66ch;color:var(--dim)}
+button{font:inherit;background:none;color:inherit;border:0;cursor:pointer;min-height:44px;padding:7px 12px;border-radius:8px;text-align:left}
+button:hover:not(:disabled){background:var(--pale)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--ask);outline-offset:3px}
+.shell{display:grid;grid-template-columns:1fr 1.08fr;gap:clamp(22px,4vw,52px);align-items:start;margin:26px 0}
+.switch{display:inline-flex;gap:4px;border-bottom:1px solid var(--fine);width:100%}
+.switch button{font-weight:550;border-bottom:3px solid transparent;border-radius:5px 5px 0 0;text-align:center;min-width:88px;color:var(--dim);padding:9px 12px}
+.switch button[aria-pressed=true]{color:var(--ok);border-bottom-color:currentColor}
+.switch small{font-size:13px;color:var(--dim);margin-left:auto}
+#kind{display:block;margin-top:22px;color:var(--ok);font-size:15px;font-weight:630}
+h2{font-size:clamp(21px,2vw,25px);line-height:1.5;margin:7px 0 16px;font-weight:660;letter-spacing:-.02em;text-wrap:pretty}
+.pick{width:100%;display:flex;align-items:center;gap:12px;border:1px solid var(--fine);background:var(--panel);padding:14px 16px;font-weight:560;margin:9px 0}
+.pick .mark{border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;flex-shrink:0;color:var(--ok);background:var(--pale);font-size:14px}
+.pick .arrow{margin-left:auto;color:var(--dim)}
+.pick:hover:not(:disabled){border-color:var(--ok)}
+[hidden]{display:none!important}
+nav{color:var(--ok);gap:6px;font-size:15px;margin:3px 0 10px}
+aside{background:var(--pale);padding:14px 16px;border-radius:8px;color:var(--ink);font-size:15px}
+aside b{display:block;color:var(--ok);margin-bottom:4px}
+.stats{gap:8px;margin-bottom:16px;justify-content:space-between}
+.stats p{font-size:15px;color:var(--dim)}
+.stats b{display:inline-block;font:650 30px/1.25 system-ui;color:var(--ink);letter-spacing:-.05em;margin:0 4px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;text-align:center;table-layout:fixed;font-size:15px;font-variant-numeric:tabular-nums}
+th{font-weight:540;font-size:14px;color:var(--dim);padding:9px 0}
+td{padding:8px 0;border-top:1px solid var(--fine)}
+tr.selected{background:var(--soft)}
+td:first-child{color:var(--dim);font-size:14px;width:10%}
+th:first-child{width:10%}
+th:last-child{width:26%}
+.yes,.no,.open{font-weight:620}
+.yes{color:var(--ok)}.no{color:var(--deny)}.open{color:var(--ask)}
+#table-note{display:flex;align-items:center;font-size:13px;gap:6px;min-height:24px;margin-top:10px;color:var(--dim)}
+#table-note:before{content:'';display:inline-block;background:var(--soft);width:18px;height:13px;border-radius:2px;border-left:3px solid var(--ask)}
+tr.selected td:first-child{box-shadow:inset 3px 0 var(--ask)}
+details{border-top:1px solid var(--fine);font-size:15px}
+summary{cursor:pointer;color:var(--ok);padding:12px 0;font-weight:560}
+li{padding-bottom:8px}
+details p{margin-bottom:10px}
+footer{border-top:1px solid var(--fine);gap:4px;font-size:13px}
+@media(max-width:800px){main{padding:0 20px 12px;max-width:610px}.shell{grid-template-columns:1fr}.stats{margin-bottom:12px}.switch small{font-size:12px}header,footer{padding:12px 0}h1{margin-top:18px}}
+@media(max-width:430px){main{padding-inline:15px}.switch small{display:none}header span{font-size:12px}.lead{font-size:15px}.shell{margin:18px 0;gap:18px}.stats b{font-size:24px}.stats p,td{font-size:14px}th{font-size:13px}.pick{padding:12px}#kind{margin-top:15px}}
+</style>
+<main>
+<header><b><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h9l8 18h7M4 25h9l8-18h7"/><circle cx="5" cy="7" r="3" fill="currentColor"/><circle cx="27" cy="25" r="3" fill="currentColor"/></svg>先推演，再开发</b><span>规则演练 · 01</span></header>
+<h1>一张年卡的八种情况</h1>
+<p class="lead">手作馆只说清了两件事。年卡、预约、陪同三样都有，能参加体验。三样都没有，不能参加。</p>
+<noscript>请在支持 JavaScript 的浏览器中打开这份本地演练。</noscript>
+<div class="shell">
+<section>
+<div class="switch" role="group" aria-label="分开记录两种问法的进度">
+<button id="rules" aria-pressed="true">先问通则</button>
+<button id="exact" aria-pressed="false">逐个问</button>
+<small id="cap"></small>
+</div>
+<div aria-live="polite" aria-atomic="true"><span id="kind"></span><h2 id="q"></h2></div>
+<div id="choices">
+<button class="pick" id="a"><span class="mark" aria-hidden="true">1</span><span></span><span class="arrow" aria-hidden="true">→</span></button>
+<button class="pick" id="b"><span class="mark" aria-hidden="true">2</span><span></span><span class="arrow" aria-hidden="true">→</span></button>
+</div>
+<nav aria-label="修改本次演练"><button id="back">↶　退回上一问</button><button id="restart">从头试</button></nav>
+<aside><b id="reason"></b><p id="explain"></p></aside>
+</section>
+<section aria-label="完整规定和各现场结果">
+<div class="stats" aria-live="polite" aria-atomic="true">
+<p>还剩 <b id="count"></b> 套规定</p><p>未定 <b id="pending"></b> 种情况</p>
+</div>
+<table aria-label="8 种情况的体验资格" aria-describedby="table-note">
+<thead><tr><th>序</th><th>年卡</th><th>预约</th><th>陪同</th><th>能体验吗</th></tr></thead>
+<tbody id="matrix"></tbody>
+</table>
+<div id="table-note">标记行是这次问题涉及的情况，含原先就已确定的行。</div>
+</section>
+</div>
+<details><summary>查看本轮回答与推演范围</summary>
+<ol id="history"></ol>
+<p>每套规定给八种情况各一个明确答案。只要满足已知条件，未定的行起初可以分别选择。回答“有例外”后，若干行可能互相牵制。两种问法的演练进度分别保留。</p>
+<p>这里只看当前能否参加，假定八种情况都可能发生。没有推演下一次申请、当天剩余名额、时间、同行人的身份或真实售票程序。</p></details>
+<footer><span>仅限本页演练 · 不作项目决定</span><span>离线可用，关闭页面不保留选择</span></footer>
+</main>
+<script type="application/json" id="tree">{"source":"只要有年卡并且有预约并且有陪同就能体验。如果没有年卡并且没有预约并且没有陪同就不能体验。","facts":["有年卡","有陪同","有预约"],"rows":[1,3,3,3,3,3,3,2],"rules":{"":[64,128,1,170,1],"1":[8,170,1,85,0],"11":[1,170,85],"12":[7,170,1,204,1],"121":[2,238,1,16,1],"1211":[1,254,1],"1212":[1,238,17],"122":[5,170,1,240,1],"1221":[1,250,5],"1222":[4,170,1,4,1],"12221":[2,174,65,16,1],"122211":[1,190,65],"122212":[1,174,81],"12222":[2,170,5,16,1],"122221":[1,186,69],"122222":[1,234,21],"2":[56,128,1,4,1],"21":[28,132,1,16,1],"211":[14,148,1,64,1],"2111":[7,212,1,2,1],"21111":[3,214,1,8,1],"211111":[1,222,33],"211112":[2,214,9,32,1],"2111121":[1,246,9],"2111122":[1,214,41],"21112":[4,212,3,8,1],"211121":[2,220,3,32,1],"2111211":[1,252,3],"2111212":[1,220,35],"211122":[2,212,11,32,1],"2111221":[1,244,11],"2111222":[1,212,43],"2112":[7,148,65,2,1],"21121":[3,150,65,8,1],"211211":[1,158,97],"211212":[2,150,73,32,1],"2112121":[1,182,73],"2112122":[1,150,105],"21122":[4,148,67,8,1],"211221":[2,156,67,32,1],"2112211":[1,188,67],"2112212":[1,156,99],"211222":[2,148,75,32,1],"2112221":[1,180,75],"2112222":[1,148,107],"212":[14,132,17,64,1],"2121":[7,196,17,2,1],"21211":[3,198,17,8,1],"212111":[1,206,49],"212112":[2,198,25,32,1],"2121121":[1,230,25],"2121122":[1,198,57],"21212":[4,196,19,8,1],"212121":[2,204,19,32,1],"2121211":[1,236,19],"2121212":[1,204,51],"212122":[2,196,27,32,1],"2121221":[1,228,27],"2121222":[1,196,59],"2122":[7,132,81,2,1],"21221":[3,134,81,8,1],"212211":[1,142,113],"212212":[2,134,89,32,1],"2122121":[1,166,89],"2122122":[1,134,121],"21222":[4,132,83,8,1],"212221":[2,140,83,32,1],"2122211":[1,172,83],"2122212":[1,140,115],"212222":[2,132,91,32,1],"2122221":[1,164,91],"2122222":[1,132,123],"22":[28,128,5,16,1],"221":[14,144,5,64,1],"2211":[7,208,5,2,1],"22111":[3,210,5,8,1],"221111":[1,218,37],"221112":[2,210,13,32,1],"2211121":[1,242,13],"2211122":[1,210,45],"22112":[4,208,7,8,1],"221121":[2,216,7,32,1],"2211211":[1,248,7],"2211212":[1,216,39],"221122":[2,208,15,32,1],"2211221":[1,240,15],"2211222":[1,208,47],"2212":[7,144,69,2,1],"22121":[3,146,69,8,1],"221211":[1,154,101],"221212":[2,146,77,32,1],"2212121":[1,178,77],"2212122":[1,146,109],"22122":[4,144,71,8,1],"221221":[2,152,71,32,1],"2212211":[1,184,71],"2212212":[1,152,103],"221222":[2,144,79,32,1],"2212221":[1,176,79],"2212222":[1,144,111],"222":[14,128,21,64,1],"2221":[7,192,21,2,1],"22211":[3,194,21,8,1],"222111":[1,202,53],"222112":[2,194,29,32,1],"2221121":[1,226,29],"2221122":[1,194,61],"22212":[4,192,23,8,1],"222121":[2,200,23,32,1],"2221211":[1,232,23],"2221212":[1,200,55],"222122":[2,192,31,32,1],"2221221":[1,224,31],"2221222":[1,192,63],"2222":[7,128,85,2,1],"22221":[3,130,85,8,1],"222211":[1,138,117],"222212":[2,130,93,32,1],"2222121":[1,162,93],"2222122":[1,130,125],"22222":[4,128,87,8,1],"222221":[2,136,87,32,1],"2222211":[1,168,87],"2222212":[1,136,119],"222222":[2,128,95,32,1],"2222221":[1,160,95],"2222222":[1,128,127]},"exact":{"":[64,128,1,2,1],"1":[32,130,1,4,1],"11":[16,134,1,16,1],"111":[8,150,1,8,1],"1111":[4,158,1,32,1],"11111":[2,190,1,64,1],"111111":[1,254,1],"111112":[1,190,65],"11112":[2,158,33,64,1],"111121":[1,222,33],"111122":[1,158,97],"1112":[4,150,9,32,1],"11121":[2,182,9,64,1],"111211":[1,246,9],"111212":[1,182,73],"11122":[2,150,41,64,1],"111221":[1,214,41],"111222":[1,150,105],"112":[8,134,17,8,1],"1121":[4,142,17,32,1],"11211":[2,174,17,64,1],"112111":[1,238,17],"112112":[1,174,81],"11212":[2,142,49,64,1],"112121":[1,206,49],"112122":[1,142,113],"1122":[4,134,25,32,1],"11221":[2,166,25,64,1],"112211":[1,230,25],"112212":[1,166,89],"11222":[2,134,57,64,1],"112221":[1,198,57],"112222":[1,134,121],"12":[16,130,5,16,1],"121":[8,146,5,8,1],"1211":[4,154,5,32,1],"12111":[2,186,5,64,1],"121111":[1,250,5],"121112":[1,186,69],"12112":[2,154,37,64,1],"121121":[1,218,37],"121122":[1,154,101],"1212":[4,146,13,32,1],"12121":[2,178,13,64,1],"121211":[1,242,13],"121212":[1,178,77],"12122":[2,146,45,64,1],"121221":[1,210,45],"121222":[1,146,109],"122":[8,130,21,8,1],"1221":[4,138,21,32,1],"12211":[2,170,21,64,1],"122111":[1,234,21],"122112":[1,170,85],"12212":[2,138,53,64,1],"122121":[1,202,53],"122122":[1,138,117],"1222":[4,130,29,32,1],"12221":[2,162,29,64,1],"122211":[1,226,29],"122212":[1,162,93],"12222":[2,130,61,64,1],"122221":[1,194,61],"122222":[1,130,125],"2":[32,128,3,4,1],"21":[16,132,3,16,1],"211":[8,148,3,8,1],"2111":[4,156,3,32,1],"21111":[2,188,3,64,1],"211111":[1,252,3],"211112":[1,188,67],"21112":[2,156,35,64,1],"211121":[1,220,35],"211122":[1,156,99],"2112":[4,148,11,32,1],"21121":[2,180,11,64,1],"211211":[1,244,11],"211212":[1,180,75],"21122":[2,148,43,64,1],"211221":[1,212,43],"211222":[1,148,107],"212":[8,132,19,8,1],"2121":[4,140,19,32,1],"21211":[2,172,19,64,1],"212111":[1,236,19],"212112":[1,172,83],"21212":[2,140,51,64,1],"212121":[1,204,51],"212122":[1,140,115],"2122":[4,132,27,32,1],"21221":[2,164,27,64,1],"212211":[1,228,27],"212212":[1,164,91],"21222":[2,132,59,64,1],"212221":[1,196,59],"212222":[1,132,123],"22":[16,128,7,16,1],"221":[8,144,7,8,1],"2211":[4,152,7,32,1],"22111":[2,184,7,64,1],"221111":[1,248,7],"221112":[1,184,71],"22112":[2,152,39,64,1],"221121":[1,216,39],"221122":[1,152,103],"2212":[4,144,15,32,1],"22121":[2,176,15,64,1],"221211":[1,240,15],"221212":[1,176,79],"22122":[2,144,47,64,1],"221221":[1,208,47],"221222":[1,144,111],"222":[8,128,23,8,1],"2221":[4,136,23,32,1],"22211":[2,168,23,64,1],"222111":[1,232,23],"222112":[1,168,87],"22212":[2,136,55,64,1],"222121":[1,200,55],"222122":[1,136,119],"2222":[4,128,31,32,1],"22221":[2,160,31,64,1],"222211":[1,224,31],"222212":[1,160,95],"22222":[2,128,63,64,1],"222221":[1,192,63],"222222":[1,128,127]},"seal":"1b8cd844b7b0283b4fde96f15f8ada18a839ca240af96a771f011e78e5af8ee6"}</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('tree').textContent);
+const el=id=>document.getElementById(id);
+const paths={rules:'',exact:''};
+let mode='rules';
+const rows=[0,1,4,2,5,3,6,7];
+const vals=[1,4,2];
+const done=node=>node.length===3;
+const unique=mask=>!(mask&(mask-1));
+const left=node=>rows.filter(i=>!((node[1]|node[2])&(1<<i))).length;
+const classes=['open','yes','no'];
+const conditions=['年卡','陪同','预约'];
+const freeTerms=['有没有年卡','有没有人陪同','有没有预约'];
+const names=['还没定','能','不能'];
+function wording(node){
+  const [,,,scope,value]=node;
+  if(unique(scope)){
+    const i=rows.find(r=>scope&(1<<r));
+    const story=[i&1?'有年卡':'没有年卡',i&4?'有预约':'没有预约',i&2?'有人陪同':'没有人陪同'].join('，');
+    return [story+'。这次能参加体验吗？','这次能参加','这次不能参加'];
+  }
+  const match=[170,204,240].findIndex(mask=>mask===scope||(255^mask)===scope);
+  if(match<0) throw Error('出现了没有准备好措辞的新通则');
+  const test=(match===1?'人':'')+conditions[match];
+  const detail=freeTerms.filter((x,i)=>i!==match).join('、');
+  if(value) return ['有'+test+'的人，不管'+detail+'，都能参加体验吗？','都能参加','有例外，至少一种情况不能参加'];
+  return ['没有'+test+'的人，不管'+detail+'，都不能参加体验吗？','都不能参加','有例外，至少一种情况能参加'];
+}
+function show(){
+  const path=paths[mode],tree=data[mode],node=tree[path];
+  const end=done(node),previous=path?tree[path.slice(0,-1)]:null;
+  for(const key of ['rules','exact']) el(key).setAttribute('aria-pressed',String(mode===key));
+  el('cap').textContent=mode==='rules'?'本例最多 7 问':'本例共 6 问';
+  el('kind').textContent=end?'完成 · 共 '+path.length+' 问':'第 '+(path.length+1)+' 问 · '+(unique(node[3])?'一位来客':'一类来客');
+  el('choices').hidden=end;
+  el('back').disabled=el('restart').disabled=!path;
+  el('count').textContent=node[0];
+  el('pending').textContent=left(node);
+  if(end){
+    const solutions={170:'有年卡就能参加，没年卡就不能。',204:'有人陪同就能参加，没人陪同就不能。',240:'有预约就能参加，没预约就不能。'};
+    el('q').textContent=solutions[node[1]]||'八种情况已经都有了答案。';
+  }else{
+    const [text,a,b]=wording(node);
+    el('q').textContent=text;
+    el('a').children[1].textContent=a;
+    el('b').children[1].textContent=b;
+  }
+  const tbody=el('matrix');
+  tbody.replaceChildren();
+  rows.forEach((i,idx)=>{
+    const bit=1<<i,tr=tbody.insertRow();
+    if(!end&&(node[3]&bit))tr.classList.add('selected');
+    tr.insertCell().textContent=idx+1;
+    for(const flag of vals)tr.insertCell().textContent=i&flag?'有':'无';
+    const cell=tr.insertCell(),v=node[1]&bit?1:node[2]&bit?2:0;
+    cell.textContent=names[v];cell.className=classes[v];
+  });
+  el('table-note').hidden=end;
+  if(!previous){
+    el('reason').textContent='为什么有 64 套？';
+    el('explain').textContent='剩下六行各有“能”和“不能”两种选择。把六行都填完，一共有 64 种填法。'+
+       (mode==='rules'?'可以先选“有例外”，看看哪几行能定下来。':'只对眼前这一种情况做决定，其他行照旧。');
+  }else{
+    const change=left(previous)-left(node);
+    el('reason').textContent='上一步从 '+previous[0]+' 套缩到 '+node[0]+' 套';
+    el('explain').textContent=end?'全部八行现在都能判断。换一个答案，可能得到另一套同样符合开场两句话的规定。':
+       change?'这次确定了 '+change+' 行。仍然没定的行，需要继续区分。':
+       '这次没有新确定的行。剩下 '+node[0]+' 套规定都允许有例外，只是还不知道哪一行例外。';
+  }
+  el('history').replaceChildren();
+  for(let i=0;i<path.length;i++){
+    const words=wording(tree[path.slice(0,i)]);
+    const li=document.createElement('li');
+    li.textContent=words[0]+'　'+words[Number(path[i])];
+    el('history').append(li);
+  }
+}
+for(const name of ['rules','exact'])el(name).onclick=()=>{mode=name;show()};
+function choose(value){
+  if(done(data[mode][paths[mode]]))return;
+  paths[mode]+=value;
+  show();
+  if(el('choices').hidden)el('back').focus({preventScroll:true});
+}
+el('a').onclick=()=>choose('1');
+el('b').onclick=()=>choose('2');
+el('back').onclick=()=>{paths[mode]=paths[mode].slice(0,-1);show()};
+el('restart').onclick=()=>{paths[mode]='';show()};
+show();
+</script>
+</html>
