@@ -17,6 +17,12 @@ _RISK = re.compile(
     r'应该|似的|吗|吧|呢|建议|觉得|听说|也许|能否|是不是|能不能|是否|我想|要不要|想不想|'
     r'不让|撤回|取消之前|改成|举例|例如|举个|比如|说|请问|听闻|声称|表示')
 _QUOTES = re.compile(r'[“”‘’「」『』"《》]|[：:]')
+_DISTANCE = re.compile(
+    r'谁(?:规定|要求|允许|同意|决定|承诺)|我(?:们)?(?:不|没|并不|从未)?(?:认为|觉得|认同|相信|承认|猜|怀疑)|'
+    r'不(?:代表|等于|意味|表示|认为|认同|承认)|否认|质疑|有疑问|未同意|传言|据传|假设|待定|待核|'
+    r'待批|拍板|撤销|收回|废止|取消|作废|采纳|保留意见|待议|待商量|暂缓|没决定|不确定|是不是这样|'
+    r'难道|怎么|为什么|凭什么|到底|究竟|为啥|真的|当真|是不是|能否|会不会|不是(?:有|已|只要|只需)|'
+    r'(?:么|嘛|行不行|可不可以|对不对|好不好|是不是|对么|可以不|是这样不|有没有|对不|是吗|对吧|行吗)$')
 
 
 def _valid(token, *, action=False):
@@ -44,13 +50,15 @@ def _atom(token):
 
 
 def clause(text):
-    text = text.strip()
+    text = re.sub('[ \t]+','',text.strip())
     if tentative_quote(text,text):
         return None,'有问句、转述、犹豫或暂缓线索'
     if _QUOTES.search(text) or any(c in text for c in '()（）'):
         return None,'有引述或分组，先核实语境'
     sentence = text.rstrip('。；;！!')
-    mo = _RULE.fullmatch(re.sub('[ \t]+','',sentence))
+    if _DISTANCE.search(sentence):
+        return None,'可能在质疑、转述或核对整条规定，先核实语气和否定范围'
+    mo = _RULE.fullmatch(sentence)
     if not mo:
         return None,'没有识别出明确的必要或充分条件句'
     lead,body,link,mode,target = mo.groups()

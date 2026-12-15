@@ -25,6 +25,9 @@ def version(work=None):
         names += ('memory_questions', *LEARNER)
     if work and work['target'] == 'balance':
         names += ('balance_rules',)
+    if work and work['target'] == 'permissions':
+        from permission_session import SOURCES
+        names += ('permission_session',*SOURCES)
     if work and 'lookups' in work:
         names += ('missing_strategy',)
     return {k: sha(here / (k + '.py')) for k in names}
@@ -104,6 +107,10 @@ def repeats(prompt,history):
 
 def _plan(m, report, dossier, b, *, reuse=None):
     """An exact answer follows an existing branch. Replan only when the task changes."""
+    if dossier['work']['target']=='permissions':
+        import permission_session
+        permission_session.plan(report,dossier,b,repeats)
+        return _write_seal(dossier)
     model = _remaining(dossier['work'], dossier['left'], set(dossier['deferred']))
     budget = dossier['max_cost']
     room = None if budget is None else budget - dossier['spent']
@@ -161,12 +168,18 @@ def _plan(m, report, dossier, b, *, reuse=None):
 
 
 def start(m, report, b, *, terms=None, mode='exact', max_cost=None, capacity=2048):
-    work = translate(m, report, b, terms=terms, capacity=capacity)
+    if report.get('format')=='permission-text-1':
+        from permission_session import begin
+        work,left=begin(m,report,b,mode,terms,max_cost,capacity)
+        parked=[]
+    else:
+        work=translate(m, report, b, terms=terms, capacity=capacity)
+        parked=sorted(k for k,x in work['model']['questions'].items() if x.get('deferred'))
+        left=sorted(work['model']['worlds'])
     require('lookups' not in work or mode=='exact','缺档规划只支持 exact 模式')
     data = dict(format='interview-1', report=digest(report), modules=version(work),
                 mode=mode, max_cost=max_cost, capacity=capacity, spent=0, work=work,
-                deferred=sorted(k for k, x in work['model']['questions'].items() if x.get('deferred')),
-                history=[], left=sorted(work['model']['worlds']), parent=None, adopted=False, frozen=False)
+                deferred=parked,history=[],left=left,parent=None,adopted=False,frozen=False)
     return _prepare(m, report, data, b)
 
 
@@ -248,7 +261,12 @@ def continue_with(m, report, prev, reply, b):
             effect='review'
     require(not prev['adopted'] and not prev['frozen'] and key not in prev['deferred'],
             '项目结论或暂缓内容不能混入试算')
-    question = work['model']['questions'][key]
+    joint=work['target']=='permissions'
+    if joint:
+        import permission_session
+        if effect=='filter' and not permission_session.plain(reply,s['prompt']):
+            effect='review'
+    question = {} if joint else work['model']['questions'][key]
     spent = prev['spent'] + question.get('cost', 1)
     require(prev['max_cost'] is None or spent <= prev['max_cost'], '累计提问代价超出本次限额')
     data = {k: v for k, v in prev.items() if k not in ('seal', 'shown', 'plan')}
@@ -265,6 +283,8 @@ def continue_with(m, report, prev, reply, b):
     elif effect == 'missing':
         # Record the attempt, but do not learn a negative, nor any other fact.
         reuse = (plan['policy'],missing_child)
+    elif joint:
+        permission_session.condition(report,data,event)
     else:
         value = reply['meaning']
         event['label'] = s['prompt'][value]
@@ -287,12 +307,16 @@ def render(m, dossier):
     if status == 'unknown':
         return '比较尚未完成。' + dossier['plan']['reason'] + '\n'
     if status == 'blocked':
+        if dossier['plan'].get('reason') and dossier['work']['target']=='permissions':
+            return dossier['plan']['reason']+'\n'
         return ('按现有材料和可问范围，无法保证把重要的分歧问清。'
                 '请核对是否缺少可查记录、共同经过或办理方式，保留暂缓内容。\n')
     prefix = ('这轮包含模拟答复。' if any(e['origin'] == 'exercise' for e in dossier['history']) else '')
     if any(e['effect']=='missing' for e in dossier['history']):
         prefix += '此前缺少的记录仍未查到。'
-    if 'attributes' in m:
+    if dossier['work']['target']=='permissions':
+        line='按这次的字面假设，所有列出的现场都只剩一套许可。还没有判断先后、等待或动作结果。'
+    elif 'attributes' in m:
         line = '关于这一次，各候选给出的结果一致。' + m['ask'][dossier['result']] + '。'
     elif dossier['work']['target'] == 'balance':
         line = '只按所列字段相等分组、按阶段统一计入，组内一份抵一份时，剩余办法给出的总缺口相同。未判断明细、先后或额度。'
@@ -361,7 +385,7 @@ def main():
                             terms=read(args.terms) if args.terms else None,
                             capacity=2048 if args.capacity is None else args.capacity)
         items = [('session', current)]
-        if not args.prev:
+        if not args.prev and current['work']['target']!='permissions':
             items.append(('catalog', current['work']['scenes']))
         if current['status'] == 'ask':
             items.append(('reply', answer_card(current)))
@@ -370,7 +394,12 @@ def main():
             path = args.out / (name + '.json')
             path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + '\n', encoding='utf8')
         (args.out / 'next.md').write_text(render(m, current), encoding='utf8')
-        print(current['status'], len(current['left']), 'remaining,', current['spent'], 'spent', b.stats())
+        if current['work']['target']=='permissions':
+            from permission_session import size
+            remaining=size(current['left'])
+        else:
+            remaining=len(current['left'])
+        print(current['status'], remaining, 'remaining,', current['spent'], 'spent', b.stats())
         return dict(ask=0, same=0, review=1, blocked=1, unknown=3)[current['status']]
     except (Limit, RecursionError) as e:
         print('推演未完，保留材料与答复', e, file=sys.stderr)

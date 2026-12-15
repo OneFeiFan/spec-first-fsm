@@ -29,7 +29,7 @@ def _cycles(space):
     return sorted({tuple(sorted(y for y in edges[x] if x in edges[y])) for x in edges if x in edges[x]})
 
 
-def infer(text,b):
+def infer(text,b,*,support=False):
     rules,manual = parse(text,b)
     report = dict(source=digest(text), rules=rules, manual=manual, approved=False, adopted=False,frozen=False,
                   assumption='单一现场，动作的许可条件按字面理解。事实穷举不代表实际可能发生。')
@@ -45,6 +45,15 @@ def infer(text,b):
               if p.feasible and (not x&p.feasible or not p.feasible&~x)}
     conditional = 'contradiction' if not detail['possible'] else 'excluded' if hidden else (
         'ambiguous' if detail['questions'] else 'same_here')
+    if support:
+        if manual or hidden or not detail['possible']:
+            report['support']=dict(status='withheld',reason='有未解析原话或被排除的原始情境，先核实这些前提。')
+        else:
+            from permission_support import analyze
+            try:
+                report['support']=analyze(p)
+            except (Limit,RecursionError):
+                report['support']=dict(status='unknown',reason='整体计数超过预算，逐句结果仍保留。')
     return dict(report,**detail,status='partial' if manual else conditional,
                 reading=conditional,facts=p.facts,actions=p.ops, cycles=cycles,
                 excluded_minimal=hidden,never_triggered=unreachable,constant=forced)
@@ -60,6 +69,10 @@ def state(facts):
     return '，'.join(word(n,v) for n,v in facts.items()) or '只看这组规定'
 
 
+def recommendation(r):
+    return r.get('support',{}).get('probe') or r['questions'][0]
+
+
 def one(r):
     """One internal draft, never authorization or a conclusion on an ignored clause."""
     if r['status']=='excluded':
@@ -67,7 +80,7 @@ def one(r):
         return state(conflict['when'])+'。实际办理时，可能出现这种情况吗？'
     if r['status']!='ambiguous':
         return None
-    probe = r['questions'][0]
+    probe = recommendation(r)
     return state(probe['when'])+'。这种情况下，允许'+probe['action']+'吗？'
 
 
@@ -107,11 +120,14 @@ def page(r):
         body.append('以下规则在相容分配中从来触发不了。'+'、'.join(r['never_triggered']))
     for action,allowed in r['constant'].items():
         body.append('按全部相容情形，「'+action+'」'+('始终允许' if allowed else '始终不允许')+'。要核实是否本来就这样要求。')
+    if 'support' in r:
+        from permission_support import lines
+        body+=lines(r['support'])
     first = one(r)
     if first:
         body += ['', '## 先确认这一点','',first]
         if r['status']=='ambiguous':
-            related = r['questions'][0]['coupled']
+            related = recommendation(r)['coupled']
             body.append('给出相反答案的两套许可也会改变「'+'、'.join(related)+'」。' if related
                         else '可以只改变这一项，其余许可保持不变。')
     elif r['status']=='same_here':
@@ -125,6 +141,7 @@ def main():
     a = ap.add_mutually_exclusive_group(required=True)
     a.add_argument('--text',help='单一主体的中文许可规定')
     a.add_argument('--file',type=Path)
+    ap.add_argument('--support',action='store_true',help='统计整套规定的可能取法和必要的事实区别')
     ap.add_argument('--out',type=Path,required=True)
     ap.add_argument('--work',type=int,default=250000)
     ap.add_argument('--ms',type=int,default=6000)
@@ -139,11 +156,13 @@ def main():
         source = raw.decode('utf-8-sig')
         b = Budget(args.work,args.ms)
         try:
-            r = infer(source,b)
+            r = infer(source,b,support=args.support)
         except (Limit,RecursionError) as ex:
             r = dict(status='unknown',reason=str(ex),source=digest(source),adopted=False,frozen=False)
         r.update(format='permission-text-1',stats=b.stats(),modules={k:sha(HERE/(k+'.py')) for k in
                  'permissions permission_text permission_table reply_review premises spec_only contrast'.split()})
+        if args.support:
+            r['modules']['permission_support']=sha(HERE/'permission_support.py')
         r['seal']=digest(r)
         human=page(r)
         args.out.mkdir(exist_ok=False,parents=True)
@@ -151,7 +170,7 @@ def main():
         (args.out/'permission.json').write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
         (args.out/'scene.md').write_text(human,encoding='utf8')
         print(r['status'],len(r.get('rules',[])),len(r.get('manual',[])))
-        if r['status']=='unknown':
+        if r['status']=='unknown' or r.get('support',{}).get('status')=='unknown':
             return 3
         return int(r['status'] in ('manual','partial','contradiction','excluded'))
     except (ValueError,TypeError,KeyError,OSError,IndexError,AttributeError) as ex:

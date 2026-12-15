@@ -124,7 +124,8 @@ def _checked_candidate(m, rule, syntax, b):
 
 def capture(m, r, world, b):
     """Project the live part of one conditional report. Require the exact original input."""
-    require(r.get('format')!='balance-1','差额规则只用于政策比较，不得作为单步布尔许可导出')
+    require(r.get('format') not in ('balance-1','permission-text-1'),
+            '差额规则和中文许可访谈只用于比较，不能直接导出已确认条件')
     require(r['input'] == digest(m) and r['status'] == 'conditional' and
             r['adopted'] is False and r['frozen'] is False, '需要由当前材料得到的候选学习结果')
     b.check(len(r['worlds']) + 1)
@@ -190,6 +191,15 @@ def bind(m, artifact, b):
 
 
 def load_report(folder):
+    if (folder / 'permission.json').exists():
+        from permission_session import verify
+        require(not any((folder / f).exists() for f in (
+            'input.json','rules.json','attributes.json','memory.json','balance.json')),
+            '不同来源的候选报告请分目录存放')
+        m={'source':(folder / 'source.txt').read_bytes().decode('utf-8-sig')}
+        r=read(folder / 'permission.json')
+        verify(m,r)
+        return m,r
     model = read(folder / 'input.json')
     attrs = 'attributes' in model
     if (folder / 'balance.json').exists():
