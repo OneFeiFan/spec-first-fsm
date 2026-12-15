@@ -1,4 +1,4 @@
 interface:
   display_name: "规范先行 · 有限状态机"
-  short_description: "推演多人争用与恢复归属，找出最短分歧，按构建依赖复用验证证据"
+  short_description: "从零散原话发现规则缺口，用具体分歧逐题确认，再验证规范与交接开发"
   default_prompt: "用 $spec-first-fsm 先从我的原话推演可能的做法，找出遗漏和冲突，一次只问一个具体问题，确认后再核对开发约束。"
