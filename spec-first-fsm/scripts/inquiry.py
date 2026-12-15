@@ -8,6 +8,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from spec_only import label, require, unique, keys, digest
 from reply_review import tentative_quote, _CHECK_TAIL
+import routine_cues
 
 # Hypotheses below are deliberately alternatives. A keyword never commits either side.
 ANGLES = {
@@ -62,7 +63,7 @@ def scan(text, origin):
             hypotheses.append(dict(angle=kind,signals=hits,change=scenario,
                                    alternatives=[left,right],assumed=True))
     return dict(origin=origin,text_hash=hashlib.sha256(text.encode()).hexdigest(),
-                clauses=clauses,hypotheses=hypotheses)
+                clauses=clauses,hypotheses=hypotheses,ordinary_cues=routine_cues.scan(clauses))
 
 
 def valid_list(xs):
@@ -78,7 +79,7 @@ def short(string):
 
 
 def review(record,cards):
-    keys(cards,"text_hash known conflicts decisions","settled")
+    keys(cards,"text_hash known conflicts decisions","settled ordinary")
     require(cards["text_hash"]==record["text_hash"],"原话版本已改变")
     old=cards.get("settled",[])
     require(isinstance(old,list) and all(map(label,old)) and len(old)==len(set(old)),"已定事项需要不同编号")
@@ -133,7 +134,19 @@ def review(record,cards):
     linked.update(k for d in result+cards["conflicts"] for k in d["sources"])
     unseen=[k for k in record["clauses"] if k not in linked]
     if unseen:review_gaps.append("这些原句没有关联到已知、冲突或待定项。先读原句核实是否漏掉实际后果。")
-    return dict(text_hash=record["text_hash"],cards_hash=digest(cards),pending=result,review_gaps=review_gaps,
+    audit={}
+    if 'ordinary' in cards:
+        import ordinary_review
+        a=audit['ordinary']=ordinary_review.review(record,cards)
+        if a['unaddressed']:
+            review_gaps.append('这些日常结果没有直接对应的决定，先补一条正常办理的例子。')
+        if a['shortfall']['missing']>len(a['unaddressed']):
+            review_gaps.append('有不同结果共用少数问题。核实是否漏了独立决定，或应合并重复的结果。')
+        if a['total']>a['maximum']:
+            review_gaps.append('部分决定未进入本批，仍在备选中。')
+        if a['unmapped_cues']:
+            review_gaps.append('有原话中的动作还没有对应的日常结果。先查原句，不直接追问。')
+    return dict(text_hash=record["text_hash"],cards_hash=digest(cards),pending=result,review_gaps=review_gaps,**audit,
                 unlinked=unseen,known=cards["known"],conflicts=cards["conflicts"],adopted=False,frozen=False)
 
 
@@ -160,6 +173,10 @@ def main():
     (args.out/"source.txt").write_bytes(raw)
     for key,row in payload.items():
         (args.out/(key+".json")).write_text(json.dumps(row,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+    if args.cards and 'ordinary' in payload['review']:
+        import ordinary_review
+        content=ordinary_review.page(payload['review']['ordinary'],record,cards)
+        (args.out/'ordinary.md').write_text(content,encoding='utf8')
     if args.cards and payload["review"]["pending"]:
         (args.out/"next.md").write_text(question(payload["review"]["pending"][0]),encoding="utf8")
     print(len(record["clauses"]),"source units",len(record["hypotheses"]),"hypotheses")
