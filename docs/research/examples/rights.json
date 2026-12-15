@@ -1,0 +1,619 @@
+{
+  "input": "22c9c43892f76883033496d0ee6116dd0cdc5fe1bcc09c19765f9d2c8d18af63",
+  "review": {
+    "conditional": true,
+    "adopted": false,
+    "frozen": false,
+    "warnings": [
+      "引文只作定位，提问前须核对整段原话、否定、条件和例外。"
+    ],
+    "state": "unbound",
+    "probe": true,
+    "reason": "未关联多轮审查，仅作假设推演，尚未核对已有决定。"
+  },
+  "scope": 3,
+  "hops": 2,
+  "reuse": false,
+  "maximum": 128,
+  "invalid": [],
+  "invalid_assumed": [],
+  "adopted": false,
+  "frozen": false,
+  "hypotheses": {
+    "08ed6164cf7126cf7d33e3b2a71f4f01fe574fdb0f1c166c3b325bc856a46996": {
+      "rule": {
+        "op": "path",
+        "paths": [
+          [
+            "member",
+            "rent"
+          ]
+        ]
+      },
+      "observations": {
+        "lesson": {
+          "status": "excluded",
+          "fit": null,
+          "miss": {
+            "world": {
+              "counts": {
+                "player": 1,
+                "band": 1,
+                "score": 3
+              },
+              "facts": {
+                "member": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "rent": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "use": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    2
+                  ]
+                ]
+              }
+            },
+            "labels": [
+              true,
+              true,
+              false
+            ],
+            "wrong": [
+              1
+            ]
+          },
+          "core": [
+            1
+          ]
+        }
+      },
+      "status": "excluded",
+      "given": "excluded"
+    },
+    "3d2cd7fe0383a9ea1fcdfe9947985d95e48ab129ad54372d93ccea339b8f33e2": {
+      "rule": {
+        "op": "path",
+        "paths": [
+          [
+            "member",
+            "use"
+          ]
+        ]
+      },
+      "observations": {
+        "lesson": {
+          "status": "excluded",
+          "fit": null,
+          "miss": {
+            "world": {
+              "counts": {
+                "player": 1,
+                "band": 1,
+                "score": 3
+              },
+              "facts": {
+                "member": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "rent": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "use": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    2
+                  ]
+                ]
+              }
+            },
+            "labels": [
+              true,
+              false,
+              true
+            ],
+            "wrong": [
+              2
+            ]
+          },
+          "core": [
+            2
+          ]
+        }
+      },
+      "status": "excluded",
+      "given": "excluded"
+    },
+    "153c706226b956480d8567ecf7d0d8bc119093252de4aeeb6cff3d19d2a67a46": {
+      "rule": {
+        "op": "either",
+        "paths": [
+          [
+            "member",
+            "rent"
+          ],
+          [
+            "member",
+            "use"
+          ]
+        ]
+      },
+      "observations": {
+        "lesson": {
+          "status": "excluded",
+          "fit": null,
+          "miss": {
+            "world": {
+              "counts": {
+                "player": 1,
+                "band": 1,
+                "score": 3
+              },
+              "facts": {
+                "member": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "rent": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "use": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    2
+                  ]
+                ]
+              }
+            },
+            "labels": [
+              true,
+              true,
+              true
+            ],
+            "wrong": [
+              1,
+              2
+            ]
+          },
+          "core": [
+            1
+          ]
+        }
+      },
+      "status": "excluded",
+      "given": "excluded"
+    },
+    "44dd22ae279435d1d18f5ead661d45f6acb87e6ef5359435f9dd35bffc340f47": {
+      "rule": {
+        "op": "both",
+        "paths": [
+          [
+            "member",
+            "rent"
+          ],
+          [
+            "member",
+            "use"
+          ]
+        ]
+      },
+      "observations": {
+        "lesson": {
+          "status": "robust",
+          "fit": {
+            "world": {
+              "counts": {
+                "player": 1,
+                "band": 1,
+                "score": 3
+              },
+              "facts": {
+                "member": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "rent": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "use": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    2
+                  ]
+                ]
+              }
+            },
+            "labels": [
+              true,
+              false,
+              false
+            ],
+            "wrong": []
+          },
+          "miss": null
+        }
+      },
+      "status": "robust",
+      "given": "robust"
+    },
+    "13e0bf845a3f8372bda5ff2a892bed47da3ee880ba51153716827123d7775ad8": {
+      "rule": {
+        "op": "except",
+        "paths": [
+          [
+            "member",
+            "rent"
+          ],
+          [
+            "member",
+            "use"
+          ]
+        ]
+      },
+      "observations": {
+        "lesson": {
+          "status": "excluded",
+          "fit": null,
+          "miss": {
+            "world": {
+              "counts": {
+                "player": 1,
+                "band": 1,
+                "score": 3
+              },
+              "facts": {
+                "member": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "rent": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "use": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    2
+                  ]
+                ]
+              }
+            },
+            "labels": [
+              false,
+              true,
+              false
+            ],
+            "wrong": [
+              0,
+              1
+            ]
+          },
+          "core": [
+            0
+          ]
+        }
+      },
+      "status": "excluded",
+      "given": "excluded"
+    },
+    "01ef580630718a55883807b79db189114557f7387117373bdb1212df8f62dc7f": {
+      "rule": {
+        "op": "except",
+        "paths": [
+          [
+            "member",
+            "use"
+          ],
+          [
+            "member",
+            "rent"
+          ]
+        ]
+      },
+      "observations": {
+        "lesson": {
+          "status": "excluded",
+          "fit": null,
+          "miss": {
+            "world": {
+              "counts": {
+                "player": 1,
+                "band": 1,
+                "score": 3
+              },
+              "facts": {
+                "member": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "rent": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "use": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    2
+                  ]
+                ]
+              }
+            },
+            "labels": [
+              false,
+              false,
+              true
+            ],
+            "wrong": [
+              0,
+              2
+            ]
+          },
+          "core": [
+            0
+          ]
+        }
+      },
+      "status": "excluded",
+      "given": "excluded"
+    },
+    "318a2c722debd3ad52cfb55455a2123cc532a7eecbc5ade0dc87d46232086c66": {
+      "rule": {
+        "op": "shared",
+        "paths": [
+          [
+            "member",
+            "rent"
+          ],
+          [
+            "member",
+            "use"
+          ]
+        ],
+        "at": [
+          1,
+          1
+        ]
+      },
+      "observations": {
+        "lesson": {
+          "status": "robust",
+          "fit": {
+            "world": {
+              "counts": {
+                "player": 1,
+                "band": 1,
+                "score": 3
+              },
+              "facts": {
+                "member": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "rent": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "use": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    2
+                  ]
+                ]
+              }
+            },
+            "labels": [
+              true,
+              false,
+              false
+            ],
+            "wrong": []
+          },
+          "miss": null
+        }
+      },
+      "status": "robust",
+      "given": "robust"
+    }
+  },
+  "given_only": [
+    "44dd22ae279435d1d18f5ead661d45f6acb87e6ef5359435f9dd35bffc340f47",
+    "318a2c722debd3ad52cfb55455a2123cc532a7eecbc5ade0dc87d46232086c66"
+  ],
+  "candidates": [
+    "44dd22ae279435d1d18f5ead661d45f6acb87e6ef5359435f9dd35bffc340f47",
+    "318a2c722debd3ad52cfb55455a2123cc532a7eecbc5ade0dc87d46232086c66"
+  ],
+  "excluded_by_assumptions": [],
+  "classes": [
+    {
+      "members": [
+        "44dd22ae279435d1d18f5ead661d45f6acb87e6ef5359435f9dd35bffc340f47"
+      ],
+      "possible": [
+        false,
+        true
+      ]
+    },
+    {
+      "members": [
+        "318a2c722debd3ad52cfb55455a2123cc532a7eecbc5ade0dc87d46232086c66"
+      ],
+      "possible": [
+        false,
+        true
+      ]
+    }
+  ],
+  "probes": [
+    {
+      "world": {
+        "counts": {
+          "band": 2,
+          "player": 1,
+          "score": 1
+        },
+        "facts": {
+          "member": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "rent": [
+            [
+              1,
+              0
+            ]
+          ],
+          "use": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "subject": 0,
+      "object": 0,
+      "yes": [
+        "44dd22ae279435d1d18f5ead661d45f6acb87e6ef5359435f9dd35bffc340f47"
+      ],
+      "no": [
+        "318a2c722debd3ad52cfb55455a2123cc532a7eecbc5ade0dc87d46232086c66"
+      ],
+      "classes": {
+        "yes": [
+          0
+        ],
+        "no": [
+          1
+        ]
+      },
+      "all_candidates": true
+    }
+  ],
+  "status": "ask",
+  "solver": {
+    "calls": 13,
+    "unsat": 3,
+    "check_ms": 7.632
+  },
+  "format": "join-rules-1",
+  "z3": "5.5.0",
+  "stats": {
+    "work": 545,
+    "ms": 41.198
+  },
+  "modules": {
+    "join_rules": "a60b118e0738288fbede2d8fad0cffbdb5a752c3d91dbdc3f3ae21a6ad0b6df9",
+    "join_language": "2e86165c6e7dbc4528a31b29baba29e751d461a8595ef9084d65072c1c42e979",
+    "join_observations": "962d9c02ad75941fe03de7cf54ee4db4833191831cffdd1683e5f31792dee463",
+    "relation_language": "2f0812246baabacc3a27eca5a8555f84f79106794643c9f3217258d0a4dc53c0",
+    "relation_solver": "c900da9d53360ad2d6db65675aa54bd16ff190310d5e029e7b3a0771114c8e2b",
+    "premises": "4c7a4d09282013e46d9aa03d4067f33ed58bf21132b7a9158167f454e37a6a02",
+    "spec_only": "405db666f38f0c0112ec345a9ccc31d103ecda19f7df6d7981ea01cfcc671672",
+    "contrast": "97a37b9c2ed0d2fb2113cb68c76dd0292be60a47ab08ca5feb98dfef59edc030",
+    "review_scope": "355129bec3c5f1a28bef12fa0189521a5e2b7f0fdc1a04a4aef60535934a4f66",
+    "reply_review": "10bf7c577ff7000bae6aac392f95a7fb2bf6028578327ddbbfae235a94e6078a",
+    "reply_binding": "b3488a77fd52561349cc1a47f9db6c41a4d21385f333cb9ee2b597b529f83646",
+    "learn_rules": "540a9d5a9016625808f8645b9f56a456c1e29d96b3316d35a8f2546c737b3aad",
+    "finite_rules": "b1e7053f8e218502859a4eae3af7d0dee9cf177eca43ef0328bba52d1767abba"
+  },
+  "seal": "0ef373a46fe0a742494ce0037cda7f1ba615a890ef2341cbaeb2c75122b7216d"
+}

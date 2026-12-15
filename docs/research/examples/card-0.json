@@ -1,0 +1,175 @@
+{
+  "format": "interview-1",
+  "report": "b210b5c98e29cd8f2e9b7013dbfef3e7d24297f8c28d8952f786c56e2c323d5c",
+  "modules": {
+    "interview": "f705e961904328bb98936f2a3247d7f3825f06a43a3e6326567d2f3cd779ba3d",
+    "question_sources": "582e50e0d9292af4984fedecec6be8c6f69725cf17404a979062a1744adb4c66",
+    "question_cost": "e8acb580b3fc12c172b78728988029970940ac781d27f4e542a47e353ccebc98",
+    "scoped_rules": "4897e0e1a70c78c80ba25eb73a2a50d4e022e1b36fdc9bee516810b7207863ec",
+    "attribute_explore": "ac3b1e8b40ed90a866c460209ee3be018939bca9c75b2b806c69e2cd16dc1655",
+    "learn_rules": "540a9d5a9016625808f8645b9f56a456c1e29d96b3316d35a8f2546c737b3aad",
+    "reply_review": "a946582b30350dfbcbe1487b532139a9565d40f02a2375d44fc5542d4e8d4c59",
+    "finite_rules": "b1e7053f8e218502859a4eae3af7d0dee9cf177eca43ef0328bba52d1767abba",
+    "premises": "4c7a4d09282013e46d9aa03d4067f33ed58bf21132b7a9158167f454e37a6a02",
+    "spec_only": "405db666f38f0c0112ec345a9ccc31d103ecda19f7df6d7981ea01cfcc671672",
+    "contrast": "97a37b9c2ed0d2fb2113cb68c76dd0292be60a47ab08ca5feb98dfef59edc030",
+    "permission_session": "d925e98afa06fd8f10395a80a4dda1edda1b352d0f7d523a80b347596a242239",
+    "permissions": "5e414df2cc23641315fc6e279008c1c1d404e80ca245abbc4acf68c9415d7fea",
+    "permission_support": "d42c9a58a9fc512448bd1a085c9d4ad10bd25e5e4dcb14409aac440bee359387",
+    "permission_table": "6065a599f2a9967b829e782e5245866e3291c9c6bbf9bd72f5a27e75d1d87397",
+    "permission_text": "4922121eca2cb7f3a305ba4c5f67eecf96983c466cb826b50b5d5916afa79f52",
+    "permission_families": "33553497969a205db53517a1f50d29351d7aceb62ded2bc16896c52410bc29b2"
+  },
+  "mode": "rules",
+  "max_cost": null,
+  "capacity": 2048,
+  "spent": 0,
+  "work": {
+    "target": "permissions",
+    "input": "21982b4e68785c2c3f2aa1357d46e57b5fccdb187364f5abd9e82af4bf4c80a3",
+    "general": true
+  },
+  "deferred": [],
+  "history": [],
+  "left": [
+    [
+      1,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      2
+    ]
+  ],
+  "parent": null,
+  "adopted": false,
+  "frozen": false,
+  "plan": {
+    "mode": "rules",
+    "next": "rule:06627dfaff8ad16dee032a48",
+    "worst_cost": null,
+    "remaining": 64,
+    "metric": "questions",
+    "status": "ask",
+    "constraint": {
+      "mask": 1,
+      "wanted": 1,
+      "rows": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "column": 0,
+      "flag": 2,
+      "allow": true,
+      "anchors": [
+        7
+      ],
+      "new": 3
+    },
+    "after": {
+      "yes": [
+        [
+          1,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2
+        ]
+      ],
+      "no": [
+        [
+          1,
+          1,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          1,
+          3,
+          3,
+          3,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          2,
+          3,
+          1,
+          3,
+          2
+        ]
+      ]
+    }
+  },
+  "shown": {
+    "prompt": {
+      "id": "rule:06627dfaff8ad16dee032a48",
+      "kind": "policy",
+      "scope": "general",
+      "situation": "只看“有年卡”的情况。这里把有没有陪同、有没有预约的各种组合都算上。",
+      "ask": "这些情况都允许体验吗？",
+      "yes": "全都允许体验",
+      "no": "至少有一种情况不允许体验"
+    },
+    "witnesses": {
+      "yes": {
+        "count": 8,
+        "example": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "possible_exception": null
+      },
+      "no": {
+        "count": 56,
+        "example": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "possible_exception": {
+          "row": 1,
+          "when": {
+            "有年卡": true,
+            "有陪同": false,
+            "有预约": false
+          },
+          "choices": {
+            "体验": false
+          }
+        }
+      }
+    },
+    "cost": 1,
+    "text": "只看“有年卡”的情况。这里把有没有陪同、有没有预约的各种组合都算上。\n\n这些情况都允许体验吗？\n\n1. 全都允许体验\n2. 至少有一种情况不允许体验\n\n如果经过有误、还有别的处理办法，或想先不决定，都可以直接说。\n"
+  },
+  "status": "ask",
+  "seal": "939cf0ab82355b806243be56d0203f81c149fee111fc19c4876c39cac0753499"
+}

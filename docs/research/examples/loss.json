@@ -1,0 +1,225 @@
+{
+  "format": "places-1",
+  "status": "discrepancy",
+  "complete": true,
+  "frozen": false,
+  "adopted": false,
+  "requested": {
+    "reach": true,
+    "rays": true,
+    "ms": 15000,
+    "work": 2000000,
+    "states": 10000
+  },
+  "claims": {
+    "原卷": {
+      "source": {
+        "kind": "demo",
+        "text": "本批四卷，封好的一箱算两卷。交接、拆包和退箱都不能丢卷或多记。"
+      },
+      "weights": {
+        "库内原卷": 1,
+        "封箱待发": 2,
+        "运输中": 2,
+        "已交箱": 2,
+        "阅览室原卷": 1
+      },
+      "total": 4,
+      "initial": [
+        4
+      ],
+      "wrong_starts": []
+    },
+    "周转箱": {
+      "source": {
+        "kind": "demo",
+        "text": "库房出借的两个箱子在这批业务中流转，开箱后也要保留退回记录。"
+      },
+      "weights": {
+        "空箱": 1,
+        "封箱待发": 1,
+        "运输中": 1,
+        "已交箱": 1,
+        "待返箱": 1
+      },
+      "total": 2,
+      "initial": [
+        2
+      ],
+      "wrong_starts": []
+    }
+  },
+  "reachability": {
+    "status": "complete",
+    "states": 21
+  },
+  "model": "97241a1b61eab8f57ea08f297f0831dc31d61e5c0abcbdc95d6d2386f5538dda",
+  "expect": "76f311ccbb9dcd86d649707392917c55a806deba56b5d83292d1186410ea9da8",
+  "input": "petri-1",
+  "places": [
+    "空箱",
+    "封箱待发",
+    "已交箱",
+    "待返箱",
+    "阅览室原卷",
+    "运输中",
+    "库内原卷"
+  ],
+  "columns": [
+    {
+      "action": "库房封装",
+      "branch": 0,
+      "delta": {
+        "空箱": -1,
+        "封箱待发": 1,
+        "库内原卷": -2
+      },
+      "changes": {},
+      "enabled": "reachable"
+    },
+    {
+      "action": "运输交接",
+      "branch": 0,
+      "delta": {
+        "封箱待发": -1,
+        "运输中": 1
+      },
+      "changes": {},
+      "enabled": "reachable"
+    },
+    {
+      "action": "前台签收",
+      "branch": 0,
+      "delta": {
+        "已交箱": 1,
+        "运输中": -1
+      },
+      "changes": {},
+      "enabled": "reachable"
+    },
+    {
+      "action": "阅览室开箱",
+      "branch": 0,
+      "delta": {
+        "已交箱": -1,
+        "待返箱": 1,
+        "阅览室原卷": 1
+      },
+      "changes": {
+        "原卷": -1
+      },
+      "enabled": "reachable",
+      "witness": {
+        "start": 0,
+        "steps": [
+          [
+            "库房封装",
+            0
+          ],
+          [
+            "运输交接",
+            0
+          ],
+          [
+            "前台签收",
+            0
+          ],
+          [
+            "阅览室开箱",
+            0
+          ]
+        ],
+        "before": {
+          "空箱": 1,
+          "封箱待发": 0,
+          "已交箱": 1,
+          "待返箱": 0,
+          "阅览室原卷": 0,
+          "运输中": 0,
+          "库内原卷": 2
+        },
+        "after": {
+          "空箱": 1,
+          "封箱待发": 0,
+          "已交箱": 0,
+          "待返箱": 1,
+          "阅览室原卷": 1,
+          "运输中": 0,
+          "库内原卷": 2
+        }
+      }
+    },
+    {
+      "action": "箱管返还",
+      "branch": 0,
+      "delta": {
+        "空箱": 1,
+        "待返箱": -1
+      },
+      "changes": {},
+      "enabled": "reachable"
+    }
+  ],
+  "audit": "mismatch",
+  "basis": [
+    {
+      "weights": {
+        "空箱": 1,
+        "封箱待发": 1,
+        "已交箱": 1,
+        "待返箱": 1,
+        "运输中": 1
+      },
+      "nonnegative": true,
+      "initial": [
+        2
+      ]
+    },
+    {
+      "weights": {
+        "空箱": 2,
+        "待返箱": 2,
+        "阅览室原卷": -2,
+        "库内原卷": -1
+      },
+      "nonnegative": false,
+      "initial": [
+        0
+      ]
+    }
+  ],
+  "rank": 5,
+  "rays": [
+    {
+      "weights": {
+        "封箱待发": 2,
+        "已交箱": 2,
+        "阅览室原卷": 2,
+        "运输中": 2,
+        "库内原卷": 1
+      },
+      "nonnegative": true,
+      "initial": [
+        4
+      ]
+    },
+    {
+      "weights": {
+        "空箱": 1,
+        "封箱待发": 1,
+        "已交箱": 1,
+        "待返箱": 1,
+        "运输中": 1
+      },
+      "nonnegative": true,
+      "initial": [
+        2
+      ]
+    }
+  ],
+  "stats": {
+    "ms": 1.625,
+    "work": 1337
+  },
+  "seal": "4e707ab6bd08bd4c2ad30a80065122c28b36e30bc49fabb46e7a750f25500a41"
+}

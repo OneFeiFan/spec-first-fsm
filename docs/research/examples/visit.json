@@ -1,0 +1,173 @@
+{
+  "input": "5e0755e15261f5795f382fa3b400df205063d610e7cfe1033c3f9536902a11b5",
+  "status": "same",
+  "review": {
+    "conditional": true,
+    "adopted": false,
+    "frozen": false,
+    "warnings": [
+      "引文只作定位，提问前须核对整段原话、否定、条件和例外。"
+    ],
+    "state": "unbound",
+    "probe": true,
+    "reason": "未关联多轮审查，仅作假设推演，尚未核对已有决定。"
+  },
+  "stage_limit": 256,
+  "adopted": false,
+  "frozen": false,
+  "restrictions": [
+    "one_round",
+    "monotone",
+    "order_insensitive",
+    "one_occurrence",
+    "no_other_guards"
+  ],
+  "stages": [
+    {
+      "done": [],
+      "next": [
+        "open"
+      ],
+      "value": false,
+      "by_given": true,
+      "protected": false
+    },
+    {
+      "done": [
+        "open"
+      ],
+      "next": [
+        "route",
+        "site"
+      ],
+      "value": false,
+      "by_given": true,
+      "protected": false
+    },
+    {
+      "done": [
+        "open",
+        "route"
+      ],
+      "next": [
+        "site"
+      ],
+      "value": true,
+      "by_given": true,
+      "protected": false
+    },
+    {
+      "done": [
+        "open",
+        "site"
+      ],
+      "next": [
+        "route"
+      ],
+      "value": false,
+      "by_given": true,
+      "protected": false
+    },
+    {
+      "done": [
+        "open",
+        "route",
+        "site"
+      ],
+      "next": [
+        "depart"
+      ],
+      "value": true,
+      "by_given": true,
+      "protected": false
+    },
+    {
+      "done": [
+        "open",
+        "route",
+        "site",
+        "depart"
+      ],
+      "next": [],
+      "value": true,
+      "by_given": true,
+      "protected": false
+    }
+  ],
+  "constraints": [
+    {
+      "id": "opened",
+      "basis": "given",
+      "mode": "exact",
+      "value": false,
+      "low": 1,
+      "high": 1,
+      "possible": 1,
+      "stage": 1
+    },
+    {
+      "id": "onroad",
+      "basis": "given",
+      "mode": "exact",
+      "value": true,
+      "low": 5,
+      "high": 5,
+      "possible": 1,
+      "stage": 5
+    },
+    {
+      "id": "route_first",
+      "basis": "given",
+      "mode": "exact",
+      "value": true,
+      "low": 2,
+      "high": 2,
+      "possible": 1,
+      "stage": 2
+    },
+    {
+      "id": "site_first",
+      "basis": "given",
+      "mode": "exact",
+      "value": false,
+      "low": 3,
+      "high": 3,
+      "possible": 1,
+      "stage": 3
+    }
+  ],
+  "held": [],
+  "impossible": [],
+  "held_forced": [],
+  "open_count": 0,
+  "blocked_count": 0,
+  "policy_count": 1,
+  "unique": {
+    "minimum": [
+      2
+    ],
+    "values": [
+      2,
+      4,
+      5
+    ]
+  },
+  "format": "milestones-1",
+  "stats": {
+    "work": 157,
+    "ms": 2.399
+  },
+  "modules": {
+    "milestones": "06017cfd69829ff91b2ce1a53c682f49b8d8f8dc230207fa2689d0c5c3b71f22",
+    "upsets": "2c29b685868d0c91c471647bdfa5e4a32e55ace43708c2fca5cfedb5ccefd4e4",
+    "premises": "4c7a4d09282013e46d9aa03d4067f33ed58bf21132b7a9158167f454e37a6a02",
+    "reply_review": "e0003ee841ff5ed39509fb61bbc42b6535c873117d76542557440b67cb07a122",
+    "reply_binding": "1d8c3357e214baff83b93cfa82d73fcb2f2b49e36143f7f13ed15970102d059b",
+    "review_scope": "355129bec3c5f1a28bef12fa0189521a5e2b7f0fdc1a04a4aef60535934a4f66",
+    "spec_only": "405db666f38f0c0112ec345a9ccc31d103ecda19f7df6d7981ea01cfcc671672",
+    "contrast": "97a37b9c2ed0d2fb2113cb68c76dd0292be60a47ab08ca5feb98dfef59edc030",
+    "learn_rules": "540a9d5a9016625808f8645b9f56a456c1e29d96b3316d35a8f2546c737b3aad",
+    "finite_rules": "b1e7053f8e218502859a4eae3af7d0dee9cf177eca43ef0328bba52d1767abba"
+  },
+  "seal": "409c16a58494493d7e06d022b16f6686f4ddad776bfac7c8f29ce2eb0ec6bf89"
+}

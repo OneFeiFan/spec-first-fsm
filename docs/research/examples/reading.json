@@ -1,0 +1,487 @@
+{
+  "input": "0a125b010bfddaa1d748d5d44a79f4e9a1ad37a3f1f6f77388ca1bf3c62f4d5b",
+  "target": "edit",
+  "fields": [
+    "code",
+    "duty",
+    "host"
+  ],
+  "adopted": false,
+  "frozen": false,
+  "syntax": {
+    "width": 2,
+    "branches": 2
+  },
+  "assumptions": "固定动作、初始值、可用字段、写入、拒绝无副作用及同一状态下结果确定",
+  "assumed_samples": [],
+  "contexts": [
+    [],
+    [
+      "duty"
+    ],
+    [
+      "host"
+    ],
+    [
+      "code"
+    ],
+    [
+      "code",
+      "duty"
+    ],
+    [
+      "code",
+      "host"
+    ]
+  ],
+  "observations": [
+    {
+      "id": "owner",
+      "step": 1,
+      "action": "edit",
+      "before": [
+        "host"
+      ],
+      "status": "given",
+      "allow": true,
+      "index": 2
+    },
+    {
+      "id": "dutyCode",
+      "step": 2,
+      "action": "edit",
+      "before": [
+        "code",
+        "duty"
+      ],
+      "status": "given",
+      "allow": true,
+      "index": 4
+    },
+    {
+      "id": "dutyAlone",
+      "step": 1,
+      "action": "edit",
+      "before": [
+        "duty"
+      ],
+      "status": "given",
+      "allow": false,
+      "index": 1
+    },
+    {
+      "id": "visitor",
+      "step": 0,
+      "action": "edit",
+      "before": [],
+      "status": "given",
+      "allow": false,
+      "index": 0
+    }
+  ],
+  "issues": [],
+  "status": "conditional",
+  "worlds": [
+    {
+      "id": "900e06c480ab1d56",
+      "rule": [
+        [
+          "code"
+        ],
+        [
+          "host"
+        ]
+      ],
+      "decisions": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "predicate": [
+        "or",
+        "$code",
+        "$host"
+      ],
+      "fits_also_assumed": true
+    },
+    {
+      "id": "9b6b6200974919c4",
+      "rule": [
+        [
+          "code",
+          "duty"
+        ],
+        [
+          "host"
+        ]
+      ],
+      "decisions": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        true
+      ],
+      "predicate": [
+        "or",
+        [
+          "and",
+          "$code",
+          "$duty"
+        ],
+        "$host"
+      ],
+      "fits_also_assumed": true
+    },
+    {
+      "id": "0309555713492898",
+      "rule": [
+        [
+          "!code",
+          "host"
+        ],
+        [
+          "code",
+          "!host"
+        ]
+      ],
+      "decisions": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "predicate": [
+        "or",
+        [
+          "and",
+          [
+            "not",
+            "$code"
+          ],
+          "$host"
+        ],
+        [
+          "and",
+          "$code",
+          [
+            "not",
+            "$host"
+          ]
+        ]
+      ],
+      "fits_also_assumed": true
+    },
+    {
+      "id": "e4f8397545bbce25",
+      "rule": [
+        [
+          "!code",
+          "host"
+        ],
+        [
+          "code",
+          "duty"
+        ]
+      ],
+      "decisions": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "predicate": [
+        "or",
+        [
+          "and",
+          [
+            "not",
+            "$code"
+          ],
+          "$host"
+        ],
+        [
+          "and",
+          "$code",
+          "$duty"
+        ]
+      ],
+      "fits_also_assumed": true
+    }
+  ],
+  "questions": [
+    {
+      "index": 3,
+      "before": [
+        "code"
+      ],
+      "steps": [
+        "issue",
+        "edit"
+      ],
+      "split": [
+        2,
+        2
+      ],
+      "yes": "900e06c480ab1d56",
+      "no": "9b6b6200974919c4",
+      "allow_trace": [
+        {
+          "action": "issue",
+          "allow": true,
+          "after": [
+            "code"
+          ]
+        },
+        {
+          "action": "edit",
+          "allow": true,
+          "after": [
+            "code"
+          ]
+        }
+      ],
+      "deny_trace": [
+        {
+          "action": "issue",
+          "allow": true,
+          "after": [
+            "code"
+          ]
+        },
+        {
+          "action": "edit",
+          "allow": false,
+          "after": [
+            "code"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "before": [
+        "code",
+        "host"
+      ],
+      "steps": [
+        "host",
+        "issue",
+        "edit"
+      ],
+      "split": [
+        2,
+        2
+      ],
+      "yes": "900e06c480ab1d56",
+      "no": "0309555713492898",
+      "allow_trace": [
+        {
+          "action": "host",
+          "allow": true,
+          "after": [
+            "host"
+          ]
+        },
+        {
+          "action": "issue",
+          "allow": true,
+          "after": [
+            "code",
+            "host"
+          ]
+        },
+        {
+          "action": "edit",
+          "allow": true,
+          "after": [
+            "code",
+            "host"
+          ]
+        }
+      ],
+      "deny_trace": [
+        {
+          "action": "host",
+          "allow": true,
+          "after": [
+            "host"
+          ]
+        },
+        {
+          "action": "issue",
+          "allow": true,
+          "after": [
+            "code",
+            "host"
+          ]
+        },
+        {
+          "action": "edit",
+          "allow": false,
+          "after": [
+            "code",
+            "host"
+          ]
+        }
+      ]
+    }
+  ],
+  "mask_count": 4,
+  "potential_losses": [
+    {
+      "before": 2,
+      "after": 5,
+      "added": [
+        "code"
+      ],
+      "prefix": [
+        "host"
+      ],
+      "action": "issue",
+      "lose": [
+        "0309555713492898",
+        "e4f8397545bbce25"
+      ],
+      "retain": [
+        "900e06c480ab1d56",
+        "9b6b6200974919c4"
+      ]
+    },
+    {
+      "before": 3,
+      "after": 5,
+      "added": [
+        "host"
+      ],
+      "prefix": [
+        "issue"
+      ],
+      "action": "host",
+      "lose": [
+        "0309555713492898"
+      ],
+      "retain": [
+        "900e06c480ab1d56"
+      ]
+    }
+  ],
+  "also_fit_assumed": 4,
+  "implications": {
+    "sample": [
+      {
+        "when": [
+          "code"
+        ],
+        "add": [
+          "@allow",
+          "duty"
+        ],
+        "support": 1,
+        "vacuous": false,
+        "exceptions": {
+          "@allow": {
+            "index": 3,
+            "world": "9b6b6200974919c4",
+            "allow": false
+          },
+          "duty": {
+            "index": 3,
+            "world": "900e06c480ab1d56",
+            "allow": true
+          }
+        }
+      },
+      {
+        "when": [
+          "host"
+        ],
+        "add": [
+          "@allow"
+        ],
+        "support": 1,
+        "vacuous": false,
+        "exceptions": {
+          "@allow": {
+            "index": 5,
+            "world": "0309555713492898",
+            "allow": false
+          }
+        }
+      },
+      {
+        "when": [
+          "@allow",
+          "duty"
+        ],
+        "add": [
+          "code"
+        ],
+        "support": 1,
+        "vacuous": false,
+        "exceptions": {}
+      }
+    ],
+    "possible": [
+      {
+        "when": [
+          "@allow",
+          "duty"
+        ],
+        "add": [
+          "code"
+        ],
+        "support": 1,
+        "vacuous": false
+      },
+      {
+        "when": [
+          "code",
+          "duty"
+        ],
+        "add": [
+          "@allow"
+        ],
+        "support": 1,
+        "vacuous": false
+      },
+      {
+        "when": [
+          "duty",
+          "host"
+        ],
+        "add": [
+          "@allow",
+          "code"
+        ],
+        "support": 0,
+        "vacuous": true
+      }
+    ],
+    "sample_rows": 4,
+    "projected_possible_rows": 8,
+    "note": "仅在各自的表内成立。样例不含的一组前提可能让蕴含空真。映射省略硬前提失败处。"
+  },
+  "format": "learn-rules-1",
+  "modules": {
+    "learn_rules": "63d4cbaae375c65047eefd8eb74be89146690ec29aa7551bc605d27474b67847",
+    "finite_rules": "b1e7053f8e218502859a4eae3af7d0dee9cf177eca43ef0328bba52d1767abba",
+    "premises": "dff4ac97517c2e5f2adc081885750c75bd16b1e0f7105dc5ea586f89b4a2b9b3",
+    "spec_only": "405db666f38f0c0112ec345a9ccc31d103ecda19f7df6d7981ea01cfcc671672",
+    "contrast": "97a37b9c2ed0d2fb2113cb68c76dd0292be60a47ab08ca5feb98dfef59edc030",
+    "reply_review": "5f0a8fdf2bc4c3377e1fadaa965d8808e403aee9f66a7a269913e4a31b8faab2"
+  },
+  "stats": {
+    "work": 746,
+    "ms": 7.506
+  },
+  "seal": "212b3cd7b280b5478f5701854bc9ef6f746f2d7aca4ce4740996b084a6c830f0"
+}

@@ -1,0 +1,288 @@
+{
+  "input": "e0ddc94ea94f5a68521d50cdf2fce0421ad84c1c73d56b492c297ed9f0a5f750",
+  "adopted": false,
+  "frozen": false,
+  "scope": "第一笔承诺，单一对象，可观察的顺序原子动作",
+  "starts": 2,
+  "pre_states": 4,
+  "pending_states": 4,
+  "basis": "given",
+  "complete": true,
+  "frontier": [
+    {
+      "prefix": [
+        "accept"
+      ],
+      "before": [
+        "accepted",
+        "original"
+      ],
+      "event": "return_art",
+      "actor": "external",
+      "after": [
+        "accepted"
+      ],
+      "alternative": [
+        "show_original"
+      ],
+      "prerequisite": {
+        "needs": [
+          "accepted",
+          "original"
+        ],
+        "unless": []
+      },
+      "no_longer_true": [
+        "original"
+      ],
+      "now_true": [],
+      "minimum_tests": [
+        [
+          "!signed"
+        ]
+      ],
+      "safe_contexts": 1,
+      "preparation": {
+        "first": [
+          "authorize"
+        ],
+        "then": "return_art",
+        "finish": [
+          "show_copy"
+        ],
+        "outside": [
+          "authorize"
+        ]
+      }
+    }
+  ],
+  "entry": {
+    "entries": [
+      {
+        "prefix": [],
+        "before": [
+          "original"
+        ],
+        "after": [
+          "accepted",
+          "original"
+        ],
+        "possible": true,
+        "preserve": false,
+        "reason": {
+          "round": 2,
+          "reason": "external",
+          "event": "return_art",
+          "after": [
+            "accepted"
+          ]
+        },
+        "minimum_tests": [
+          [
+            "!signed"
+          ]
+        ],
+        "trial_before_trigger": [
+          "authorize"
+        ],
+        "depends_on": [
+          "authorize"
+        ]
+      },
+      {
+        "prefix": [
+          "authorize"
+        ],
+        "before": [
+          "original",
+          "signed"
+        ],
+        "after": [
+          "accepted",
+          "original",
+          "signed"
+        ],
+        "possible": true,
+        "preserve": true,
+        "example": [
+          "show_copy"
+        ]
+      }
+    ],
+    "source": "local",
+    "viable": 1,
+    "unviable": 1,
+    "forced_unviable": false
+  },
+  "live": 3,
+  "protected": 2,
+  "supervisor": [
+    {
+      "state": [
+        "accepted",
+        "original",
+        "signed"
+      ],
+      "allow": [
+        "return_art",
+        "show_copy",
+        "show_original"
+      ],
+      "would_veto": [],
+      "next_on_example": "show_copy"
+    },
+    {
+      "state": [
+        "accepted",
+        "signed"
+      ],
+      "allow": [
+        "show_copy"
+      ],
+      "would_veto": [],
+      "next_on_example": "show_copy"
+    }
+  ],
+  "unprotected": [
+    {
+      "state": [
+        "accepted",
+        "original"
+      ],
+      "possible": true,
+      "round": 2,
+      "reason": "external",
+      "event": "return_art",
+      "after": [
+        "accepted"
+      ]
+    },
+    {
+      "state": [
+        "accepted"
+      ],
+      "possible": false,
+      "round": 1,
+      "reason": "no_remaining_path"
+    }
+  ],
+  "would_limit": [
+    "accept"
+  ],
+  "routes": [
+    {
+      "steps": [
+        "accept"
+      ],
+      "facts": [
+        "accepted",
+        "original"
+      ],
+      "possible": true,
+      "one_way": [
+        "show_original"
+      ],
+      "cuts": {
+        "complete": true,
+        "calls": 11,
+        "reason": null,
+        "avoid_losing": [
+          {
+            "together": [
+              "authorize",
+              "show_original"
+            ],
+            "no_route": {
+              "visited": 2
+            },
+            "recover_one": {
+              "authorize": [
+                "authorize",
+                "show_copy"
+              ],
+              "show_original": [
+                "show_original"
+              ]
+            }
+          },
+          {
+            "together": [
+              "show_copy",
+              "show_original"
+            ],
+            "no_route": {
+              "visited": 4
+            },
+            "recover_one": {
+              "show_copy": [
+                "authorize",
+                "show_copy"
+              ],
+              "show_original": [
+                "show_original"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "steps": [
+        "authorize",
+        "accept"
+      ],
+      "facts": [
+        "accepted",
+        "original",
+        "signed"
+      ],
+      "possible": true,
+      "one_way": [
+        "show_copy"
+      ],
+      "cuts": {
+        "complete": true,
+        "calls": 10,
+        "reason": null,
+        "avoid_losing": [
+          {
+            "together": [
+              "show_copy",
+              "show_original"
+            ],
+            "no_route": {
+              "visited": 2
+            },
+            "recover_one": {
+              "show_copy": [
+                "show_copy"
+              ],
+              "show_original": [
+                "show_original"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "status": "obstacle",
+  "stats": {
+    "work": 411,
+    "ms": 3.087
+  },
+  "format": "obstacle-1",
+  "modules": {
+    "obstacles": "40836ef735feb68b242519dfbbe3d69d0bed5fc2198884cadcbd0f35ca6972d4",
+    "loss_rules": "ab4de2bfbd8b6c8dd356df8d6145b04c6c2947bce18a7a53fe3b4937fc444cdc",
+    "learn_rules": "98050518339e325425413d956d78781d9d669acca87ffe8f99655935a0cfa42f",
+    "correction_sets": "e7cbaaaba9b55e73d1d27462b8fc1c6fd3a8cb0a4630eabe9a3d2710b7227bab",
+    "premises": "dff4ac97517c2e5f2adc081885750c75bd16b1e0f7105dc5ea586f89b4a2b9b3",
+    "finite_rules": "b1e7053f8e218502859a4eae3af7d0dee9cf177eca43ef0328bba52d1767abba",
+    "contrast": "97a37b9c2ed0d2fb2113cb68c76dd0292be60a47ab08ca5feb98dfef59edc030",
+    "spec_only": "405db666f38f0c0112ec345a9ccc31d103ecda19f7df6d7981ea01cfcc671672",
+    "reply_review": "5f0a8fdf2bc4c3377e1fadaa965d8808e403aee9f66a7a269913e4a31b8faab2",
+    "reconcile": "c02f0266baaa796f0f66c42cc01329d93ff6449d5c06773c0b39438d26b25062"
+  },
+  "seal": "72780f7076e5c992ab386ccfa26b0c8af8dd015cc6f7496b665f85c0b2f54282"
+}

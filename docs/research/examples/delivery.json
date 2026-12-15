@@ -1,0 +1,384 @@
+{
+  "input": "0ca8e50d2937a1ea7f6e5c154208c64423f6101eb820f3e700f261eed7a9d7fa",
+  "complete": true,
+  "status": "alternatives",
+  "adopted": false,
+  "frozen": false,
+  "trials": {
+    "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945": {
+      "gains": [],
+      "status": "lose",
+      "roots": [
+        0
+      ],
+      "nodes": [
+        {
+          "states": [
+            "missing",
+            "once"
+          ],
+          "responses": {
+            "send": {
+              "reply": "没有响应",
+              "seen": {},
+              "to": 0
+            }
+          }
+        }
+      ]
+    },
+    "142bce040aff46459389e294c9dcdad845dc7471d6a6c3e32af31bda71b9ba44": {
+      "gains": [
+        "enable:settle",
+        "exclude:loss",
+        "see:delivered",
+        "see:duplicate"
+      ],
+      "status": "win",
+      "roots": [
+        0,
+        1
+      ],
+      "nodes": [
+        {
+          "states": [
+            "missing"
+          ],
+          "rank": 1,
+          "act": "send",
+          "results": [
+            {
+              "reply": "送达",
+              "seen": {
+                "delivered": true,
+                "duplicate": false
+              },
+              "to": 1
+            }
+          ]
+        },
+        {
+          "states": [
+            "once"
+          ],
+          "rank": 0,
+          "act": null,
+          "results": []
+        }
+      ]
+    },
+    "3ea0bd936d7d2b30c124ed86e1784f6e4fd9bc19902180d00ac6b3806f4d4caf": {
+      "gains": [
+        "enable:settle"
+      ],
+      "status": "win",
+      "roots": [
+        0
+      ],
+      "nodes": [
+        {
+          "states": [
+            "missing",
+            "once"
+          ],
+          "rank": 1,
+          "act": "settle",
+          "results": [
+            {
+              "reply": "确认一份",
+              "seen": {},
+              "to": 1
+            }
+          ]
+        },
+        {
+          "states": [
+            "once"
+          ],
+          "rank": 0,
+          "act": null,
+          "results": []
+        }
+      ]
+    },
+    "d5d60f54c9483bd9f8f6c23e238b39c463c6bc5ea2a765e509f9d647347e68b1": {
+      "gains": [
+        "exclude:loss"
+      ],
+      "status": "lose",
+      "roots": [
+        0
+      ],
+      "nodes": [
+        {
+          "states": [
+            "missing",
+            "once"
+          ],
+          "responses": {
+            "send": {
+              "reply": "送达",
+              "seen": {},
+              "to": 1
+            }
+          }
+        },
+        {
+          "states": [
+            "once",
+            "twice"
+          ],
+          "responses": {}
+        }
+      ]
+    },
+    "f91dea06367ccbe3e80f55dd9242fe82d28c3dc86ef91eeeffdc1fa3888ebf2e": {
+      "gains": [
+        "exclude:loss",
+        "see:delivered"
+      ],
+      "status": "win",
+      "roots": [
+        0,
+        1
+      ],
+      "nodes": [
+        {
+          "states": [
+            "missing"
+          ],
+          "rank": 1,
+          "act": "send",
+          "results": [
+            {
+              "reply": "送达",
+              "seen": {
+                "delivered": true
+              },
+              "to": 1
+            }
+          ]
+        },
+        {
+          "states": [
+            "once"
+          ],
+          "rank": 0,
+          "act": null,
+          "results": []
+        }
+      ]
+    },
+    "9aef4de8b9d7565c6f220cc4829426b72b2e6a3c1357086e67f6373494404aa7": {
+      "gains": [
+        "exclude:loss",
+        "see:duplicate"
+      ],
+      "status": "lose",
+      "roots": [
+        0
+      ],
+      "nodes": [
+        {
+          "states": [
+            "missing",
+            "once"
+          ],
+          "responses": {
+            "send": {
+              "reply": "送达",
+              "seen": {
+                "duplicate": true
+              },
+              "to": 1
+            }
+          }
+        },
+        {
+          "states": [
+            "twice"
+          ],
+          "responses": {}
+        }
+      ]
+    },
+    "78e44c55450b3088ffc67f63a7a3b4689bcafc5b13b4010f54bb52abb30ce68c": {
+      "gains": [
+        "see:delivered"
+      ],
+      "status": "lose",
+      "roots": [
+        0
+      ],
+      "nodes": [
+        {
+          "states": [
+            "missing"
+          ],
+          "responses": {
+            "send": {
+              "reply": "没有响应",
+              "seen": {
+                "delivered": false
+              },
+              "to": 0
+            }
+          }
+        }
+      ]
+    },
+    "2d4f3b954bd2b975430f944ebc546f496c3ee72c8bf857fbe6b44bad93a5519f": {
+      "gains": [
+        "enable:settle",
+        "see:delivered"
+      ],
+      "status": "win",
+      "roots": [
+        0,
+        1
+      ],
+      "nodes": [
+        {
+          "states": [
+            "missing"
+          ],
+          "rank": 1,
+          "act": "settle",
+          "results": [
+            {
+              "reply": "确认一份",
+              "seen": {
+                "delivered": true
+              },
+              "to": 1
+            }
+          ]
+        },
+        {
+          "states": [
+            "once"
+          ],
+          "rank": 0,
+          "act": null,
+          "results": []
+        }
+      ]
+    },
+    "52504cf674961b197a17b7006d135e5df5a85070fe19f05d7ad5d7bedc8475f9": {
+      "gains": [
+        "see:delivered",
+        "see:duplicate"
+      ],
+      "status": "lose",
+      "roots": [
+        0
+      ],
+      "nodes": [
+        {
+          "states": [
+            "missing"
+          ],
+          "responses": {
+            "send": {
+              "reply": "没有响应",
+              "seen": {
+                "delivered": false,
+                "duplicate": false
+              },
+              "to": 0
+            }
+          }
+        }
+      ]
+    }
+  },
+  "solutions": [
+    {
+      "needs": [
+        "enable:settle"
+      ],
+      "trial": "3ea0bd936d7d2b30c124ed86e1784f6e4fd9bc19902180d00ac6b3806f4d4caf",
+      "without": {
+        "enable:settle": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    {
+      "needs": [
+        "exclude:loss",
+        "see:delivered"
+      ],
+      "trial": "f91dea06367ccbe3e80f55dd9242fe82d28c3dc86ef91eeeffdc1fa3888ebf2e",
+      "without": {
+        "exclude:loss": "78e44c55450b3088ffc67f63a7a3b4689bcafc5b13b4010f54bb52abb30ce68c",
+        "see:delivered": "d5d60f54c9483bd9f8f6c23e238b39c463c6bc5ea2a765e509f9d647347e68b1"
+      }
+    }
+  ],
+  "discarded": [],
+  "base": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "bound": 4096,
+  "limit": 32,
+  "catalog": {
+    "see:delivered": {
+      "kind": "information",
+      "say": "接收方已经完成交付"
+    },
+    "see:duplicate": {
+      "kind": "information",
+      "say": "同一笔已经交付多份"
+    },
+    "enable:settle": {
+      "kind": "capability",
+      "say": "接收方按同一交付号完成一次交付，已交过的只返回原结果"
+    },
+    "exclude:loss": {
+      "kind": "environment",
+      "say": "重启后的重发请求丢失",
+      "removes": [
+        {
+          "state": "missing",
+          "action": "send",
+          "branch": 1,
+          "to": "missing",
+          "reply": "没有响应"
+        },
+        {
+          "state": "once",
+          "action": "send",
+          "branch": 1,
+          "to": "once",
+          "reply": "没有响应"
+        }
+      ]
+    }
+  },
+  "checked": true,
+  "information": {
+    "insufficient_even_if_visible": [
+      "missing"
+    ],
+    "first_with_perfect_information": {
+      "once": [
+        null
+      ]
+    },
+    "no_common_first_move": []
+  },
+  "format": "assurance-1",
+  "stats": {
+    "work": 824,
+    "ms": 4.962
+  },
+  "modules": {
+    "assurances": "8453c38ca01262045958bdb5498b7a600d9c652c98b8ea221c1f044cbace6d9c",
+    "assurance_audit": "d5cd400761833f5e2a629c1db56ffbf6a4ca38f15420697c0c6efaddf920d292",
+    "control": "ece92fe6663ef63a4c8dd4a81cbd9efb830ad2f0ee42f99fe09ad4b0e12cdf12",
+    "correction_sets": "e7cbaaaba9b55e73d1d27462b8fc1c6fd3a8cb0a4630eabe9a3d2710b7227bab",
+    "learn_rules": "48d6a8d57da8377f1e1ba7ede41b78f3243785cb44af854f88148364a0b2ac22",
+    "contrast": "97a37b9c2ed0d2fb2113cb68c76dd0292be60a47ab08ca5feb98dfef59edc030",
+    "spec_only": "405db666f38f0c0112ec345a9ccc31d103ecda19f7df6d7981ea01cfcc671672",
+    "reply_review": "5f0a8fdf2bc4c3377e1fadaa965d8808e403aee9f66a7a269913e4a31b8faab2",
+    "premises": "dff4ac97517c2e5f2adc081885750c75bd16b1e0f7105dc5ea586f89b4a2b9b3"
+  },
+  "seal": "ae8158a8bce0d360dd978d3201e5a52c6231a3cbf58323446d134317dff2e2ef"
+}

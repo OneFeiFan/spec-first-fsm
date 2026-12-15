@@ -1,0 +1,779 @@
+{
+  "status": "ask",
+  "input": "dd678d6243e78aca4242488f4f91960b4d6ba41afa163da774ba1077ab25a364",
+  "adopted": false,
+  "frozen": false,
+  "minimum": 3,
+  "maximum": 6,
+  "extra": 0,
+  "unsat_sizes": [],
+  "depth": 24,
+  "complete": true,
+  "question": {
+    "steps": [
+      "stamp",
+      "stamp",
+      "stamp",
+      "take"
+    ],
+    "yes": "cd0833830290fe75318f198a99a06d68c770ddf9d77a7d665108a29d6b793336",
+    "no": "8f0664294e619dd172b3a5e220a7fab8264e74e9883148e83faf40d0116bdaa2",
+    "accept": [
+      {
+        "action": "stamp",
+        "allow": true,
+        "after": [
+          "card"
+        ],
+        "memory": 1
+      },
+      {
+        "action": "stamp",
+        "allow": true,
+        "after": [
+          "card"
+        ],
+        "memory": 2
+      },
+      {
+        "action": "stamp",
+        "allow": true,
+        "after": [
+          "card"
+        ],
+        "memory": 2
+      },
+      {
+        "action": "take",
+        "allow": true,
+        "after": [
+          "card"
+        ],
+        "memory": 2
+      }
+    ],
+    "refuse": [
+      {
+        "action": "stamp",
+        "allow": true,
+        "after": [
+          "card"
+        ],
+        "memory": 1
+      },
+      {
+        "action": "stamp",
+        "allow": true,
+        "after": [
+          "card"
+        ],
+        "memory": 2
+      },
+      {
+        "action": "stamp",
+        "allow": true,
+        "after": [
+          "card"
+        ],
+        "memory": 0
+      },
+      {
+        "action": "take",
+        "allow": false,
+        "after": [
+          "card"
+        ],
+        "memory": 0
+      }
+    ]
+  },
+  "behaviors": {
+    "08f825eefae3da22b114af2457b81041be8cbd241e4067b4e8c37cd977b3688c": {
+      "machine": {
+        "size": 3,
+        "target": "take",
+        "features": [],
+        "delta": {
+          "stamp": [
+            1,
+            2,
+            0
+          ],
+          "take": [
+            0,
+            0,
+            0
+          ]
+        },
+        "allow": {
+          "": [
+            false,
+            false,
+            true
+          ]
+        }
+      },
+      "check": {
+        "fits_assumed": true,
+        "contrary_assumptions": []
+      },
+      "visible": {
+        "actions": [
+          "stamp",
+          "take"
+        ],
+        "rows": [
+          [
+            1,
+            null
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "readings": []
+    },
+    "cd0833830290fe75318f198a99a06d68c770ddf9d77a7d665108a29d6b793336": {
+      "machine": {
+        "size": 3,
+        "target": "take",
+        "features": [],
+        "delta": {
+          "stamp": [
+            1,
+            2,
+            2
+          ],
+          "take": [
+            0,
+            0,
+            2
+          ]
+        },
+        "allow": {
+          "": [
+            false,
+            false,
+            true
+          ]
+        }
+      },
+      "check": {
+        "fits_assumed": false,
+        "contrary_assumptions": [
+          "again"
+        ]
+      },
+      "visible": {
+        "actions": [
+          "stamp",
+          "take"
+        ],
+        "rows": [
+          [
+            1,
+            null
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "readings": [
+        {
+          "kind": "count",
+          "event": "stamp",
+          "n": 2,
+          "negated": false,
+          "product_states": 3,
+          "say": "按此候选，允许“领一本纪念册”的充要条件是“使用这张卡”成立，并且满足「“盖章”累计成功至少 2 次」。"
+        }
+      ]
+    },
+    "67a42b45f5e26f758120aaa48c8a57263859cda89943e9dc22ddd7347fc70a7d": {
+      "machine": {
+        "size": 3,
+        "target": "take",
+        "features": [],
+        "delta": {
+          "stamp": [
+            1,
+            2,
+            1
+          ],
+          "take": [
+            0,
+            0,
+            1
+          ]
+        },
+        "allow": {
+          "": [
+            false,
+            false,
+            true
+          ]
+        }
+      },
+      "check": {
+        "fits_assumed": true,
+        "contrary_assumptions": []
+      },
+      "visible": {
+        "actions": [
+          "stamp",
+          "take"
+        ],
+        "rows": [
+          [
+            1,
+            null
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "readings": []
+    },
+    "0aa0de273232e79f63835052a177954b9d073ca2896052bd6407f43dbdc2e29e": {
+      "machine": {
+        "size": 3,
+        "target": "take",
+        "features": [],
+        "delta": {
+          "stamp": [
+            1,
+            2,
+            1
+          ],
+          "take": [
+            0,
+            0,
+            2
+          ]
+        },
+        "allow": {
+          "": [
+            false,
+            false,
+            true
+          ]
+        }
+      },
+      "check": {
+        "fits_assumed": false,
+        "contrary_assumptions": [
+          "again"
+        ]
+      },
+      "visible": {
+        "actions": [
+          "stamp",
+          "take"
+        ],
+        "rows": [
+          [
+            1,
+            null
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "readings": []
+    },
+    "d916532bde483f12b1dc7a465c09d6fd3d0904c6f09805e01ac4fa7ac6e93067": {
+      "machine": {
+        "size": 3,
+        "target": "take",
+        "features": [],
+        "delta": {
+          "stamp": [
+            1,
+            2,
+            2
+          ],
+          "take": [
+            0,
+            0,
+            1
+          ]
+        },
+        "allow": {
+          "": [
+            false,
+            false,
+            true
+          ]
+        }
+      },
+      "check": {
+        "fits_assumed": true,
+        "contrary_assumptions": []
+      },
+      "visible": {
+        "actions": [
+          "stamp",
+          "take"
+        ],
+        "rows": [
+          [
+            1,
+            null
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "readings": []
+    },
+    "24c2e28a337284cedd5b385e8c6616d075a6b02969b654ea00f2d78ad68b2638": {
+      "machine": {
+        "size": 3,
+        "target": "take",
+        "features": [],
+        "delta": {
+          "stamp": [
+            1,
+            2,
+            2
+          ],
+          "take": [
+            0,
+            0,
+            0
+          ]
+        },
+        "allow": {
+          "": [
+            false,
+            false,
+            true
+          ]
+        }
+      },
+      "check": {
+        "fits_assumed": true,
+        "contrary_assumptions": []
+      },
+      "visible": {
+        "actions": [
+          "stamp",
+          "take"
+        ],
+        "rows": [
+          [
+            1,
+            null
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "readings": [
+        {
+          "kind": "reset_count",
+          "event": "stamp",
+          "n": 2,
+          "reset": "take",
+          "negated": false,
+          "product_states": 3,
+          "say": "按此候选，允许“领一本纪念册”的充要条件是“使用这张卡”成立，并且满足「“盖章”累计成功至少 2 次（每次成功执行“领一本纪念册”后清零）」。"
+        }
+      ]
+    },
+    "204574de6fccf80df524a1762ba2f467f0d503dee42b0a72ed2ead5290768791": {
+      "machine": {
+        "size": 3,
+        "target": "take",
+        "features": [],
+        "delta": {
+          "stamp": [
+            1,
+            2,
+            0
+          ],
+          "take": [
+            0,
+            0,
+            1
+          ]
+        },
+        "allow": {
+          "": [
+            false,
+            false,
+            true
+          ]
+        }
+      },
+      "check": {
+        "fits_assumed": true,
+        "contrary_assumptions": []
+      },
+      "visible": {
+        "actions": [
+          "stamp",
+          "take"
+        ],
+        "rows": [
+          [
+            1,
+            null
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "readings": []
+    },
+    "8f0664294e619dd172b3a5e220a7fab8264e74e9883148e83faf40d0116bdaa2": {
+      "machine": {
+        "size": 3,
+        "target": "take",
+        "features": [],
+        "delta": {
+          "stamp": [
+            1,
+            2,
+            0
+          ],
+          "take": [
+            0,
+            0,
+            2
+          ]
+        },
+        "allow": {
+          "": [
+            false,
+            false,
+            true
+          ]
+        }
+      },
+      "check": {
+        "fits_assumed": false,
+        "contrary_assumptions": [
+          "again"
+        ]
+      },
+      "visible": {
+        "actions": [
+          "stamp",
+          "take"
+        ],
+        "rows": [
+          [
+            1,
+            null
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "readings": [
+        {
+          "kind": "modulo",
+          "event": "stamp",
+          "period": 3,
+          "remainder": 2,
+          "negated": false,
+          "product_states": 3,
+          "say": "按此候选，允许“领一本纪念册”的充要条件是“使用这张卡”成立，并且满足「“盖章”累计成功的次数除以 3 余 2」。"
+        }
+      ]
+    },
+    "ef95da3a2b1156bc08560da9789e9afc59ec90de5e384a56c1eaeccfc6ca3a38": {
+      "machine": {
+        "size": 3,
+        "target": "take",
+        "features": [],
+        "delta": {
+          "stamp": [
+            1,
+            2,
+            1
+          ],
+          "take": [
+            0,
+            0,
+            0
+          ]
+        },
+        "allow": {
+          "": [
+            false,
+            false,
+            true
+          ]
+        }
+      },
+      "check": {
+        "fits_assumed": true,
+        "contrary_assumptions": []
+      },
+      "visible": {
+        "actions": [
+          "stamp",
+          "take"
+        ],
+        "rows": [
+          [
+            1,
+            null
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "readings": []
+    }
+  },
+  "frontier": {
+    "product_bound": 9,
+    "compared_through": 3,
+    "reference_nodes": 3
+  },
+  "enumeration": {
+    "limit": 15,
+    "assignments": 9,
+    "complete": true
+  },
+  "history": {
+    "target": "take",
+    "features": [],
+    "observations": [
+      {
+        "id": "blank",
+        "step": 0,
+        "action": "take",
+        "allow": false,
+        "facts": [
+          "card"
+        ],
+        "quote": "没盖章不能领纪念册",
+        "prefix": [],
+        "bits": "",
+        "node": 0
+      },
+      {
+        "id": "one",
+        "step": 1,
+        "action": "take",
+        "allow": false,
+        "facts": [
+          "card"
+        ],
+        "quote": "只盖一次也不能领",
+        "prefix": [
+          "stamp"
+        ],
+        "bits": "",
+        "node": 1
+      },
+      {
+        "id": "two",
+        "step": 2,
+        "action": "take",
+        "allow": true,
+        "facts": [
+          "card"
+        ],
+        "quote": "盖两次就能领一本",
+        "prefix": [
+          "stamp",
+          "stamp"
+        ],
+        "bits": "",
+        "node": 2
+      }
+    ],
+    "skipped": [],
+    "assumptions": [
+      "again"
+    ],
+    "issues": [],
+    "prefixes": [
+      [],
+      [
+        "stamp"
+      ],
+      [
+        "stamp",
+        "stamp"
+      ]
+    ],
+    "edges": [
+      {
+        "stamp": 1
+      },
+      {
+        "stamp": 2
+      },
+      {}
+    ],
+    "labels": [
+      {
+        "": 0
+      },
+      {
+        "": 1
+      },
+      {
+        "": 2
+      }
+    ],
+    "separation": {
+      "available": true,
+      "lower": 3,
+      "different": [
+        0,
+        1,
+        2
+      ],
+      "witnesses": [
+        {
+          "nodes": [
+            0,
+            1
+          ],
+          "suffix": [
+            "stamp"
+          ],
+          "observations": [
+            1,
+            2
+          ]
+        },
+        {
+          "nodes": [
+            0,
+            2
+          ],
+          "suffix": [],
+          "observations": [
+            0,
+            2
+          ]
+        },
+        {
+          "nodes": [
+            1,
+            2
+          ],
+          "suffix": [],
+          "observations": [
+            1,
+            2
+          ]
+        }
+      ],
+      "pairs": 3
+    },
+    "other_fields": {
+      "possible": false,
+      "same_facts": [
+        0,
+        2
+      ],
+      "reason": "全部已列事实相同，仍然有相反结果"
+    }
+  },
+  "reference": "08f825eefae3da22b114af2457b81041be8cbd241e4067b4e8c37cd977b3688c",
+  "examined_size": 3,
+  "answer_groups": {
+    "yes": [
+      "cd0833830290fe75318f198a99a06d68c770ddf9d77a7d665108a29d6b793336",
+      "d916532bde483f12b1dc7a465c09d6fd3d0904c6f09805e01ac4fa7ac6e93067",
+      "24c2e28a337284cedd5b385e8c6616d075a6b02969b654ea00f2d78ad68b2638"
+    ],
+    "no": [
+      "08f825eefae3da22b114af2457b81041be8cbd241e4067b4e8c37cd977b3688c",
+      "67a42b45f5e26f758120aaa48c8a57263859cda89943e9dc22ddd7347fc70a7d",
+      "0aa0de273232e79f63835052a177954b9d073ca2896052bd6407f43dbdc2e29e",
+      "204574de6fccf80df524a1762ba2f467f0d503dee42b0a72ed2ead5290768791",
+      "8f0664294e619dd172b3a5e220a7fab8264e74e9883148e83faf40d0116bdaa2",
+      "ef95da3a2b1156bc08560da9789e9afc59ec90de5e384a56c1eaeccfc6ca3a38"
+    ]
+  },
+  "behavior_count": 9,
+  "proof": {
+    "calls": 15,
+    "unsat": 4,
+    "check_ms": 15.369
+  },
+  "z3": "5.5.0",
+  "format": "memory-learn-1",
+  "stats": {
+    "work": 3024,
+    "ms": 52.418
+  },
+  "modules": {
+    "learn_rules": "540a9d5a9016625808f8645b9f56a456c1e29d96b3316d35a8f2546c737b3aad",
+    "finite_rules": "b1e7053f8e218502859a4eae3af7d0dee9cf177eca43ef0328bba52d1767abba",
+    "premises": "4c7a4d09282013e46d9aa03d4067f33ed58bf21132b7a9158167f454e37a6a02",
+    "spec_only": "405db666f38f0c0112ec345a9ccc31d103ecda19f7df6d7981ea01cfcc671672",
+    "contrast": "97a37b9c2ed0d2fb2113cb68c76dd0292be60a47ab08ca5feb98dfef59edc030",
+    "reply_review": "19f38607fac56084e462658b0d15a98f9c49199bb669436f812f9f2f4de35a01",
+    "memory_learn": "f6ff469c391508a5408cad349507eb334f850b7a847d030c0e4342d966502858",
+    "memory_evidence": "9a56811b9f12059a333eb77f93071314d73d1a397a7d9c6cadff94ef0496f2a4",
+    "memory_fit": "4932646f9393d5344ee29bac558d938cb2acfceedc23d5ea355659a184da0278",
+    "memory_names": "faea1309adcbe6ad3a4f7ba2f3b14b11a23b360c6dceea06b699079bc1fc98db",
+    "memory_behavior": "24026b4f4a63b792f993f7f223eb8ffcba2080616bff5d3313952cd35ac12ed6"
+  },
+  "seal": "b8706c866e15541f00cccfaa07393dde86c557dd1a61a4398589eaa579a7f44f"
+}

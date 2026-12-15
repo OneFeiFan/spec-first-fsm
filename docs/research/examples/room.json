@@ -1,0 +1,55 @@
+{
+  "input": "901197c2f1643d429842cd291f5b14ad7e106dea5794fc0f0a65e39163b15981",
+  "gate": {
+    "conditional": true,
+    "adopted": false,
+    "frozen": false,
+    "warnings": [
+      "引文只作定位，提问前须核对整段原话、否定、条件和例外。"
+    ],
+    "state": "unbound",
+    "probe": true,
+    "reason": "未关联多轮审查，仅作假设推演，尚未核对已有决定。"
+  },
+  "assumed": true,
+  "adopted": false,
+  "frozen": false,
+  "status": "hypothesis",
+  "full": {
+    "with_pending": [
+      "print",
+      "dance"
+    ],
+    "only_confirmed": [
+      "dance",
+      "choir"
+    ]
+  },
+  "witness": {
+    "cost": 4,
+    "absent": [
+      "choir"
+    ],
+    "pair": [
+      "print",
+      "dance"
+    ],
+    "with_pending": true,
+    "only_confirmed": false
+  },
+  "stats": {
+    "work": 20,
+    "ms": 0.227
+  },
+  "format": "intake-effect-1",
+  "modules": {
+    "intake_effect": "80a97c4c54662f5439d78e81cfabde7644b061c124f57257dba7895149fbb42b",
+    "premises": "4c7a4d09282013e46d9aa03d4067f33ed58bf21132b7a9158167f454e37a6a02",
+    "reply_binding": "9d11927c82aa9325d0d2ab186c91254790ea7620d9652bc318eb2cf821ae05ca",
+    "reply_review": "a946582b30350dfbcbe1487b532139a9565d40f02a2375d44fc5542d4e8d4c59",
+    "review_scope": "355129bec3c5f1a28bef12fa0189521a5e2b7f0fdc1a04a4aef60535934a4f66",
+    "spec_only": "405db666f38f0c0112ec345a9ccc31d103ecda19f7df6d7981ea01cfcc671672",
+    "contrast": "97a37b9c2ed0d2fb2113cb68c76dd0292be60a47ab08ca5feb98dfef59edc030"
+  },
+  "seal": "e53ceca79b91a267e73b13578715102bf32dcb4cbcd0fef05816d6e74e761742"
+}

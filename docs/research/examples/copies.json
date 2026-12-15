@@ -1,0 +1,148 @@
+{
+  "input": "9afa8cda1e2eba07c13fbd9ae94fcb12d6bf63a39c2ce09e25ad690498858f81",
+  "adopted": false,
+  "frozen": false,
+  "audit": {
+    "matched": {
+      "sameA": 1,
+      "sameB": 1,
+      "in": 2,
+      "out": 2
+    },
+    "admissible": {
+      "sameA": 0,
+      "sameB": 0,
+      "in": 1,
+      "out": 1
+    },
+    "excluded": [
+      {
+        "before": [
+          "screen"
+        ],
+        "by": [
+          "sameB"
+        ],
+        "other_rules": [
+          "out"
+        ]
+      },
+      {
+        "before": [
+          "paper"
+        ],
+        "by": [
+          "sameA"
+        ],
+        "other_rules": [
+          "in"
+        ]
+      }
+    ],
+    "collisions": [],
+    "vacuous": []
+  },
+  "contexts": [
+    [],
+    [
+      "paper",
+      "screen"
+    ]
+  ],
+  "syntax": {
+    "width": 2,
+    "branches": 2
+  },
+  "status": "conditional",
+  "worlds": [
+    {
+      "id": "70a0c4242a29a6ab",
+      "rule": [
+        [
+          "paper"
+        ]
+      ],
+      "decisions": [
+        false,
+        true
+      ],
+      "witness": {}
+    }
+  ],
+  "records": {},
+  "case": {
+    "kind": "facts",
+    "rows": [
+      0,
+      1
+    ],
+    "possible": [
+      false,
+      true
+    ],
+    "minimum_fact_sets": [
+      [
+        "paper"
+      ],
+      [
+        "screen"
+      ]
+    ]
+  },
+  "questions": [],
+  "evidence": [],
+  "implications": {
+    "candidates": [],
+    "possible_basis": [
+      {
+        "when": [
+          "@allow"
+        ],
+        "add": [
+          "paper",
+          "screen"
+        ],
+        "support": 1,
+        "vacuous": false
+      },
+      {
+        "when": [
+          "paper"
+        ],
+        "add": [
+          "@allow",
+          "screen"
+        ],
+        "support": 1,
+        "vacuous": false
+      },
+      {
+        "when": [
+          "screen"
+        ],
+        "add": [
+          "@allow",
+          "paper"
+        ],
+        "support": 1,
+        "vacuous": false
+      }
+    ]
+  },
+  "assumptions": "只比较声明的二值属性和允许情境。每条记录可独立补全。未证明实际可达。",
+  "stats": {
+    "work": 182,
+    "ms": 3.994
+  },
+  "format": "attribute-explore-2",
+  "modules": {
+    "learn_rules": "540a9d5a9016625808f8645b9f56a456c1e29d96b3316d35a8f2546c737b3aad",
+    "finite_rules": "b1e7053f8e218502859a4eae3af7d0dee9cf177eca43ef0328bba52d1767abba",
+    "premises": "4c7a4d09282013e46d9aa03d4067f33ed58bf21132b7a9158167f454e37a6a02",
+    "spec_only": "405db666f38f0c0112ec345a9ccc31d103ecda19f7df6d7981ea01cfcc671672",
+    "contrast": "97a37b9c2ed0d2fb2113cb68c76dd0292be60a47ab08ca5feb98dfef59edc030",
+    "reply_review": "a946582b30350dfbcbe1487b532139a9565d40f02a2375d44fc5542d4e8d4c59",
+    "attribute_explore": "ac3b1e8b40ed90a866c460209ee3be018939bca9c75b2b806c69e2cd16dc1655"
+  },
+  "seal": "7fc60a4cd201f9ee591fe41506f2233083752c56315e8327412b18301d1381de"
+}

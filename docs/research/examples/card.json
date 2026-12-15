@@ -1,0 +1,358 @@
+{
+  "source": "e80243a007ee9775d1e99f7e0e1569fd952bd79488a784bef31dad99d1b24375",
+  "rules": [
+    {
+      "id": "S1",
+      "start": 0,
+      "end": 20,
+      "quote": "只要有年卡并且有预约并且有陪同就能体验。",
+      "direction": "sufficient",
+      "action": "体验",
+      "allow": true,
+      "join": "all",
+      "terms": [
+        {
+          "kind": "fact",
+          "name": "有年卡",
+          "positive": true,
+          "text": "有年卡"
+        },
+        {
+          "kind": "fact",
+          "name": "有预约",
+          "positive": true,
+          "text": "有预约"
+        },
+        {
+          "kind": "fact",
+          "name": "有陪同",
+          "positive": true,
+          "text": "有陪同"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "start": 20,
+      "end": 44,
+      "quote": "如果没有年卡并且没有预约并且没有陪同就不能体验。",
+      "direction": "sufficient",
+      "action": "体验",
+      "allow": false,
+      "join": "all",
+      "terms": [
+        {
+          "kind": "fact",
+          "name": "有年卡",
+          "positive": false,
+          "text": "没有年卡"
+        },
+        {
+          "kind": "fact",
+          "name": "有预约",
+          "positive": false,
+          "text": "没有预约"
+        },
+        {
+          "kind": "fact",
+          "name": "有陪同",
+          "positive": false,
+          "text": "没有陪同"
+        }
+      ]
+    }
+  ],
+  "manual": [],
+  "approved": false,
+  "adopted": false,
+  "frozen": false,
+  "assumption": "单一现场，动作的许可条件按字面理解。事实穷举不代表实际可能发生。",
+  "support": {
+    "status": "counted",
+    "policies": 64,
+    "minimal_policies": 3,
+    "others": 61,
+    "worst_questions": 6,
+    "depths": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "hard_cases": 6,
+    "rows": [
+      1,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      2
+    ],
+    "probe": {
+      "row": 1,
+      "when": {
+        "有年卡": true,
+        "有陪同": false,
+        "有预约": false
+      },
+      "action": "体验",
+      "yes": {
+        "体验": true
+      },
+      "no": {
+        "体验": false
+      },
+      "coupled": [],
+      "positive": 32,
+      "negative": 32,
+      "minimal_yes": 1,
+      "minimal_no": 2
+    },
+    "dependencies": [
+      {
+        "fields": [
+          "有年卡"
+        ],
+        "count": 1,
+        "minimal": true,
+        "yes": 1,
+        "no": 0,
+        "assignment": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "fields": [
+          "有陪同"
+        ],
+        "count": 1,
+        "minimal": true,
+        "yes": 0,
+        "no": 1,
+        "assignment": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "fields": [
+          "有年卡",
+          "有陪同"
+        ],
+        "count": 2,
+        "minimal": false,
+        "yes": 1,
+        "no": 1
+      },
+      {
+        "fields": [
+          "有预约"
+        ],
+        "count": 1,
+        "minimal": true,
+        "yes": 0,
+        "no": 1,
+        "assignment": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "fields": [
+          "有年卡",
+          "有预约"
+        ],
+        "count": 2,
+        "minimal": false,
+        "yes": 1,
+        "no": 1
+      },
+      {
+        "fields": [
+          "有陪同",
+          "有预约"
+        ],
+        "count": 2,
+        "minimal": false,
+        "yes": 0,
+        "no": 2
+      },
+      {
+        "fields": [
+          "有年卡",
+          "有陪同",
+          "有预约"
+        ],
+        "count": 55,
+        "minimal": false,
+        "yes": 29,
+        "no": 26
+      }
+    ]
+  },
+  "contexts": {
+    "0": {
+      "when": {
+        "有年卡": false,
+        "有陪同": false,
+        "有预约": false
+      },
+      "permission": {
+        "体验": false
+      },
+      "combinations": 1
+    },
+    "1": {
+      "when": {
+        "有年卡": true,
+        "有陪同": false,
+        "有预约": false
+      },
+      "permission": {
+        "体验": null
+      },
+      "combinations": 2
+    },
+    "2": {
+      "when": {
+        "有年卡": false,
+        "有陪同": true,
+        "有预约": false
+      },
+      "permission": {
+        "体验": null
+      },
+      "combinations": 2
+    },
+    "3": {
+      "when": {
+        "有年卡": true,
+        "有陪同": true,
+        "有预约": false
+      },
+      "permission": {
+        "体验": null
+      },
+      "combinations": 2
+    },
+    "4": {
+      "when": {
+        "有年卡": false,
+        "有陪同": false,
+        "有预约": true
+      },
+      "permission": {
+        "体验": null
+      },
+      "combinations": 2
+    },
+    "5": {
+      "when": {
+        "有年卡": true,
+        "有陪同": false,
+        "有预约": true
+      },
+      "permission": {
+        "体验": null
+      },
+      "combinations": 2
+    },
+    "6": {
+      "when": {
+        "有年卡": false,
+        "有陪同": true,
+        "有预约": true
+      },
+      "permission": {
+        "体验": null
+      },
+      "combinations": 2
+    },
+    "7": {
+      "when": {
+        "有年卡": true,
+        "有陪同": true,
+        "有预约": true
+      },
+      "permission": {
+        "体验": true
+      },
+      "combinations": 1
+    }
+  },
+  "product": 8,
+  "excluded": 0,
+  "possible": 8,
+  "questions": [
+    {
+      "action": "体验",
+      "when": {
+        "有年卡": true,
+        "有陪同": false,
+        "有预约": false
+      },
+      "yes": {
+        "体验": true
+      },
+      "no": {
+        "体验": false
+      },
+      "coupled": []
+    }
+  ],
+  "status": "ambiguous",
+  "reading": "ambiguous",
+  "facts": [
+    "有年卡",
+    "有陪同",
+    "有预约"
+  ],
+  "actions": [
+    "体验"
+  ],
+  "cycles": [],
+  "excluded_minimal": [],
+  "never_triggered": [],
+  "constant": {},
+  "format": "permission-text-1",
+  "stats": {
+    "work": 431,
+    "ms": 9.653
+  },
+  "modules": {
+    "permissions": "5e414df2cc23641315fc6e279008c1c1d404e80ca245abbc4acf68c9415d7fea",
+    "permission_text": "4922121eca2cb7f3a305ba4c5f67eecf96983c466cb826b50b5d5916afa79f52",
+    "permission_table": "6065a599f2a9967b829e782e5245866e3291c9c6bbf9bd72f5a27e75d1d87397",
+    "reply_review": "a946582b30350dfbcbe1487b532139a9565d40f02a2375d44fc5542d4e8d4c59",
+    "premises": "4c7a4d09282013e46d9aa03d4067f33ed58bf21132b7a9158167f454e37a6a02",
+    "spec_only": "405db666f38f0c0112ec345a9ccc31d103ecda19f7df6d7981ea01cfcc671672",
+    "contrast": "97a37b9c2ed0d2fb2113cb68c76dd0292be60a47ab08ca5feb98dfef59edc030",
+    "permission_support": "d42c9a58a9fc512448bd1a085c9d4ad10bd25e5e4dcb14409aac440bee359387"
+  },
+  "seal": "5c00e6f9230cbd9301d218bf20d8a09f480221b24c20e1f7cc72b17f6da7bae1"
+}

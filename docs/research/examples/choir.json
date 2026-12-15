@@ -1,0 +1,667 @@
+{
+  "input": "e164093d597bf92fb8a3f4a29d750c2b3ff8576703c61e89e3b97bc382e68c11",
+  "adopted": false,
+  "frozen": false,
+  "audit": {
+    "matched": {
+      "team": 2,
+      "neither": 1
+    },
+    "admissible": {
+      "team": 2,
+      "neither": 1
+    },
+    "excluded": [],
+    "collisions": [],
+    "vacuous": []
+  },
+  "contexts": [
+    [],
+    [
+      "leader"
+    ],
+    [
+      "key"
+    ],
+    [
+      "key",
+      "leader"
+    ],
+    [
+      "badge"
+    ],
+    [
+      "badge",
+      "leader"
+    ],
+    [
+      "badge",
+      "key"
+    ],
+    [
+      "badge",
+      "key",
+      "leader"
+    ]
+  ],
+  "syntax": {
+    "width": 2,
+    "branches": 2
+  },
+  "status": "conditional",
+  "worlds": [
+    {
+      "id": "1b74e9da928fffaa",
+      "rule": [
+        [
+          "badge"
+        ]
+      ],
+      "predicate": "$badge",
+      "decisions": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "witness": {
+        "qiu": 4
+      }
+    },
+    {
+      "id": "8a552d05fac610f7",
+      "rule": [
+        [
+          "badge"
+        ],
+        [
+          "key"
+        ]
+      ],
+      "predicate": [
+        "or",
+        "$badge",
+        "$key"
+      ],
+      "decisions": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "witness": {
+        "qiu": 4
+      }
+    },
+    {
+      "id": "9e7560243b182007",
+      "rule": [
+        [
+          "badge"
+        ],
+        [
+          "leader"
+        ]
+      ],
+      "predicate": [
+        "or",
+        "$badge",
+        "$leader"
+      ],
+      "decisions": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "witness": {
+        "qiu": 4
+      }
+    },
+    {
+      "id": "d24151bfbc7cb7e6",
+      "rule": [
+        [
+          "key"
+        ],
+        [
+          "leader"
+        ]
+      ],
+      "predicate": [
+        "or",
+        "$key",
+        "$leader"
+      ],
+      "decisions": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "witness": {
+        "qiu": 6
+      }
+    },
+    {
+      "id": "9db9effc2bddb5c3",
+      "rule": [
+        [
+          "!key",
+          "leader"
+        ],
+        [
+          "badge"
+        ]
+      ],
+      "predicate": [
+        "or",
+        [
+          "and",
+          [
+            "not",
+            "$key"
+          ],
+          "$leader"
+        ],
+        "$badge"
+      ],
+      "decisions": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "witness": {
+        "qiu": 4
+      }
+    },
+    {
+      "id": "e8439efd7f041c90",
+      "rule": [
+        [
+          "badge"
+        ],
+        [
+          "key",
+          "!leader"
+        ]
+      ],
+      "predicate": [
+        "or",
+        "$badge",
+        [
+          "and",
+          "$key",
+          [
+            "not",
+            "$leader"
+          ]
+        ]
+      ],
+      "decisions": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "witness": {
+        "qiu": 4
+      }
+    },
+    {
+      "id": "0766c0632147469e",
+      "rule": [
+        [
+          "badge"
+        ],
+        [
+          "key",
+          "leader"
+        ]
+      ],
+      "predicate": [
+        "or",
+        "$badge",
+        [
+          "and",
+          "$key",
+          "$leader"
+        ]
+      ],
+      "decisions": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "witness": {
+        "qiu": 4
+      }
+    },
+    {
+      "id": "f5638809578ae5d6",
+      "rule": [
+        [
+          "badge",
+          "!key"
+        ],
+        [
+          "leader"
+        ]
+      ],
+      "predicate": [
+        "or",
+        [
+          "and",
+          "$badge",
+          [
+            "not",
+            "$key"
+          ]
+        ],
+        "$leader"
+      ],
+      "decisions": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      "witness": {
+        "qiu": 4
+      }
+    },
+    {
+      "id": "54e959ac731edcb6",
+      "rule": [
+        [
+          "badge",
+          "key"
+        ],
+        [
+          "leader"
+        ]
+      ],
+      "predicate": [
+        "or",
+        [
+          "and",
+          "$badge",
+          "$key"
+        ],
+        "$leader"
+      ],
+      "decisions": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "witness": {
+        "qiu": 6
+      }
+    },
+    {
+      "id": "52a6fb9e273747de",
+      "rule": [
+        [
+          "badge",
+          "leader"
+        ],
+        [
+          "key"
+        ]
+      ],
+      "predicate": [
+        "or",
+        [
+          "and",
+          "$badge",
+          "$leader"
+        ],
+        "$key"
+      ],
+      "decisions": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "witness": {
+        "qiu": 6
+      }
+    },
+    {
+      "id": "12ccd143c0f5bd67",
+      "rule": [
+        [
+          "!key",
+          "leader"
+        ],
+        [
+          "badge",
+          "key"
+        ]
+      ],
+      "predicate": [
+        "or",
+        [
+          "and",
+          [
+            "not",
+            "$key"
+          ],
+          "$leader"
+        ],
+        [
+          "and",
+          "$badge",
+          "$key"
+        ]
+      ],
+      "decisions": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "witness": {
+        "qiu": 6
+      }
+    },
+    {
+      "id": "69f695ce3f725f1a",
+      "rule": [
+        [
+          "badge",
+          "!key"
+        ],
+        [
+          "badge",
+          "leader"
+        ]
+      ],
+      "predicate": [
+        "or",
+        [
+          "and",
+          "$badge",
+          [
+            "not",
+            "$key"
+          ]
+        ],
+        [
+          "and",
+          "$badge",
+          "$leader"
+        ]
+      ],
+      "decisions": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true
+      ],
+      "witness": {
+        "qiu": 4
+      }
+    },
+    {
+      "id": "52ca8a1f8817a451",
+      "rule": [
+        [
+          "badge",
+          "!key"
+        ],
+        [
+          "key",
+          "leader"
+        ]
+      ],
+      "predicate": [
+        "or",
+        [
+          "and",
+          "$badge",
+          [
+            "not",
+            "$key"
+          ]
+        ],
+        [
+          "and",
+          "$key",
+          "$leader"
+        ]
+      ],
+      "decisions": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      "witness": {
+        "qiu": 4
+      }
+    },
+    {
+      "id": "a21e565e3b59e368",
+      "rule": [
+        [
+          "badge",
+          "key"
+        ],
+        [
+          "badge",
+          "leader"
+        ]
+      ],
+      "predicate": [
+        "or",
+        [
+          "and",
+          "$badge",
+          "$key"
+        ],
+        [
+          "and",
+          "$badge",
+          "$leader"
+        ]
+      ],
+      "decisions": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "witness": {
+        "qiu": 6
+      }
+    },
+    {
+      "id": "94a487e6cf5d5db9",
+      "rule": [
+        [
+          "badge",
+          "leader"
+        ],
+        [
+          "key",
+          "!leader"
+        ]
+      ],
+      "predicate": [
+        "or",
+        [
+          "and",
+          "$badge",
+          "$leader"
+        ],
+        [
+          "and",
+          "$key",
+          [
+            "not",
+            "$leader"
+          ]
+        ]
+      ],
+      "decisions": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "witness": {
+        "qiu": 6
+      }
+    }
+  ],
+  "records": {
+    "qiu": {
+      "completions": [
+        4,
+        6
+      ],
+      "unknown": [
+        "key"
+      ],
+      "model_only": {}
+    }
+  },
+  "case": {
+    "kind": "policy",
+    "rows": [
+      4
+    ],
+    "possible": [
+      false,
+      true
+    ],
+    "minimum_fact_sets": []
+  },
+  "questions": [
+    {
+      "index": 4,
+      "yes": "1b74e9da928fffaa",
+      "no": "d24151bfbc7cb7e6",
+      "split": [
+        9,
+        6
+      ],
+      "refutes": [
+        0
+      ]
+    }
+  ],
+  "implications": {
+    "candidates": [
+      {
+        "when": {
+          "badge": true
+        },
+        "then": true,
+        "support": [
+          "qiu"
+        ],
+        "consistent": "1b74e9da928fffaa",
+        "exception": {
+          "world": "d24151bfbc7cb7e6",
+          "index": 4
+        }
+      }
+    ],
+    "possible_basis": [
+      {
+        "when": [
+          "badge",
+          "leader"
+        ],
+        "add": [
+          "@allow"
+        ],
+        "support": 2,
+        "vacuous": false
+      }
+    ]
+  },
+  "assumptions": "只比较声明的二值属性和允许情境。每条记录可独立补全。未证明实际可达。",
+  "stats": {
+    "work": 1416,
+    "ms": 6.149
+  },
+  "format": "attribute-explore-1",
+  "modules": {
+    "learn_rules": "98050518339e325425413d956d78781d9d669acca87ffe8f99655935a0cfa42f",
+    "finite_rules": "b1e7053f8e218502859a4eae3af7d0dee9cf177eca43ef0328bba52d1767abba",
+    "premises": "dff4ac97517c2e5f2adc081885750c75bd16b1e0f7105dc5ea586f89b4a2b9b3",
+    "spec_only": "405db666f38f0c0112ec345a9ccc31d103ecda19f7df6d7981ea01cfcc671672",
+    "contrast": "97a37b9c2ed0d2fb2113cb68c76dd0292be60a47ab08ca5feb98dfef59edc030",
+    "reply_review": "5f0a8fdf2bc4c3377e1fadaa965d8808e403aee9f66a7a269913e4a31b8faab2",
+    "attribute_explore": "d2473fb0731b08f72483ec531e6735628f5dd614459796cd81b8b3dda4a2a020"
+  },
+  "seal": "96cc0eb7dadb454fdd336a9909e6a190f86c31c03c7cf9fa6dd1ba5228946bea"
+}

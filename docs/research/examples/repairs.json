@@ -1,0 +1,228 @@
+{
+  "model": {
+    "data": {
+      "id": "student-show",
+      "opening": "学生赛有一路内部画面，也能原样公开直播。第一轮匿名评审。只要公开直播，画面里不能出现队名，也不能出现队徽。导播提了三个想法，开启公开直播、保留队名字幕、保留队徽角标。要不要显示分数先不定。",
+      "turns": []
+    },
+    "axes": {
+      "public": "把内部画面原样对外直播",
+      "title": "内部画面带队名字幕",
+      "crest": "内部画面带队徽角标",
+      "score": "内部画面带分数"
+    },
+    "rules": [
+      {
+        "id": "anonymous",
+        "status": "given",
+        "basis": [
+          {
+            "turn": "opening",
+            "quote": "只要公开直播，画面里不能出现队名，也不能出现队徽"
+          }
+        ],
+        "test": [
+          "implies",
+          "$public",
+          [
+            "and",
+            [
+              "not",
+              "$title"
+            ],
+            [
+              "not",
+              "$crest"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "live",
+        "status": "interpretation",
+        "basis": [
+          {
+            "turn": "opening",
+            "quote": "开启公开直播"
+          }
+        ],
+        "test": "$public"
+      },
+      {
+        "id": "subtitle",
+        "status": "interpretation",
+        "basis": [
+          {
+            "turn": "opening",
+            "quote": "保留队名字幕"
+          }
+        ],
+        "test": "$title"
+      },
+      {
+        "id": "badge",
+        "status": "interpretation",
+        "basis": [
+          {
+            "turn": "opening",
+            "quote": "保留队徽角标"
+          }
+        ],
+        "test": "$crest"
+      },
+      {
+        "id": "pending",
+        "status": "defer",
+        "basis": [
+          {
+            "turn": "opening",
+            "quote": "要不要显示分数先不定"
+          }
+        ],
+        "test": "$score"
+      }
+    ],
+    "questions": {}
+  },
+  "catalog": {
+    "model_digest": "694330fa4f315677696af8586ad85bfd99a97d5d53a2b71a9114741c393eeda6",
+    "cost_basis": "演练假定取消公开直播的代价为 5，去掉字幕为 1，去掉角标为 2。数字只表示本次的相对取舍。",
+    "mutable": {
+      "live": {
+        "say": "开启公开直播",
+        "cost": 5
+      },
+      "subtitle": {
+        "say": "保留队名字幕",
+        "cost": 1
+      },
+      "badge": {
+        "say": "保留队徽角标",
+        "cost": 2
+      }
+    }
+  },
+  "previous": null,
+  "replaced": {},
+  "given": [
+    "anonymous"
+  ],
+  "locked": [],
+  "deferred": [
+    "pending"
+  ],
+  "held": [
+    "score"
+  ],
+  "limit": null,
+  "adopted": false,
+  "frozen": false,
+  "preserved_projections": 2,
+  "complete": true,
+  "repairs": [
+    {
+      "drop": [
+        "badge",
+        "subtitle"
+      ],
+      "cost": 3,
+      "witness": {
+        "examples": [
+          {
+            "crest": false,
+            "public": true,
+            "score": false,
+            "title": false
+          },
+          {
+            "crest": false,
+            "public": true,
+            "score": true,
+            "title": false
+          }
+        ],
+        "projections": 2,
+        "samples_truncated": false
+      },
+      "restore_conflicts": {
+        "badge": {
+          "kind": "proposal_conflict",
+          "held": {
+            "score": false
+          }
+        },
+        "subtitle": {
+          "kind": "proposal_conflict",
+          "held": {
+            "score": false
+          }
+        }
+      }
+    },
+    {
+      "drop": [
+        "live"
+      ],
+      "cost": 5,
+      "witness": {
+        "examples": [
+          {
+            "crest": true,
+            "public": false,
+            "score": false,
+            "title": true
+          },
+          {
+            "crest": true,
+            "public": false,
+            "score": true,
+            "title": true
+          }
+        ],
+        "projections": 2,
+        "samples_truncated": false
+      },
+      "restore_conflicts": {
+        "live": {
+          "kind": "proposal_conflict",
+          "held": {
+            "score": false
+          }
+        }
+      }
+    }
+  ],
+  "cores": [
+    {
+      "kept": [
+        "live",
+        "subtitle"
+      ],
+      "reason": {
+        "kind": "proposal_conflict",
+        "held": {
+          "score": false
+        }
+      }
+    },
+    {
+      "kept": [
+        "badge",
+        "live"
+      ],
+      "reason": {
+        "kind": "proposal_conflict",
+        "held": {
+          "score": false
+        }
+      }
+    }
+  ],
+  "calls": 8,
+  "status": "repairs",
+  "stats": {
+    "work": 199,
+    "ms": 4.258
+  },
+  "seal": "7ac50140cedf839a84004ed05c8526648e0022ab706b501f2702bea4a8132d61"
+}

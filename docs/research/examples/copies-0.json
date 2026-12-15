@@ -1,0 +1,329 @@
+{
+  "format": "interview-1",
+  "report": "3416498706c60338f0d330e907211d31c004507a525c3155085e39b452717c1e",
+  "modules": {
+    "interview": "164565b7b7eb4ae24a53e869ea6cdc37f71cb39c77120bc82453d2c9dc8f9180",
+    "question_sources": "582e50e0d9292af4984fedecec6be8c6f69725cf17404a979062a1744adb4c66",
+    "question_cost": "e8acb580b3fc12c172b78728988029970940ac781d27f4e542a47e353ccebc98",
+    "scoped_rules": "54d61f1be7d20dcc24d80454e52018b7770f4845daae3936e59c91462d2e4a98",
+    "attribute_explore": "ac3b1e8b40ed90a866c460209ee3be018939bca9c75b2b806c69e2cd16dc1655",
+    "learn_rules": "540a9d5a9016625808f8645b9f56a456c1e29d96b3316d35a8f2546c737b3aad",
+    "reply_review": "a946582b30350dfbcbe1487b532139a9565d40f02a2375d44fc5542d4e8d4c59",
+    "finite_rules": "b1e7053f8e218502859a4eae3af7d0dee9cf177eca43ef0328bba52d1767abba",
+    "premises": "4c7a4d09282013e46d9aa03d4067f33ed58bf21132b7a9158167f454e37a6a02",
+    "spec_only": "405db666f38f0c0112ec345a9ccc31d103ecda19f7df6d7981ea01cfcc671672",
+    "contrast": "97a37b9c2ed0d2fb2113cb68c76dd0292be60a47ab08ca5feb98dfef59edc030",
+    "missing_strategy": "4da0ac43b548b6636f692ffb5d32831be3f3f55fe13d6432e81d6cf91b988d8f"
+  },
+  "mode": "exact",
+  "max_cost": 3,
+  "capacity": 2048,
+  "spent": 0,
+  "work": {
+    "target": "current_case",
+    "scenes": {
+      "policy": {
+        "kind": "policy",
+        "passage": "小周来上课，得核对名单",
+        "ask": "小周能进教室吗？",
+        "yes": "可以进",
+        "no": "不能进"
+      },
+      "fact:paper": {
+        "kind": "fact",
+        "passage": "小周来上课，得核对名单",
+        "field": "paper",
+        "yes": "纸名单有小周",
+        "no": "纸名单没有小周"
+      },
+      "fact:screen": {
+        "kind": "fact",
+        "passage": "小周来上课，得核对名单",
+        "field": "screen",
+        "yes": "电子名单有小周",
+        "no": "电子名单没有小周"
+      }
+    },
+    "origins": {
+      "v0": {
+        "behavior": "70a0c4242a29a6ab",
+        "case": 0,
+        "historical": {}
+      },
+      "v1": {
+        "behavior": "70a0c4242a29a6ab",
+        "case": 1,
+        "historical": {}
+      }
+    },
+    "model": {
+      "worlds": {
+        "v0": "no",
+        "v1": "yes"
+      },
+      "questions": {
+        "fact:paper": {
+          "replies": {
+            "v0": [
+              "no"
+            ],
+            "v1": [
+              "yes"
+            ]
+          },
+          "cost": 1
+        },
+        "fact:screen": {
+          "replies": {
+            "v0": [
+              "no"
+            ],
+            "v1": [
+              "yes"
+            ]
+          },
+          "cost": 2
+        },
+        "policy": {
+          "replies": {
+            "v0": [
+              "no"
+            ],
+            "v1": [
+              "yes"
+            ]
+          },
+          "one_per": {
+            "v0": "70a0c4242a29a6ab",
+            "v1": "70a0c4242a29a6ab"
+          },
+          "cost": 3
+        }
+      },
+      "cost_basis": "演练用点数。前台核对一点，请老师核对两点，重新决定规则三点。"
+    },
+    "lookups": {
+      "fallible": [
+        "fact:paper",
+        "fact:screen"
+      ],
+      "failures": 1,
+      "basis": "演练假设两份名单只有一份可能无法查看，已获准按姓名核实。"
+    },
+    "input": "9afa8cda1e2eba07c13fbd9ae94fcb12d6bf63a39c2ce09e25ad690498858f81",
+    "terms": {
+      "lookups": {
+        "fallible": [
+          "fact:paper",
+          "fact:screen"
+        ],
+        "failures": 1,
+        "basis": "演练假设两份名单只有一份可能无法查看，已获准按姓名核实。"
+      },
+      "costs": {
+        "fact:paper": 1,
+        "fact:screen": 2,
+        "policy": 3
+      },
+      "cost_basis": "演练用点数。前台核对一点，请老师核对两点，重新决定规则三点。"
+    },
+    "adopted": false,
+    "frozen": false
+  },
+  "deferred": [],
+  "history": [],
+  "left": [
+    "v0",
+    "v1"
+  ],
+  "parent": null,
+  "adopted": false,
+  "frozen": false,
+  "plan": {
+    "mode": "exact",
+    "next": "fact:paper",
+    "worst_cost": 3,
+    "ranking": [
+      {
+        "id": "fact:paper",
+        "cut": 1,
+        "cost": 1,
+        "risk": null,
+        "branches": {
+          "no": {
+            "profiles": 1,
+            "outcomes": [
+              "no"
+            ],
+            "pairs": 0
+          },
+          "yes": {
+            "profiles": 1,
+            "outcomes": [
+              "yes"
+            ],
+            "pairs": 0
+          }
+        }
+      },
+      {
+        "id": "fact:screen",
+        "cut": 1,
+        "cost": 2,
+        "risk": null,
+        "branches": {
+          "no": {
+            "profiles": 1,
+            "outcomes": [
+              "no"
+            ],
+            "pairs": 0
+          },
+          "yes": {
+            "profiles": 1,
+            "outcomes": [
+              "yes"
+            ],
+            "pairs": 0
+          }
+        }
+      }
+    ],
+    "policy": {
+      "0": {
+        "worlds": [
+          "v0",
+          "v1"
+        ],
+        "outcomes": [
+          "no",
+          "yes"
+        ],
+        "next": "fact:paper",
+        "after": {
+          "no": "2",
+          "yes": "3"
+        },
+        "missing": "1",
+        "worst_cost": 3
+      },
+      "1": {
+        "worlds": [
+          "v0",
+          "v1"
+        ],
+        "outcomes": [
+          "no",
+          "yes"
+        ],
+        "next": "fact:screen",
+        "after": {
+          "no": "4",
+          "yes": "5"
+        },
+        "missing": null,
+        "worst_cost": 2
+      },
+      "2": {
+        "worlds": [
+          "v0"
+        ],
+        "outcomes": [
+          "no"
+        ],
+        "next": null,
+        "after": {},
+        "missing": null,
+        "worst_cost": 0
+      },
+      "3": {
+        "worlds": [
+          "v1"
+        ],
+        "outcomes": [
+          "yes"
+        ],
+        "next": null,
+        "after": {},
+        "missing": null,
+        "worst_cost": 0
+      },
+      "4": {
+        "worlds": [
+          "v0"
+        ],
+        "outcomes": [
+          "no"
+        ],
+        "next": null,
+        "after": {},
+        "missing": null,
+        "worst_cost": 0
+      },
+      "5": {
+        "worlds": [
+          "v1"
+        ],
+        "outcomes": [
+          "yes"
+        ],
+        "next": null,
+        "after": {},
+        "missing": null,
+        "worst_cost": 0
+      }
+    },
+    "adopted": false,
+    "frozen": false,
+    "deferred": [],
+    "metric": "cost",
+    "cost_basis": "演练用点数。前台核对一点，请老师核对两点，重新决定规则三点。",
+    "outcomes": [
+      "no",
+      "yes"
+    ],
+    "fallible": [
+      "fact:paper",
+      "fact:screen"
+    ],
+    "failures": 1,
+    "profiles": 2,
+    "pairs": 1,
+    "protected": [],
+    "unavailable": [
+      "policy"
+    ],
+    "status": "ask",
+    "at": "0",
+    "missed": [],
+    "remaining_failures": 1
+  },
+  "status": "ask",
+  "shown": {
+    "prompt": {
+      "id": "fact:paper",
+      "kind": "fact",
+      "yes": "纸名单有小周",
+      "no": "纸名单没有小周",
+      "situation": "先核实本次情况。“小周来上课，得核对名单”。",
+      "ask": "当时是“纸名单有小周”还是“纸名单没有小周”？"
+    },
+    "witnesses": {
+      "yes": {
+        "world": "v1",
+        "behavior": "70a0c4242a29a6ab",
+        "case": 1,
+        "historical": {}
+      },
+      "no": {
+        "world": "v0",
+        "behavior": "70a0c4242a29a6ab",
+        "case": 0,
+        "historical": {}
+      }
+    },
+    "text": "先核实本次情况。“小周来上课，得核对名单”。\n\n当时是“纸名单有小周”还是“纸名单没有小周”？\n\n查不到就留作未知。\n",
+    "cost": 1
+  },
+  "seal": "12204088d699da691cfeea6a8a936547657437379ed8c5a5a84d11bd980f7c06"
+}
