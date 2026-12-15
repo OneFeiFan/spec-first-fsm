@@ -7,6 +7,7 @@ import re
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from spec_only import label, require, unique, keys, digest
+from reply_review import tentative_quote
 
 # Hypotheses below are deliberately alternatives. A keyword never commits either side.
 ANGLES = {
@@ -76,11 +77,14 @@ def short(string):
 def review(record,cards):
     keys(cards,"text_hash known conflicts decisions","settled")
     require(cards["text_hash"]==record["text_hash"],"原话版本已改变")
-    settled=set(cards.get("settled",[]))
+    old=cards.get("settled",[])
+    require(isinstance(old,list) and all(map(label,old)) and len(old)==len(set(old)),"已定事项需要不同编号")
+    settled=set(old)
     require(isinstance(cards["known"],dict) and isinstance(cards["decisions"],dict)
             and isinstance(cards["conflicts"],list),"缺少已知、分歧或冲突表")
     excluded=set()
     for topic,row in cards["known"].items():
+        require(label(topic),"事项编号不能为空")
         keys(row,"source quote meaning status","also")
         require(isinstance(row.get("also",[]),list),"补充来源须列明原话")
         for extra in row.get("also",[]):
@@ -90,7 +94,12 @@ def review(record,cards):
         require(row["status"] in ("given","uncertain","out","reported") and label(row["meaning"])
                 and label(row["quote"]) and row["quote"] in record["clauses"][row["source"]]["quote"],
                 "事实或边界必须保留直接原话")
-        if row["status"] in ("given","out"):excluded.add(topic)
+        if row["status"] in ("given","out"):
+            for ref in (row,*row.get("also",[])):
+                require(not tentative_quote(record["clauses"][ref["source"]]["quote"],ref["quote"]),
+                        "原句含疑问、转述或未定措辞。请保留未决并检查完整上下文")
+            excluded.add(topic)
+    require(not (settled & (cards["known"].keys()-excluded)),"未定或转述不能记为已定")
     for x in cards["conflicts"]:
         keys(x,"sources reason")
         reference(record,x["sources"])
@@ -105,6 +114,8 @@ def review(record,cards):
                 and valid_list(row["options"]) and len({short(x) for x in row["options"]})>=2
                 and len({short(x) for x in row["options"]})==len(row["options"]),"每个分歧至少有两种不同后果")
         prompt=short(row["question"])
+        require(not re.search(r"[？?\r\n]",row["question"].rstrip("？?。 ")),
+                "一个决定只展示一问，其他问题另记")
         require(prompt and prompt not in prompts and prompt not in {short(v["meaning"]) for v in cards["known"].values()
                 if v["status"]=="given"},"问题重复")
         prompts.add(prompt)
@@ -113,8 +124,13 @@ def review(record,cards):
     if any(h["angle"]=="aggregate" for h in record["hypotheses"]) and not (
             "aggregate" in settled or "aggregate" in excluded or any(x["angle"]=="aggregate" for x in result)):
         review_gaps.append("核对单项未完时整笔能否结束。若无整笔状态，说明不适用，别追问用户。")
+    linked={v["source"] for v in cards["known"].values()}
+    linked.update(q["source"] for v in cards["known"].values() for q in v.get("also",[]))
+    linked.update(k for d in result+cards["conflicts"] for k in d["sources"])
+    unseen=[k for k in record["clauses"] if k not in linked]
+    if unseen:review_gaps.append("这些原句没有关联到已知、冲突或待定项。先读原句核实是否漏掉实际后果。")
     return dict(text_hash=record["text_hash"],cards_hash=digest(cards),pending=result,review_gaps=review_gaps,
-                known=cards["known"],conflicts=cards["conflicts"],frozen=False)
+                unlinked=unseen,known=cards["known"],conflicts=cards["conflicts"],adopted=False,frozen=False)
 
 
 def question(card):
