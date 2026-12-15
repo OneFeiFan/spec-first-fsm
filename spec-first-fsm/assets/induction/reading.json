@@ -1,0 +1,21 @@
+{
+  "source": "我们读书会让人一起改书单。发起人没领编辑码也能改。轮值成员领到本轮编辑码就能改，没领码的轮值成员不能改。普通来宾没码不能改。",
+  "facts": {
+    "host": "此人是发起人",
+    "duty": "此人是轮值成员",
+    "code": "此人已领到本轮编辑码"
+  },
+  "initial": [],
+  "actions": {
+    "host": {"text": "把此人设为发起人", "anchor": "发起人", "requires": ["!duty"], "set": ["host"], "clear": [], "fixed": true},
+    "assign": {"text": "把此人排为轮值成员", "anchor": "轮值成员", "requires": ["!host"], "set": ["duty"], "clear": [], "fixed": true},
+    "issue": {"text": "让此人领到本轮编辑码", "anchor": "编辑码", "set": ["code"], "clear": [], "fixed": true},
+    "edit": {"text": "让此人修改书单", "anchor": "改书单", "set": [], "clear": [], "risk": 2}
+  },
+  "examples": [
+    {"id": "owner", "quote": "发起人没领编辑码也能改", "trace": ["host","edit"], "allow": true, "status": "given"},
+    {"id": "dutyCode", "quote": "轮值成员领到本轮编辑码就能改", "trace": ["assign","issue","edit"], "allow": true, "status": "given"},
+    {"id": "dutyAlone", "quote": "没领码的轮值成员不能改", "trace": ["assign","edit"], "allow": false, "status": "given"},
+    {"id": "visitor", "quote": "普通来宾没码不能改", "trace": ["edit"], "allow": false, "status": "given"}
+  ]
+}
