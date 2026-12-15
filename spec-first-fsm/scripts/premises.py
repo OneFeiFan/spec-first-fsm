@@ -6,6 +6,7 @@ import argparse,json,sys,time
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from spec_only import keys,require,label,digest,canonical
 from contrast import read
+from reply_review import tentative_quote
 
 class Limit(Exception):pass
 
@@ -84,8 +85,18 @@ def repairs(positives,negative):
             ans.append(dict(last=a,required=not bool(path and path[-1]==a)))
     return ans or ['考虑拆分身份、数值或历史，或改用多个条件分支。当前合取语言表达不了']
 
-def learn(m,budget):
+def _given(m,budget):
     validate(m)
+    examples=[e for e in m['examples'] if e['status']=='given']
+    for quote in sorted({e['quote'] for e in examples}):
+        budget.check(1+len(m['source'])//512)
+        require(not tentative_quote(m['source'],quote),'引文所在分句含问题或未定措辞，不能当作已知结果')
+    return dict(m,examples=examples)
+
+def learn(m,budget):
+    return _learn(_given(m,budget),budget)
+
+def _learn(m,budget):
     ev=compile_examples(m,budget)
     fixed={}
     upper={}
@@ -100,6 +111,9 @@ def learn(m,budget):
                 issues.append(dict(action=a,reason='声明的必要前提与成功例冲突',example=key,prefix=p))
         if not success and not row.get('fixed'):
             issues.append(dict(action=a,reason='没有正例，无法区分禁止、没见过与前提遗漏。请补条件性正例或指定封闭规则'))
+            upper[a]=frozenset()
+            clauses[a]=[]
+            continue
         names=row.get('test',list(m['facts']))
         allowed=set()
         if success and not row.get('fixed'):
@@ -143,10 +157,21 @@ def confirm(m,world,budget):
         require(all(x['allow'] for x in replayed[:-1]) and replayed[-1]['allow']==e['allow'],'候选不能重放给定例子')
 
 def solve(m,budget):
-    fixed,upper,clauses,issues,ev=learn(m,budget)
-    ans=dict(frozen=False,adopted=False,input=digest(m),language='固定布尔写入和文字合取前提，拒绝无变化',
+    given=_given(m,budget)
+    ans=dict(_solve(given,budget),frozen=False,adopted=False,input=digest(m),language='固定布尔写入和文字合取前提，拒绝无变化',
+        given=[e['id'] for e in given['examples']],
         assumptions=[e['id'] for e in m['examples'] if e['status']=='assumed'],
-        premises='事实选择、缺省初值、前提语言、动作集合与写入均为建模假说',issues=issues)
+        premises='事实选择、缺省初值、前提语言、动作集合与写入均为建模假说')
+    if ans['assumptions']:
+        try:ans['with_assumptions']=_solve(m,budget)
+        except (Limit,RecursionError) as ex:
+            ans['with_assumptions']=dict(status='unknown',reason=str(ex))
+    return ans
+
+def _solve(m,budget):
+    # Learning and replay must use exactly the same examples in each comparison.
+    fixed,upper,clauses,issues,ev=_learn(m,budget)
+    ans=dict(issues=issues)
     if issues:return dict(ans,status='needs_revision')
     actions=list(m['actions'])
     pos={a:i for i,a in enumerate(actions)}
@@ -226,19 +251,36 @@ def solve(m,budget):
             caveat='最短性限定在单独增删对应必要条件、成功前缀和当前写入假设内。多条件同场出现时一次回答不能确定是哪一条条件。')
 
 def page(m,result):
+    extra=result.get('with_assumptions')
+    note=''
+    if extra:
+        if extra['status']=='unknown':
+            note='以下只看已知样例。加入假设后的比较尚未算完。'
+        elif result['status']=='conditional':
+            note='以下只看已知样例。'
+            if extra['status']=='needs_revision':
+                note+='加入假设后，现有规则无法同时解释所有样例。请核对假设。'
+            elif result['queries'] and not extra['queries']:
+                note+='加入假设后分歧才消失，仍需核对假设。'
+        elif extra['status']=='conditional':
+            note='有操作缺少已知正例。以下比较仅在假设样例成立时有效。'
+            result=extra
+        else:
+            note='加入假设后也无法完成比较。请分别核对两组依据。'
+    intro=note+'\n\n' if note else ''
     if result['status']!='conditional':
-        return '# 暂不能给出候选决定\n\n'+result.get('reason',result.get('issues',[{'reason':'依据不足'}])[0]['reason'])+'\n'
+        return '# 暂不能给出候选决定\n\n'+intro+result.get('reason',result.get('issues',[{'reason':'依据不足'}])[0]['reason'])+'\n'
     if not result['queries']:
-        return '# 当前表达范围没有可区分的前提\n\n另查遗漏的操作、替代写入、错误初态与被合并的身份。尚未确认。\n'
+        title='假设成立时没有可区分的前提' if result is extra else '当前表达范围没有可区分的前提'
+        return '# '+title+'\n\n'+intro+'另查遗漏的操作、替代写入、错误初态与被合并的身份。尚未确认。\n'
     q=result['queries'][0]
-    w=q['differences'][0]
     e=m['actions'][q['action']]
     say=' → '.join(m['actions'][a]['text'] for a in q['steps'][:-1])
     labels=[]
     for alt in q['differences']:
         lit=alt['condition']
         labels.append(('已满足' if lit.startswith('!') else '尚未满足')+'“'+m['facts'][lit.removeprefix('!')]+'”')
-    return '\n'.join(['# 一项待核对的假设','',('假如先发生了 '+say+'。' if say else '假如从约定的起点直接办理。')+'此时'+'、'.join(labels)+'。',
+    return '\n'.join(['# 一项待核对的假设','',intro+('假如先发生了 '+say+'。' if say else '假如从约定的起点直接办理。')+'此时'+'、'.join(labels)+'。',
                  '','这时，“'+e['text']+'”还能办吗？','','1. 可以，按约定产生结果。','2. 不可以，保留当前情况。','',
                  '可以补充另一种后果或暂缓。具体条件还没有定案。',''])
 
@@ -262,6 +304,9 @@ if __name__=='__main__':
         (a.out/'scene.md').write_text(human,encoding='utf8')
         (a.out/'model.json').write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
         print(result['status'],len(result.get('queries',[])),'questions',b.stats())
+        if 'with_assumptions' in result:
+            extra=result['with_assumptions']
+            print('with_assumptions',extra['status'],len(extra.get('queries',[])),'questions')
         sys.exit({'conditional':0,'needs_revision':1,'unknown':3}[result['status']])
     except (KeyError,TypeError,ValueError,OSError,AttributeError,IndexError) as ex:
         print('依据或模型不完整',ex,file=sys.stderr)
