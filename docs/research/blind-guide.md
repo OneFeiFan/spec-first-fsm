@@ -1,0 +1,57 @@
+# 怎样做一次独立评测
+
+读[本轮事先约定](discovery-plan.md)后，先把题面、答案、技能快照和评审能访问的材料分开。每次换版本都用新题。评审只看逐项混排表，不能看到题库、两版答卷或版本映射。本地工具生成摘要来核对材料的前后关系，权限隔离和先后次序仍由主持人负责。
+
+## 两组陌生需求
+
+下面以第一组为例。命令从仓库根运行，材料放在被 Git 忽略的工作目录。每个试答会话只读各自的版本和同一份原话。两版都至多保留六项、展示第一问。答卷保留顺序，另行匿名核对第一问是否把假设当决定、同时追问几件事、违反原句或与内部第一项脱节。
+
+~~~powershell
+python -I -B -X utf8 tools/blind_discovery.py prepare work/A/source.json work/A/base.json work/A/candidate.json work/A/blind
+~~~
+
+- 原话文件为数组，每案有 `id` 和 `text`。两份答卷也是数组，每案有 `id`、`items`、`prompt`、`why` 和 `notes`。候选中用四段话分别给出 `scene`、`decision`、`left`、`right`，写清场景、决定与两种实际后果。
+- 两位评审各自只拿到 `blind/blind.json`。同一决定的不同说法归在相同组内，保留每一项自己的分数和理由。开放评分格式见[工具文件开头](../../tools/blind_discovery.py)。两份评分齐备后封存。保留 `key.json` 私用。
+- 封存后才把事先写好的三个评分点交给两位评审。每个点列出混排中所有得 1 或 0.5 的编号，包括语义重复的候选。每个版本在这一点只取最好的一个。两阶段、两组保持评审编号对应。
+
+~~~powershell
+python -I -B -X utf8 tools/blind_discovery.py seal work/A/blind work/A/open1.json work/A/open2.json
+python -I -B -X utf8 tools/blind_discovery.py score work/A/blind work/A/pre1.json work/A/pre2.json --out work/A/result.json
+~~~
+
+第二组用不同的目录。最后运行下列命令。程序对两位评分人分别给出结果，`quantitative_pass` 只代表数字门槛。
+
+~~~powershell
+python -I -B -X utf8 tools/blind_discovery.py summary work/A/blind work/B/blind --out work/both.json
+~~~
+
+## 一条真实需求
+
+这项评测要在给任何例子之前单独记下负责人已经考虑过的事情。试答只拿一句原话。没有办法保留这份记录就放弃首次发现的归因，问题仍然可以用于讨论。
+
+~~~powershell
+python -I -B -X utf8 tools/blind_discovery.py prepare work/U/source.json work/U/base.json work/U/candidate.json work/U/blind
+python -I -B -X utf8 tools/blind_owner.py pool work/U/blind work/U/before.md
+~~~
+
+主持人只看 `owner-pool.json` 和事前记录。把同一个决定合并成一句话，不能把某一版的合理解释补给另一版，不能临时增添更难的问题。按下列格式写一份归并表，`keys` 列出所有对应编号，`prior` 只在已经想过时填事前依据。
+
+~~~json
+[{"keys":["编号甲","编号乙"],"question":"两份名单共用一项记录吗？","prior":""}]
+~~~
+
+~~~powershell
+python -I -B -X utf8 tools/blind_owner.py pack work/U/blind work/U/groups.json
+~~~
+
+只把 `ballot.json` 交给业务负责人，按[五档约定](discovery-plan.md)评分。两版共同问题只问一次。在 `ratings.json` 里按编号记录本人的选择，若对方给 4 或 5，还要核对会改变的设计。没听到明确评价不能自行换算，拒绝或未答也不能写成 1。
+
+~~~json
+{"1":{"rating":3,"change":""}}
+~~~
+
+~~~powershell
+python -I -B -X utf8 tools/blind_owner.py score work/U/blind work/U/ratings.json work/U/before.md
+~~~
+
+事前已知的行即使后来评价高也不计新增。同一人同一题看过后就不再当作首次。真实记录、题面和逐字答卷只留在本地。
