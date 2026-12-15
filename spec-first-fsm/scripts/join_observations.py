@@ -14,6 +14,29 @@ def _edge_pair(pair, a, b):
     return tuple(pair)
 
 
+def _check_evidence(m, review, budget):
+    """Check every constraint used even in given_only, after review_scope checks active references."""
+    hard = [r for r in m['records'].values() if r['basis']=='given']
+    hard.extend(m.get('laws', ()))
+    # A plain set-valued link names a field. Other multiplicities restrict all completions.
+    hard.extend(link for link in m['links'].values()
+                if any(link.get(side, 'set') != 'set' for side in ('out', 'back')))
+    if review is not None:
+        claims = {x['id']:x for x in review['claims']}
+        data = review['data']
+        turns = {'opening':data['opening'],**{t['id']:t['reply'] for t in data['turns']}}
+    for q in dict.fromkeys(row['anchor'] for row in hard):
+        text = m['source']
+        if review is not None:
+            key = m['record']['anchors'][q]
+            require(claims[key]['kind']=='stated' and key not in review['pending']['tentative'],
+                    '给定记录、关系约束和数量限制须有明确陈述')
+            where = {row['turn'] for row in review['origins'][key] if q in row['quote']}
+            require(len(where)==1,'同一引文出现多轮，请重新定位证据')
+            text = turns[where.pop()]
+        check_quote(text,q,budget)
+
+
 def parse(m, scope, ctx, review):
     keys(m,'source types links task records','laws record')
     core = {k:v for k,v in m.items() if k!='records'}
@@ -60,21 +83,7 @@ def parse(m, scope, ctx, review):
             pairs.add(p)
     gate = check(m,review,refs)
     if gate['probe']:
-        if review:
-            claims = {x['id']:x for x in review['claims']}
-            data = review['data']
-            turns = {'opening':data['opening'],**{t['id']:t['reply'] for t in data['turns']}}
-        for r in records.values():
-            if r['basis']=='given':
-                text, q = m['source'],r['anchor']
-                if review:
-                    key = m['record']['anchors'][q]
-                    require(claims[key]['kind']=='stated' and key not in review['pending']['tentative'],
-                            '只有明确陈述可作给定记录')
-                    where = {row['turn'] for row in review['origins'][key] if q in row['quote']}
-                    require(len(where)==1,'同一引文出现多轮，请重新定位证据')
-                    text = turns[where.pop()]
-                check_quote(text,q,ctx.b)
+        _check_evidence(m,review,ctx.b)
     return core, gate
 
 
