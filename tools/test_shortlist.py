@@ -22,6 +22,22 @@ def plan(**fields):
 
 
 class Shortlist(unittest.TestCase):
+    def test_answer_branch(self):
+        from shortlist import ensure_independent
+        swap = change(out="B2")
+        data = plan(swaps=[swap], order=["B1","N1","B3","B4","B5","B6"])
+        with self.assertRaisesRegex(ValueError, '两个答案'):
+            ensure_independent([data])
+        swap['under'] = {'left':['按全部','按实际使用'], 'right':[]}
+        with self.assertRaisesRegex(ValueError, '缺少'):
+            merge(data)
+        swap['under']['right'] = ['没有区别','没有区别 ']
+        with self.assertRaisesRegex(ValueError, '相同'):
+            merge(data)
+        swap['under'] = {'left':['周一短信','周一电话'],'right':['周二短信','周二电话']}
+        ensure_independent(data)
+        self.assertEqual(merge(data)['trace'][-1]['under'],swap['under'])
+
     def test_anticipated_choice(self):
         from shortlist import audit_forecasts
         p = plan(swaps=[change(out='B1', anticipated=1)],locked={'B2':'关系权利'},

@@ -38,3 +38,9 @@ python -I -B -X utf8 scripts/forecast_panel.py draft.json --reader a1.json a2.js
 python -I -B -X utf8 scripts/shortlist.py plan.json --draft draft.json --forecast review/forecast.json --votes review/votes.json --out merged.json
 ~~~
 
+
+## 先让熟悉工作的人开口
+
+原话已经说过的功能不用再复述。先让每位助手想象自己已经做惯了这份工作，走一次平常的经办过程。让他用自己的话说出平常就会主动提醒开发者的几条判断，什么该算进去，什么算办完，手里的记录能说明什么。只用和这项工作有关的角度。先别让他猜最稀奇的故障或列出要点哪些按钮。
+
+例如要“每月看售后情况”，一句“要能按月选时间”很难用来预测具体决定。“上月接到、这个月才修好的，算这个月办完的”才足以对照一条原问题。预测者仍然只看到最初的话，绝对不能把具体假设当作本人意见。

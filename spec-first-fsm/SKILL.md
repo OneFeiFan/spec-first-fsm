@@ -17,11 +17,13 @@ description: 从零散中文需求推演业务规则与有限状态机，主动�
 
 **逐个试探看似已经有答案的决定。** 先试三份预想都主动提过的原题，再试两份或一份提过的。对每一项，假定常规做法已确定，把两件恰好重合的事分开，比较结果。再固定新答复，改变旧决定，看原有的关键结果能否仍然兑现。沿用[双向核对](references/replace-check.md)。不能把原始的“哪些属于这一次”换成“其中已经发生的怎样停”。同一物、同一时刻、同一范围都要核实。若新决定只影响另一个阶段或另一群人，优先找别的替补。还剩主口径、主公式、操作权或不可逆后果只能由原项确定，就保留原项。
 
+**原题另一种答复下，新问题还成立吗？** 逐个替代项把原题固定为左或右，再让新问题两边分别成立，按[四种后果](references/replace-check.md)写入 swap 的 under 字段，包含 left 和 right 两行，每行是按新题左右顺序的两个短字符串。少一格、同一行两个后果相同，或有一格必须补上没给出的新制度才能成立，都不要换。保留上游决定，等回答以后再问下游。
+
 **同一案可以有不止一处缺口。** 对每个有预想依据又能安全延后的原项，先试[首次交付](references/first-record.md)的 start，从零开始能否取得需要的证据。再试[条件分离](references/cross-check.md)的 crossing，让程序找没见过的组合。若有两种做法抢同一结果，比较 competition 发现的同时成立现场。不能拿已经开始后的处理代替还未开始时的裁决。优先选择能改变正常判断、实际交付、或第一天根本办不成的遗漏。把经办人已有的想法逐条与新题比对。已有具体做法直接回答了这道题，就继续另找。
 
 **别让有价值的遗漏排在局部偏好后面。** 确有独立预测支持的可恢复参数或局部决定可以让位，不必凑满三票。不要因为已经找到一次替换就停下。没有预测支持的原项只有[纯显示例外](references/replace-check.md)可以换。已换走的原问题保留在待办，写清何时回来确认。不要为替换数量牺牲原话依据。没有合适的新分歧，原文留着。
 
-使用[清单审议](references/shortlist.md)组装，执行 `python -I -B -X utf8 scripts/shortlist.py 计划.json --forecast forecast.json --draft 原稿.json --votes votes.json --protect 保护.json --out 已组装.json`。没有相应记录就省略对应参数。只使用实际输出的 items。首次只问一个决定，先问当前最容易漏且会影响原话所说结果的分歧。
+使用[清单审议](references/shortlist.md)组装，执行 `python -I -B -X utf8 scripts/shortlist.py 计划.json --independent --forecast forecast.json --draft 原稿.json --votes votes.json --protect 保护.json --out 已组装.json`。没有相应记录就省略对应参数，未绑定原稿时也省略 --independent。只使用实际输出的 items。首次只问一个决定，先问当前最容易漏且会影响原话所说结果的分歧。
 
 ## 从一句需求里发现没说出来的决定
 

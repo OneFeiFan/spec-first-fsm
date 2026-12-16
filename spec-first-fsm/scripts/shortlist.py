@@ -12,6 +12,23 @@ BASE = tuple(f'B{i}' for i in range(1, 7))
 NEW = tuple(f'N{i}' for i in range(1, 7))
 
 
+def check_branches(table, name):
+    """For each possible old answer, require two different candidate outcomes."""
+    keys(table, 'left right')
+    for side, effects in table.items():
+        require(isinstance(effects, list) and len(effects) == 2 and all(map(label, effects)),
+                f'{name} 在原题 {side} 下缺少一边后果，可能依赖原答复')
+        require(effects[0].strip() != effects[1].strip(),
+                f'{name} 在原题 {side} 下两边相同，不能替代原题')
+
+
+def ensure_independent(data):
+    for plan in data if isinstance(data, list) else [data]:
+        for item in plan['swaps']:
+            if item.get('out') is not None:
+                require('under' in item, f"{plan['id']} 需记录原题两个答案下新题各自的后果")
+
+
 def shortlist(plan):
     """Use an empty swaps list to keep the base. An absent or null out fills a vacancy."""
     keys(plan, 'id base locked swaps order')
@@ -25,7 +42,7 @@ def shortlist(plan):
     require(isinstance(swaps, list), 'swaps 应为数组，没有安全替换时填 []')
     replaced, added = {}, {}
     for swap in swaps:
-        keys(swap, 'in familiar preserve difference', 'out item anticipated')
+        keys(swap, 'in familiar preserve difference', 'out item anticipated under')
         old, new = swap.get('out'), swap['in']
         require(new in NEW and new not in added, 'in 只能使用尚未用过的 N1 至 N6 编号')
         for field in ('familiar', 'preserve', 'difference'):
@@ -36,6 +53,11 @@ def shortlist(plan):
             replaced[old] = new
         added[new] = dict(id=new, action='added', out=old, familiar=swap['familiar'],
                           preserve=swap['preserve'], difference=swap['difference'])
+
+        if 'under' in swap:
+            require(old is not None, '空位补题没有需要反转的原项')
+            check_branches(swap['under'], new)
+            added[new]['under'] = swap['under']
 
     final = (set(base) - replaced.keys()) | added.keys()
     require(len(final) <= 6, '清单至多六项，已无空位可补入')
@@ -178,6 +200,7 @@ def protect(plans, reports, witness):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('plan', type=Path, help='一份 JSON 计划或计划数组')
+    parser.add_argument('--independent', action='store_true', help='替换时核对新决定在原题两种答复下都能成立')
     parser.add_argument('--forecast', type=Path, help='将每个退后项对应到看原稿前独立写下的预测')
     parser.add_argument('--protect', type=Path, help='不得移出独立交付判断明确保护的原题')
     parser.add_argument('--handoff', nargs=3, metavar=('NOTES', 'BASE', 'NEW'), type=Path,
@@ -194,6 +217,9 @@ def main():
             report = render(data, draft)
         else:
             report = merge(data)
+        if args.independent:
+            require(args.draft, '使用 --independent 请同时提供 --draft')
+            ensure_independent(data)
         if args.protect:
             require(args.draft, '使用 --protect 请同时提供 --draft')
             protect(data, report, json.loads(args.protect.read_text(encoding='utf-8-sig'),
