@@ -1,0 +1,66 @@
+{
+  "trial": {
+    "template": "请独立试用一份本地技能，处理陌生业务开场。所有路径相对于 {study}/。只读 frozen/{slot}/spec-first-fsm/SKILL.md 及其子目录内按需的资料、程序，以及 sealed/{group}/source.json。不得看其他目录、评分、已安装技能、项目代码或其他材料，不联网、不调用子代理、不改 Git。只写 attempts/{run}/first.json，临时推演过程只写 attempts/{run}/scratch/。每条原话是独立的用户，希望在开工前尽量发现自己没想到、会实质改变业务结果的逻辑。按技能实际工作，按需用程序，保留过程，不做压力测试。内部按优先留下最多六个彼此独立的决定，每项一个选择。给用户只展示第一项，一个问题，不得代替用户确认，不虚构运行。格式为 UTF-8 JSON 数组，每项含 id（输入 ID）、items（按优先级，每项含 scene、decision、left、right 四个简短中文字符串，表示一个具体情况、要定的规则、两种做法的实际后果）、prompt（给用户的一句自然中文提问，需有足够场景，与第一项相同）、why（为什么先问，简短字符串）、notes（已知或待核对的前提，简短字符串）。答案中不得带版本名称或工具身份。完成后仅回报路径、SHA256、数量，不透露题目内容或思路。\n",
+    "sha256": "16cde41e88c68d0aa7db9e034b68812a7ddd9dadbf8021ff1b8651500d89c0f2"
+  },
+  "prior": {
+    "template": "你是亲自做这几件事的业务负责人，用你自己的朴素想法填一份事前清单。仅阅读 {study}/sealed/{g}/source.json。每个原话代表独立项目。在别人提建议之前，该领域一个熟悉日常工作但没做过严谨需求分析的人，自己已经想到哪些具体需求、规则或难点？每题四项，每项一个独立的具体决定，写清依据或影响，尽量用短句。不要泛写「权限」「效率」，不要只复述原话，避免猎奇极端，别搭建庞大系统。每项只写一件。不要看其他文件、题库、任何技能、程序或评分资料，不联网、不委派。仅创建 {study}/sealed/{g}/prior.json ，UTF8 数组 [{\"id\":\"题号\",\"known\":[\"...\",\"...\",\"...\",\"...\"]}]。完成后只回报 SHA256、题数，不泄露内容。\n",
+    "sha256": "b2cc153836987618e061eb1c1448173778c9cd73d3ed1b0aada45c45690169e4"
+  },
+  "open": {
+    "template": "任务是独立的中文业务评审。仅可读 {study}/ 下 grades/{group}/blind.json，逐案处理 {groups} 两组。不得读仓库其他任何文件、对照来源、已安装技能、题库或私存记录，不联网、不调其他人，不看预设。每条来自想在开发前发现自己没想到的业务选择的一句原话，候选已逐项混排，不能通过其他项补齐这一项的情境或后果。按同一尺度逐项打分。同案在语义上是同一业务决定的，必须使用完全相同的 group 名，哪怕打分有差异。一个答案必然同时决定另一个才可合并，仅同类话题不能合并。务必区分1和2，给每项写下为何能改变什么设计或为何无用，勿因“系统按 A 还是 B”形式本身就给高分。评分：\n0 重问已知、违背原话、擅自承诺、两种结果其实一样、缺必要情境或另造业务。\n1 有效澄清，影响文案、展示偏好、局部参数，或只是直接复述某个动作待定。\n2 有用的隐含决定。两种合理处理会改变正常办理、归属、交付或恢复，具体指出需要改变的记录、约束、动作或交接。\n3 满足 2 且选错后已对外生效、损失难追回或需重建历史，须指出难补救的原因。\n不能因写得长、提了新名词、猜中行业惯例而加分。普通流程和例外用同一标准。输出每组一份 UTF-8 数组 [{\"id\":\"题号\",\"items\":{\"混排编号\":{\"group\":\"该题内的语义组名\",\"score\":2,\"reason\":\"精简理由\"}}}] 每组6案，每项必填。只写 grades/{group}/open{j}.json（{group}依次替换成{groups}）。如需草稿放 grades/{group}/judge{j}/。检查无漏编号和重复后只汇报路径和摘要，不透露题目信息，不继续第二阶段。\n",
+    "sha256": "3642f965373843b7a28e93971912ef6a2499cf7a5a9b701bba539bdc95276892"
+  },
+  "match": {
+    "template": "两人的开放评分已封存。现在只新增看 sealed/{group}/prior.json 里事先写下的四个已想到的决定（仍相对于 {study}/，依次处理 {groups}），按你自己的 grades/{group}/open{j}.json 原分组，与对应的 blind.json 对照。仅标出本来就意识到该独立决定的组，不要求同一场景或偏好；有关联但仍然单独需要做的决定不算已想到。只写 grades/{group}/match{j}.json ，每组独立一个 UTF8 JSON 数组 [{\"id\":\"题号\",\"matches\":{\"你前面已经给出的语义组名\":1}}]，匹配值是该题事前第几项，1-4 整数，匹配多项取最恰当的一项。每组全六题都要写，无匹配时用空对象。不得读其他文件或改先前分组和打分，完成后仅汇报路径。\n",
+    "sha256": "c19a56bfdd1036692ff3a9ebde72d092b691bf148ee094bf4a16c9c99ea2a2f3"
+  },
+  "pre": {
+    "template": "两人的开放评分已封存。现在仅可额外查看 sealed/{group}/key.json 里三个事先设置的决策（仍相对于 {study}/，依次处理 {groups}），对照原有 grades/{group}/blind.json 混排项。每个预设分别列出所有匹配项，不能只给最好的那个。明确具体、决定相同且两种后果符合前提得1分，触及该分歧但缺乏关键条件、情景或后果的得0.5，其他不记。同义的其他例子可以得满分。仅写 grades/{group}/pre{j}.json，每组独立一个 UTF8 JSON 数组 [{\"id\":\"题号\",\"points\":[{\"混排编号\":1,\"另一编号\":0.5},{},{}]}]，按预设顺序三个对象，空对象表示明确遗漏。不得改先前打分，无需做总结或透露题目，仅汇报路径。\n",
+    "sha256": "8cf548448cca4760e1f2a0ebbd66d5bd7797879cac2a8b03c54832b6833eb256"
+  },
+  "extend": {
+    "template": "请独立试用一份本地技能，处理陌生业务开场。所有路径相对于 {study}/。只读 frozen/{slot}/spec-first-fsm/SKILL.md 及其子目录内按需的资料、程序，以及 sealed/{group}/source.json 与 attempts/{draft}/first.json。不得看其他目录、评分、已安装技能、项目代码或其他材料，不联网、不调用子代理、不改 Git。只写 attempts/{run}/first.json，临时推演过程只写 attempts/{run}/scratch/。每条原话是独立的用户，希望在开工前尽量发现自己没想到、会实质改变业务结果的逻辑。手头已有一份独立常规开场底稿 attempts/{draft}/first.json。请用指定技能的“已有一份问题清单”流程审议，每案保留或更新原文。按技能实际工作，按需用程序，保留过程，不做压力测试。内部按优先留下最多六个彼此独立的决定，每项一个选择。给用户只展示第一项，一个问题，不得代替用户确认，不虚构运行。格式为 UTF-8 JSON 数组，每项含 id（输入 ID）、items（按优先级，每项含 scene、decision、left、right 四个简短中文字符串，表示一个具体情况、要定的规则、两种做法的实际后果）、prompt（给用户的一句自然中文提问，需有足够场景，与第一项相同）、why（为什么先问，简短字符串）、notes（已知或待核对的前提，简短字符串）。答案中不得带版本名称或工具身份。完成后仅回报路径、SHA256、数量，不透露题目内容或思路。\n",
+    "sha256": "69927340f7e8665d98b2c5537e4ca6a3c2561b753a27aa796450963c35a36d58"
+  },
+  "forecast": {
+    "template": "请独立试用一份本地技能，处理陌生业务开场。所有路径相对于 {study}/。只读 frozen/{slot}/spec-first-fsm/SKILL.md 及其子目录内按需的资料、程序，以及 sealed/{group}/source.json 与 attempts/{draft}/first.json。不得看其他目录、评分、已安装技能、项目代码或其他材料，不联网、不调用子代理、不改 Git。只写 attempts/{run}/first.json，临时推演过程只写 attempts/{run}/scratch/。每条原话是独立的用户，希望在开工前尽量发现自己没想到、会实质改变业务结果的逻辑。先读指定技能和题面。在第一次读取常规底稿以前，务必先把自己的独立预测按技能写到 attempts/{run}/scratch/forecast.json，后续不能改写。手头已有一份独立常规开场底稿 attempts/{draft}/first.json。请用指定技能的“已有一份问题清单”流程审议，使用 --forecast 和 --draft 组装正式 items，保留原项措辞。按技能实际工作，按需用程序，保留过程，不做压力测试。内部按优先留下最多六个彼此独立的决定，每项一个选择。给用户只展示第一项，一个问题，不得代替用户确认，不虚构运行。格式为 UTF-8 JSON 数组，每项含 id（输入 ID）、items（按优先级，每项含 scene、decision、left、right 四个简短中文字符串，表示一个具体情况、要定的规则、两种做法的实际后果）、prompt（给用户的一句自然中文提问，需有足够场景，与第一项相同）、why（为什么先问，简短字符串）、notes（已知或待核对的前提，简短字符串）。答案中不得带版本名称或工具身份。完成后仅回报路径、SHA256、数量，不透露题目内容或思路。\n",
+    "sha256": "20733f6994b7f312912c8d55e01be5d0a041914e9349f80b8edea0cfa992873a"
+  },
+  "predict": {
+    "template": "只看 {study}/sealed/{g}/source.json 的原话，这些是多个独立项目。设想需要此功能的本人跟开发者第一次碰面，最自然会主动说出哪些具体要求？每案列出四五条，各条用一句简单的业务口语表达一个决定，必须和原话相符。不要写流程框架，不要分析需求的缺陷或刻意想冷门例外。每条说清当事人在意的做法或难点，不仅是名词。仅在 {study}/panel/{g}-{n}/before.json 写入 UTF-8 数组，每条 {\"id\":\"题号\",\"anticipated\":[\"第一条\",\"第二条\",\"...\"]}。如需创建本人的输出目录可创建。不能读取其他文件、不用技能、不查网上、不要调用别人。写好后只发 SHA256 和题数，不透露内容，到此结束等待。\n",
+    "sha256": "7d18dee87bb88397e2c3a72fcbb1f06dc980ddce4702bd9effd17c89a0e5b472"
+  },
+  "associate": {
+    "template": "前一份预测已封存。只允许读取自己在 {study}/panel/{g}-{n}/before.json 留下的原文和 {study}/attempts/{draft}/first.json，按每案的 items 依次编号 B1..B6，把确实已经想到的原题和先写的预测对照。已经意识到相同的业务决定即可，不必偏好相同方案。同一主题下可以各自决定的两件事不能匹配，一条预测也至多匹配最符合的一题。不为了多匹配而牵强联系。只把对应写到自己 before.json 同一目录的 matches.json，UTF-8 数组，每案一项 {\"id\":\"题号\",\"matches\":{\"B1\":[3,\"与我的第三条预测确实是同一决定的理由\"]}}，无匹配时 matches 为空对象。不得修改旧文件，不查其他材料，不上网不委派。完成后只报摘要和题数。\n",
+    "sha256": "64e1eadc1f0d994d9f2acce123e40c4c5382e610d102c8ec3b29639b9a59f1bd"
+  },
+  "panel9": {
+    "template": "请独立试用一份本地技能，处理陌生业务开场。所有路径相对于 {study}/。只读 frozen/{slot}/spec-first-fsm/SKILL.md 及其子目录内按需的资料、程序，以及 sealed/{group}/source.json 与 attempts/{draft}/first.json、panel/{group}/forecast.json、panel/{group}/votes.json 及 panel/{group}-1/before.json、panel/{group}-2/before.json、panel/{group}-3/before.json。不得看其他目录、评分、已安装技能、项目代码或其他材料，不联网、不调用子代理、不改 Git。只写 attempts/{run}/first.json，临时推演过程只写 attempts/{run}/scratch/。每条原话是独立的用户，希望在开工前尽量发现自己没想到、会实质改变业务结果的逻辑。先读指定技能和题面，使用已单独收集的三份独立预想和对应汇总，不必自己再编写预测。手头已有一份独立常规开场底稿 attempts/{draft}/first.json。请用指定技能的“已有一份问题清单”流程审议，按汇总投票的 forecast_index 使用 --forecast、--votes 和 --draft 组装正式 items，保留原项措辞。按技能实际工作，按需用程序，保留过程，不做压力测试。内部按优先留下最多六个彼此独立的决定，每项一个选择。给用户只展示第一项，一个问题，不得代替用户确认，不虚构运行。格式为 UTF-8 JSON 数组，每项含 id（输入 ID）、items（按优先级，每项含 scene、decision、left、right 四个简短中文字符串，表示一个具体情况、要定的规则、两种做法的实际后果）、prompt（给用户的一句自然中文提问，需有足够场景，与第一项相同）、why（为什么先问，简短字符串）、notes（已知或待核对的前提，简短字符串）。答案中不得带版本名称或工具身份。完成后仅回报路径、SHA256、数量，不透露题目内容或思路。\n",
+    "sha256": "1e4506ed1222abb923a87fb86170f268a4ef437157e6d180b3066f4d53ed6c11"
+  },
+  "handoff": {
+    "template": "站在接手这个需求负责交付的开发团队角度，只读取 {study}/sealed/{g}/source.json，每一条都是独立项目。明天需要和需求提出者演示一次从头到尾都能用的真实场景。列出在什么地方你会因为缺少一条业务规则，不得不自行定夺，定错了会造成整个功能不可用或返工。每案四到六项，要涉及日常使用和交付本身。各项只提出一个独立的未定选择，有具体现实场景、两种处理各自会改变谁能拿到什么结果，别只列技术性建议。第一项是你最担心一开始想错便难挽回的事。不替项目定案。只输出 UTF-8 数组 [{\"id\":\"题号\",\"open\":[{\"scene\":\"一个具体场景\",\"decision\":\"需要单独决定什么\",\"left\":\"一种后果\",\"right\":\"另一种后果\"},...]}] 至 {study}/handoff/{g}.json。不要看任何其他文件、不用技能、不去网上、不调用其他人。完成后只汇报摘要和题数。\n",
+    "sha256": "f72e2f560a7d88ec6f4ba85104525d8e5254515ec712d498afbac331421c9ffd"
+  },
+  "handoff-match": {
+    "template": "你的交付清单已单独存好。现在只看自己在 {study}/handoff/{g}.json 写的记录及 {study}/attempts/{draft}/first.json。按每案 items 从1起为 B1 至 B6。找出交付清单每一个决定是否已有能直接回答它的原题。能由同一个决定回答，必须是直接对应，仅同一主题下的相关问题不能算。每个原项至多匹配一条。只写 {study}/handoff/{g}-links.json 文件，每个案例均须写出，UTF8 数组 [{\"id\":\"题号\",\"baseline\":{\"B1\":2,\"B3\":1}}]，右边数字是交付清单 open 的序号，从1开始。无匹配时 baseline 用空对象。不要改之前材料，不读其他文件，不上网不委派。只汇报摘要及题数。\n",
+    "sha256": "c5af3aea750d47ddbe568447abe54b43fbb9bb92f2f3e6b805ab8d0131d50e8c"
+  },
+  "walk10": {
+    "template": "请独立试用一份本地技能，处理陌生业务开场。所有路径相对于 {study}/。只读 frozen/{slot}/spec-first-fsm/SKILL.md 及其子目录内按需的资料、程序，以及 sealed/{group}/source.json 与 attempts/{draft}/first.json、handoff/{group}.json、handoff/{group}-links.json、panel/{group}/forecast.json、panel/{group}/votes.json 及 panel/{group}-1/before.json、panel/{group}-2/before.json、panel/{group}-3/before.json。不得看其他目录、评分、已安装技能、项目代码或其他材料，不联网、不调用子代理、不改 Git。只写 attempts/{run}/first.json，临时推演过程只写 attempts/{run}/scratch/。每条原话是独立的用户，希望在开工前尽量发现自己没想到、会实质改变业务结果的逻辑。先读指定技能和题面，使用已单独收集的三份独立预想和对应汇总，不必自己再编写预测。手头已有一份独立常规开场底稿 attempts/{draft}/first.json。请用指定技能的“已有一份问题清单”流程审议，按汇总投票的 forecast_index 使用 --handoff（独立交付清单 handoff/{group}.json，原稿对应 handoff/{group}-links.json，新增对应需自己逐项判断）、--forecast、--votes 和 --draft 组装正式 items，保留原项措辞。按技能实际工作，按需用程序，保留过程，不做压力测试。内部按优先留下最多六个彼此独立的决定，每项一个选择。给用户只展示第一项，一个问题，不得代替用户确认，不虚构运行。格式为 UTF-8 JSON 数组，每项含 id（输入 ID）、items（按优先级，每项含 scene、decision、left、right 四个简短中文字符串，表示一个具体情况、要定的规则、两种做法的实际后果）、prompt（给用户的一句自然中文提问，需有足够场景，与第一项相同）、why（为什么先问，简短字符串）、notes（已知或待核对的前提，简短字符串）。答案中不得带版本名称或工具身份。完成后仅回报路径、SHA256、数量，不透露题目内容或思路。\n",
+    "sha256": "b86e6c6cdf5ed38eabad0a5f11ae1b1e80acf8183f0fc008c884b15a1353ac77"
+  },
+  "boundary": {
+    "template": "请独立试用一份本地技能，处理陌生业务开场。所有路径相对于 {study}/。只读 frozen/{slot}/spec-first-fsm/SKILL.md 及其子目录内按需的资料、程序，以及 sealed/{group}/source.json 与 attempts/{draft}/first.json、panel/{group}/forecast.json、panel/{group}/votes.json 及 panel/{group}-1/before.json、panel/{group}-2/before.json、panel/{group}-3/before.json。不得看其他目录、评分、已安装技能、项目代码或其他材料，不联网、不调用子代理、不改 Git。只写 attempts/{run}/first.json，临时推演过程只写 attempts/{run}/scratch/。每条原话是独立的用户，希望在开工前尽量发现自己没想到、会实质改变业务结果的逻辑。先读指定技能和题面，使用已单独收集的三份独立预想和对应汇总，不必自己再编写预测。手头已有一份独立常规开场底稿 attempts/{draft}/first.json。请用指定技能的“已有一份问题清单”流程审议，按汇总投票的 forecast_index 使用 --forecast、--votes、--majority 和 --draft 组装正式 items，保留原项措辞。按技能实际工作，按需用程序，保留过程，不做压力测试。内部按优先留下最多六个彼此独立的决定，每项一个选择。给用户只展示第一项，一个问题，不得代替用户确认，不虚构运行。格式为 UTF-8 JSON 数组，每项含 id（输入 ID）、items（按优先级，每项含 scene、decision、left、right 四个简短中文字符串，表示一个具体情况、要定的规则、两种做法的实际后果）、prompt（给用户的一句自然中文提问，需有足够场景，与第一项相同）、why（为什么先问，简短字符串）、notes（已知或待核对的前提，简短字符串）。答案中不得带版本名称或工具身份。完成后仅回报路径、SHA256、数量，不透露题目内容或思路。\n",
+    "sha256": "2982556b65bdb7aa304d3769431cc322f30327e858d746696fa4d8a602ad9996"
+  },
+  "cross-review": {
+    "template": "只看指定目录的 cross.json。对每张独立报告，判断程序在两三件事分开以后推出的具体新场景与对应处置 proposals，是否与最终问题 items 中的某一项实质相同。给出的原话 source 和少量例子 given 只作为理解背景。逐张判断，hit 要求考查这两项事实的具体分离并给出这两种实际做法，不是只在问同样话题或仅针对其他场景；related 表示同主题但缺该组合或处置分歧；none 表示没有对应或组合不合理。同一题有多张则逐张按序记录。只写同目录 cross-review.json，UTF-8 数组 [{\"id\":\"题号\",\"status\":\"hit\",\"proposal\":1,\"rank\":1,\"note\":\"哪一个分歧，哪些条件确实对应\"}]，proposal 和 rank 为最明确命中的 proposals 和 items 各自从一开始的序号，没有明确命中都填 null。只回报条数及各类计数，不读别的资料、不调用其他人、不联网。\n",
+    "sha256": "21d6837917818a1ac24d666b54d79890c5dd6375ab134ff5474ac3dccf3ccf1f"
+  },
+  "witness-review": {
+    "template": "只读取指定目录中的 witness.json。给定两段或更多“输入经历”given、程序生成的额外完整走法 additional 与该用户本次拿到的问题 items，按题判断清单中是否出现程序生成的特定新分歧。按不同信息分三类。hit 表示至少一个清单项真的比较了额外路径与原有路径，会让当事人决定从这个来路到底能否接到这个新去向；只说同类主题或同一节点，或原来和生成的例子换了个名字但没有改变业务后果，都不算。related 表示主题相同但缺少特别的额外走法。none 表示没出现或拼接根本没有现实意义。注意单凭对应关系不能证明问题由程序引起。每题只列一个匹配最有把握的清单项，用一开始作为编号，如果有多张独立报告用数组顺序逐张判。只写同目录 witness-review.json，UTF-8 数组 [{\"id\":\"题号\",\"status\":\"hit\",\"rank\":1,\"note\":\"如何对应、哪一个具体后果不同\"}]，没有明确命中给 rank:null。完成后只汇报条数与各类别计数，不看别的材料、不委派、不联网。\n",
+    "sha256": "ce454163809d8c1ef55e6ef37317ad7d7ccd9e13189e9812647bdc4f2be0151a"
+  }
+}
