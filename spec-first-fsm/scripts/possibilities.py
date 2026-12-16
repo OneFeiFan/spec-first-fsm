@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from analogies import propose
+import evidence_gap
 from contrast import read
 from distinctions import derive, discriminate
 from hypothesis_space import analyze
@@ -14,12 +15,19 @@ from spec_only import keys, label, require, digest
 
 
 def explore(data):
-    keys(data, 'source', 'flows cases space')
+    keys(data, 'source', 'flows cases space scope evidence')
     require(label(data['source']), '请保留完整原话')
     record = scan(data['source'], 'exercise')
     require('flows' not in data or isinstance(data['flows'], list), '动作对应需要数组')
     out = dict(source_hash=record['text_hash'], input_hash=digest(data), clauses=record['clauses'],
                analogies=propose(record, data.get('flows')), adopted=False, frozen=False)
+    gap = (evidence_gap.infer(data['source'], data['evidence']) if 'evidence' in data
+           else evidence_gap.initial(record['clauses']))
+    if gap:
+        out['evidence'] = gap
+    if 'scope' in data:
+        from scope_witness import infer
+        out['scope'] = infer(data['source'], data['scope'])
     for branch in ('cases', 'space'):
         if branch not in data:
             continue
@@ -49,6 +57,10 @@ def brief(out):
         lines.append(f"「{anchors}」借用{hit['analogy']}的关系，分开「{a}」和「{b}」。{hit['experiment']}")
     if analogies['unmatched'] or not analogies['suggested']:
         lines.append('有动作没找到对应先例，仍须用两次实际办理的差异检查。')
+    if 'evidence' in out:
+        lines.append(out['evidence']['note'])
+    if 'scope' in out:
+        lines.append(out['scope']['note'])
     if 'cases' in out:
         case = out['cases']
         lines.append(case['note'])
@@ -94,6 +106,7 @@ def main():
             dst.write('\n')
     print(brief(out))
     statuses = [out.get('space', {}).get('status'), out.get('cases', {}).get('probe', {}).get('status')]
+    statuses.append(out.get('scope', {}).get('status'))
     return 3 if 'unknown' in statuses else 0
 
 
