@@ -60,6 +60,20 @@ class Shortlist(unittest.TestCase):
             self.assertEqual(result['items'], [alt, origin])
             self.assertEqual(result['anticipated'], {'B2': '如何通知客人'})
 
+    def test_independent_guards(self):
+        from shortlist import protect
+        p = plan(swaps=[change(out='B2')], order=['B1','N1','B3','B4','B5','B6'])
+        r = merge(p)
+        witness = dict(id='配送',locked={'B3':'客户确认交付'},later=['B2','B4','B1','B6','B5'])
+        protect([p],[r],[witness])
+        self.assertEqual(r['protected']['deferred'], ['B2'])
+        with self.assertRaisesRegex(ValueError,'必须保留原文'):
+            protect(p,r,dict(witness,locked={'B2':'客户确认'},later=['B1','B3','B4','B5','B6']))
+        for bad in [dict(witness,id='无关'),dict(witness,locked={}),
+                    dict(witness,later=['B2','B3','B4','B1','B6']),dict(witness,later=['B1'])]:
+            with self.assertRaises(ValueError):
+                protect(p,r,bad)
+
     def test_from_draft(self):
         from shortlist import render
         row = dict(scene='现场',decision='如何办',left='先等',right='现在办')

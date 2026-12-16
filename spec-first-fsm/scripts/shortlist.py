@@ -138,10 +138,32 @@ def audit_forecasts(plans, reports, forecasts):
         report['review'].append('预测不能代替本人反馈。逐项核对是否真是同一决定，检查预测记录的时间与来源。')
 
 
+def protect(plans, reports, witness):
+    """An earlier independent review may reserve original questions for delivery."""
+    from forecast_panel import indexed
+    sources = indexed(witness)
+    tasks = plans if isinstance(plans, list) else [plans]
+    require(sources.keys() == {p['id'] for p in tasks}, '独立保护记录与原稿的题号不一致')
+    for plan, report in zip(tasks, reports if isinstance(plans, list) else [reports]):
+        note = sources[plan['id']]
+        keys(note, 'id locked later')
+        fixed, later = note['locked'], note['later']
+        require(isinstance(fixed, dict) and fixed and all(map(label, fixed.values()))
+                and isinstance(later, list) and all(map(label, later))
+                and len(later) + len(fixed) == len(plan['base'])
+                and set(fixed).union(later) == set(plan['base']), '每个原项必须标为保护或可以稍后核实')
+        missing = set(fixed) - set(plan['order'])
+        require(not missing, f"{plan['id']} 这些独立保护的原项必须保留原文 {sorted(missing)}")
+        report['protected'] = dict(source=digest(note), locked=fixed,
+                                   deferred=[b for b in later if b not in plan['order']])
+        report['review'].append('保护意见仅是独立判断，仍需核实其他未列为首要的问题是否也有独立价值。')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('plan', type=Path, help='一份 JSON 计划或计划数组')
     parser.add_argument('--forecast', type=Path, help='将每个退后项对应到看原稿前独立写下的预测')
+    parser.add_argument('--protect', type=Path, help='不得移出独立交付判断明确保护的原题')
     parser.add_argument('--handoff', nargs=3, metavar=('NOTES', 'BASE', 'NEW'), type=Path,
                         help='按独立交付推演检查首要风险和覆盖数，输入清单、底稿对应、新增对应')
     parser.add_argument('--majority', action='store_true', help='只将过半预想明确命中的原题后置')
@@ -173,6 +195,10 @@ def main():
                     for old, refs in row['predictions'].items():
                         require(2 * len(refs) > panel['readers'],
                                 f"{row['id']} 的 {old} 未获过半独立预想支持，请保留原问")
+        if args.protect:
+            require(args.draft, '使用 --protect 请同时提供 --draft')
+            protect(data, report, json.loads(args.protect.read_text(encoding='utf-8-sig'),
+                                             object_pairs_hook=unique))
         if args.handoff:
             from handoff_coverage import attach as check_delivery
             require(args.draft, '使用 --handoff 请同时提供 --draft')
