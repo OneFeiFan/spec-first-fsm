@@ -120,5 +120,61 @@ def infer(source, spec):
     else:
         return dict(report, status='review', note=lead+'本次合并没有增加未列出的走法。')
     point = _deviation(focus, observed)
+    if blocked:
+        report['minimum_suffix'] = _context_needed(observed, blocked)
+        note += f"仅在连续回看动作的做法中，要排除已列禁例，连当前动作至少要看 {report['minimum_suffix']} 步。"
+    else:
+        crossings = report['crossings'] = _crossings(observed,denied)
+        other = next((x for x in crossings['candidates'] if tuple(x['path']) != focus), None)
+        if other:
+            note += '另有「'+' → '.join(other['path'])+'」，须独立核对。'
+        if not crossings['exhausted']:
+            note += '补充的单次拼接只列出一部分。'
     return dict(report, status=state, path=list(focus), deviation=point,
                 note=lead+'例如「'+' → '.join(focus)+'」。'+note)
+
+
+def _crossings(observed, denied):
+    # Additional local examples, independent of the exact shortest-path result.
+    seen = set(observed).union(denied)
+    by_action = defaultdict(list)
+    for p, trace in enumerate(observed):
+        for i, label_ in enumerate(trace):
+            by_action[label_].append((p,i))
+    proposals, remaining = [], 8192
+    for points in by_action.values():
+        for u, (p, i) in enumerate(points):
+            for q, j in points[u+1:]:
+                remaining -= 1
+                if remaining < 0 or len(proposals) >= 24:
+                    return dict(exhausted=False, candidates=proposals)
+                for left, x, right, y in ((p,i,q,j), (q,j,p,i)):
+                    mixed = observed[left][:x+1] + observed[right][y+1:]
+                    if mixed in seen:
+                        continue
+                    if len(proposals) == 24:
+                        return dict(exhausted=False, candidates=proposals)
+                    seen.add(mixed)
+                    proposals.append(dict(path=list(mixed), at=x, original=list(observed[left]),
+                                          donor=list(observed[right]), donor_at=y))
+    return dict(exhausted=True, candidates=proposals)
+
+
+def _context_needed(observed, denied):
+    # k includes the current action. Before k actions the start boundary is visible.
+    def admits(k):
+        transitions = set()
+        for trace in observed:
+            for i in range(len(trace)+1):
+                transitions.add((trace[max(0,i-k):i], trace[i] if i < len(trace) else None))
+        return any(all((seq[max(0,i-k):i], seq[i] if i < len(seq) else None) in transitions
+                       for i in range(len(seq)+1)) for seq in denied)
+
+    lo, hi = 1, max(map(len,observed))+1
+    while hi-lo > 1:
+        k = (lo+hi)//2
+        if admits(k):
+            lo = k
+        else:
+            hi = k
+    return hi

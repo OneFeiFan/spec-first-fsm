@@ -43,6 +43,23 @@ class Paths(unittest.TestCase):
         with self.assertRaises(ValueError):
             run_case(['BX'],['BX'])
 
+    def test_two_directions_and_one_already_listed(self):
+        r = run_case(['AGXB','CGXD','CGXB'])
+        self.assertEqual(r['status'], 'ask')
+        mix = r['crossings']
+        self.assertTrue(mix['exhausted'])
+        self.assertEqual([p['path'] for p in mix['candidates']], [list('AGXD')])
+        both = run_case(['AGXB','CGXD'])
+        self.assertEqual({''.join(p['path']) for p in both['crossings']['candidates']},
+                         {'AGXD','CGXB'})
+
+    def test_required_context(self):
+        r = run_case(['AGXB','CGXD'],['CGXB'])
+        self.assertEqual(r['minimum_suffix'], 3)
+        self.assertNotIn('crossings',r)
+        self.assertEqual(run_case(['AXY','BX'],['AX'])['minimum_suffix'],2)
+        self.assertEqual(run_case(['XX'],['XXX'])['minimum_suffix'],2)
+
     def test_duplicate_node_inside_one_route(self):
         r = run_case(['AXYXB'])
         self.assertEqual(r['path'],list('AXB'))
