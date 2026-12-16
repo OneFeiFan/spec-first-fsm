@@ -15,7 +15,7 @@ from spec_only import keys, label, require, digest
 
 
 def explore(data):
-    keys(data, 'source', 'flows cases space scope evidence paths contrast')
+    keys(data, 'source', 'flows cases space scope evidence paths contrast crossing')
     require(label(data['source']), '请保留完整原话')
     record = scan(data['source'], 'exercise')
     require('flows' not in data or isinstance(data['flows'], list), '动作对应需要数组')
@@ -28,6 +28,9 @@ def explore(data):
            else evidence_gap.initial(record['clauses']))
     if gap:
         out['evidence'] = gap
+    if 'crossing' in data:
+        from cross_check import infer as compare_signals
+        out['crossing'] = compare_signals(data['source'], data['crossing'])
     if 'contrast' in data:
         from independent_results import separate
         out['contrast'] = separate(data['source'], data['contrast'])
@@ -129,6 +132,19 @@ def brief(out):
                          '先查这个变化是否可行，再问结果。')
         else:
             lines.append('若保持全部样例结果不变，' + probe['reason'])
+    if 'crossing' in out:
+        crossing = out['crossing']
+        lines.append(crossing['reason'])
+        if crossing.get('proposals'):
+            first = crossing['proposals'][0]
+            item = first['item']
+            question = item['decision'].rstrip('？?。')
+            lines.append(f"假如{item['scene']}，{question}？"
+                         f"可比较「{item['left']}」与「{item['right']}」。先核实这个现场能发生。")
+        if crossing.get('hidden'):
+            held = crossing['hidden'][0]
+            lines.append(f"另有一项排除依据需核实。「{'，'.join(held['facts'])}」"
+                         f"因「{held['reason']}」未参与排序。")
     if 'space' in out:
         space = out['space']
         lines.append(space['reason'])
@@ -155,6 +171,7 @@ def main():
     print(brief(out))
     statuses = [out.get('space', {}).get('status'), out.get('cases', {}).get('probe', {}).get('status')]
     statuses.append(out.get('scope', {}).get('status'))
+    statuses.append(out.get('crossing', {}).get('status'))
     statuses.append(out.get('cases', {}).get('counterproposal', {}).get('interview', {}).get('status'))
     return 3 if 'unknown' in statuses else 0
 
