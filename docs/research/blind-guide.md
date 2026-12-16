@@ -107,3 +107,14 @@ python -I -B -X utf8 tools/review_diagnostic.py work/grades/K work/grades/L
 
 `unchanged` 比较场景、决定和两项结果，忽略顺序。相同的两项若被同一评审划入不同语义组、分在有用界线两侧或预设命中分不同，分别计入 `different_group`、`different_value` 和 `different_target`。改一个字也算一次移出、一次补入。这些都是位置数，不能代替逐案按意义去重的正式评分。
 
+
+## 预测真能找出当事人熟悉的题吗
+
+保留每组的 `votes.json`。在开放评分、事前匹配和预设点全部封存后，按每个原项被提到的次数，查看有多少原项在独立模拟负责人的事前记录中。命令须逐组对上对应文件。原始 items 不要带首尾空白，混排时会去掉这些空白，影响摘要核对。
+
+~~~powershell
+python -I -B -X utf8 tools/panel_diagnostic.py --pair work/grades/Q work/panel/Q/votes.json --pair work/grades/R work/panel/R/votes.json
+~~~
+
+每位评审各有一份统计。各档的 `n` 是原题数，`known` 是被事前记录覆盖的数量，`replaced` 是后置或改写的原题数，`correct` 是这些被换走的原题中被事前记录覆盖的数量。不能把这份事后统计交给同一批的试用会话再挑一遍题。
+
