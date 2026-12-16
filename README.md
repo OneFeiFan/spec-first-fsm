@@ -1,6 +1,6 @@
 # spec-first-fsm
 
-**当前为本地研究分支。** 公开版是 v12.7。先看[怎样从一句话发现遗漏](docs/research/discovery-use.md)和[各轮的得失](docs/research/discovery-results.md)。想了解早期推演，可以打开[年卡演练](docs/research/demo.html)和[计算证据](docs/research/methods.md)。切换 Git 分支不会改变已安装的技能。
+**这里是研究分支。** [主分支](https://github.com/OneFeiFan/spec-first-fsm/tree/main)的技能保持 v12.7。本分支收录了[十八轮对照结果](docs/research/discovery-results.md)和[探索缺失变量的研究提案](docs/research/missing-concepts.md)。想亲自试用，先看[怎样从一句话发现遗漏](docs/research/discovery-use.md)。切换 Git 分支不会改变已安装的技能。
 
 在设计数据库和接口之前，先找出一句需求里会让两个人做出不同决定的地方。这个 Codex 技能把分歧写成可计算的规则，用一个具体场景请业务方裁决。规则确定后，可以继续检查有限状态机、整理开发约束和核对已有实现。
 
@@ -10,14 +10,14 @@
 
 ## 第一次使用
 
-想试本地研究版，在仓库根目录的对话里先说“按当前仓库的 spec-first-fsm/SKILL.md 推演”。使用已安装的版本，可以在 Codex 里直接说下面这段话，换掉最后一句即可。
+想试研究版，在仓库根目录的对话里先说“按当前仓库的 spec-first-fsm/SKILL.md 推演”。使用已安装的版本，可以在 Codex 里直接说下面这段话，换掉最后一句即可。
 
 > 用 $spec-first-fsm 先只看需求，不读代码。找出两种都说得通、但会改变当事人结果的做法。一次只问我一个关键问题，不确定的先留着。我们给客户每两周排一次保洁，既能单独挪其中一次，也能从某一单起整串改期。
 
-还没安装技能，也可以先试两个版本都有的拣货例子。已有本地仓库就直接进入根目录。以下命令下载公开版，需 Git 和 Python 3.10 或更高版本。
+还没安装技能，也可以先试两个版本都有的拣货例子。已有本地仓库就直接进入根目录。以下命令下载研究分支，需 Git 和 Python 3.10 或更高版本。
 
 ```powershell
-git clone https://github.com/OneFeiFan/spec-first-fsm.git
+git clone --branch codex/knowledge-exploration https://github.com/OneFeiFan/spec-first-fsm.git
 Set-Location spec-first-fsm
 ```
 

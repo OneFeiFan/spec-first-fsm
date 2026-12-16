@@ -32,7 +32,7 @@ python -I -B -X utf8 tools/skill.py status
 
 ## 一次改动怎么交付
 
-本地研究分支的[接续说明](docs/research/handoff.md)记录了算法和证据的对应关系。只读教学档案用 `python -I -B -X utf8 tools/study_records.py`，查看隔离试用的两份评分用 `python -I -B -X utf8 tools/trial_archive.py`。这些命令不调用 Z3，不访问业务工程。原始演练记录有当时的模型和脚本摘要，不要用当前版重新生成后覆盖旧分数和耗时。
+研究分支的[接续说明](docs/research/handoff.md)记录了算法和证据的对应关系。只读教学档案用 `python -I -B -X utf8 tools/study_records.py`，查看隔离试用的两份评分用 `python -I -B -X utf8 tools/trial_archive.py`。这些命令不调用 Z3，不访问业务工程。原始演练记录有当时的模型和脚本摘要，不要用当前版重新生成后覆盖旧分数和耗时。
 
 研究检查按变更选用 `tools/test_*.py` 中相关的案例。带 Z3 的检查用已配置求解器的 Python 运行，例如 `python -I -B -X utf8 tools/test_delivery_scope.py`。环境不含 Z3 时部分方法会跳过，不能算作通过。无关变更沿用同一条件下的已有记录。演练文档内嵌的数据来自 `tools/demo_tree.py`。只有在例子或选题逻辑改变时才导出到新位置，核对语义和按键后一起更新网页与对应的档案检查。
 

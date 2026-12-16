@@ -1,6 +1,6 @@
 # 怎样接续一次推演
 
-本页给下一位接手的人。研究分支为 `codex/knowledge-exploration`，公开 v12.7 对照点是 `240fcee`，本轮技能内容可定位到 `04bbdac:spec-first-fsm`。未改变默认安装，未发布研究版。先看[本轮能交付什么](README.md)，需要核实时再看[研究台账](methods.md)。
+本页给下一位接手的人。研究分支为 `codex/knowledge-exploration`，公开 v12.7 对照点是 `240fcee`，早期技能内容可定位到 `04bbdac:spec-first-fsm`。第十八轮使用 `b290d88`，见[逐轮记录](discovery-results.md)。后续思路见[缺失变量研究提案](missing-concepts.md)。研究分支不改变默认安装。先看[本轮能交付什么](README.md)，需要核实时再看[研究台账](methods.md)。
 
 ## 开第一轮
 
