@@ -129,7 +129,7 @@ def audit_forecasts(plans, reports, forecasts):
             old = change.get('out')
             if old is None:
                 continue
-            if (old in report.get('cosmetic', {}) or old in report.get('contingent', {})) and 'anticipated' not in change:
+            if old in report.get('cosmetic', {}) and 'anticipated' not in change:
                 continue
             n = change.get('anticipated')
             require(type(n) is int and 1 <= n <= len(prior),
@@ -164,7 +164,7 @@ def protect(plans, reports, witness):
         if 'contingent' in note:
             report['contingent'] = conditional
             report['opening_exempt'] = 'B1' in conditional or 'B1' in local
-            report['review'].append('只要假设不成立就无法提问的项目须先问前提。将其延后不表示当事人想过。')
+            report['review'].append('额外前提尚未核实，只影响提问顺序，不能代替对原题的独立预想。')
         if local:
             report['cosmetic'] = {k:v for k,v in local.items() if k not in plan['order']}
             report['review'].append('原项若会影响行动、数量、证据、交付或恢复，不能依据显示偏好退后。')

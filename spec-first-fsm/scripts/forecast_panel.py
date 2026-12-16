@@ -98,11 +98,12 @@ def attach(plans, reports, panel):
             if not evidence.get('B1') and not report['opening_exempt']:
                 require('B1' in task['order'][:3], f"{task['id']} 原稿首问无人预想且无独立后置依据，须放在前三项")
             require(task['order'][0] not in assumptions, '首问不能依赖尚未核实的额外结构')
+            require(set(task['order'][:3]).intersection(report['protected']['locked']),
+                    f"{task['id']} 前三项至少保留一个独立标出的首要风险")
         matched = {}
         for swap in task['swaps']:
             old = swap.get('out')
-            if old is None or ('anticipated' not in swap and
-                               (old in report.get('cosmetic', {}) or old in report.get('contingent', {}))):
+            if old is None or ('anticipated' not in swap and old in report.get('cosmetic', {})):
                 continue
             require(old in lookup and lookup[old] == swap['anticipated'],
                     f'{old} 必须使用与它对应的独立预测编号')

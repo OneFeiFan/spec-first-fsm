@@ -44,9 +44,13 @@ class Competition(unittest.TestCase):
             assemble(['B3','B1','B4','B2'],[])
         swap = {'in':'N1','item':item('e'),'out':'B3','familiar':'前提未有依据',
                 'difference':'同时符合两条规定','preserve':'以后有分柜再核对'}
-        report = assemble(['B1','B2','N1','B4'],[swap])
-        self.assertEqual(report['predictions'],{})
-        self.assertEqual(report['items'][2],item('e'))
+        with self.assertRaisesRegex(ValueError, '预测'):
+            assemble(['B1','B2','N1','B4'],[swap])
+        with self.assertRaisesRegex(ValueError, '首要风险'):
+            assemble(['B1','B4','B3','B2'],[])
+        result = assemble(['B1','B2','B4','B3'],[])
+        self.assertEqual(result['items'][-1],item('c'))
+        self.assertEqual(result['predictions'],{})
 
 
 if __name__ == '__main__':
