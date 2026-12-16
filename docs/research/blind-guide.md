@@ -70,9 +70,19 @@ python -I -B -X utf8 tools/check_discovery_report.py docs/research/discovery-AB.
 
 这项评测要在给任何例子之前单独记下负责人已经考虑过的事情。试答只拿一句原话。没有办法保留这份记录就放弃首次发现的归因，问题仍然可以用于讨论。
 
+分开保留原话文件 `source.json` 和事前记录 `before.md`。沿用上文展开的两份快照。**试答前**运行下面的命令，主持人在私有工作记录里另留打印出的摘要。只将原话交给试答方。
+
+~~~powershell
+$base = "$run/base/spec-first-fsm"
+$candidate = "$run/candidate/spec-first-fsm"
+python -I -B -X utf8 tools/blind_owner.py register work/U/private work/U/source.json work/U/before.md $base $candidate
+~~~
+
+等两版按各自流程交出清单，再把前面用过的目录按相同顺序交给 pool。它会核对原话、事前记录和两份技能内容。版本之间要使用不同的目录。
+
 ~~~powershell
 python -I -B -X utf8 tools/blind_discovery.py prepare work/U/source.json work/U/base.json work/U/candidate.json work/U/blind
-python -I -B -X utf8 tools/blind_owner.py pool work/U/blind work/U/before.md
+python -I -B -X utf8 tools/blind_owner.py pool work/U/blind work/U/before.md --record work/U/private/owner-before.json $base $candidate
 ~~~
 
 主持人只看 `owner-pool.json` 和事前记录。把同一个决定合并成一句话，不能把某一版的合理解释补给另一版，不能临时增添更难的问题。按下列格式写一份归并表，`keys` 列出所有对应编号，`prior` 只在已经想过时填事前依据。
@@ -85,17 +95,15 @@ python -I -B -X utf8 tools/blind_owner.py pool work/U/blind work/U/before.md
 python -I -B -X utf8 tools/blind_owner.py pack work/U/blind work/U/groups.json
 ~~~
 
-只把 `ballot.json` 交给业务负责人，按[五档约定](discovery-plan.md)评分。两版共同问题只问一次。在 `ratings.json` 里按编号记录本人的选择，若对方给 4 或 5，还要核对会改变的设计。没听到明确评价不能自行换算，拒绝或未答也不能写成 1。
-
-~~~json
-{"1":{"rating":3,"change":""}}
-~~~
+发题前主持人另存打印出的摘要，把 `work/U/blind/ratings-form.json` 复制为 `work/U/ratings.json`，保留里面的 `receipt`。只把 `ballot.json` 交给业务负责人，按[五档约定](discovery-plan.md)评分。两版共同问题只问一次。把本人的评价填到副本的 `ratings` 中。若对方给 4 或 5，还要核对会改变的设计。没听到明确评价不能自行换算，拒绝或未答也不能写成 1。
 
 ~~~powershell
 python -I -B -X utf8 tools/blind_owner.py score work/U/blind work/U/ratings.json work/U/before.md
 ~~~
 
 事前已知的行即使后来评价高也不计新增。同一人同一题看过后就不再当作首次。真实记录、题面和逐字答卷只留在本地。
+
+首轮已结束的盲评没有这两份独立摘要，沿用当时记录，不追补。新流程的结果中 `record` 对应试答前摘要，`receipt` 对应发题前摘要，揭盲时与另存的两份记录核对。把错的问卷副本交给程序，或在发题后改了归并编号和已知标记，都会导致核对失败。摘要不能证明会话确实只读了授权材料，无法证明谁在何时填写，也不能拦住把其他问卷的分数手工抄到本次副本。主持人仍需核对原始答复。
 
 ## 事后追踪换掉的题
 

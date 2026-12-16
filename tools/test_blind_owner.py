@@ -6,10 +6,53 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from blind_discovery import read, write, prepare
-from blind_owner import pool, pack, results
+from blind_owner import pool, pack, prerecord, results
 
 
 class Owner(unittest.TestCase):
+    def test_registered_owner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target, source, notes = root/'case', root/'source', root/'before'
+            notes.write_text('事前没有想过', encoding='utf8')
+            write(source, [dict(id='S', text='想查作品')])
+            record = (root/'record', root/'base', root/'research')
+            for folder in record[1:]:
+                folder.mkdir()
+                (folder/'SKILL.md').write_text(folder.name, encoding='utf8')
+            write(record[0], prerecord(read(source), notes, *record[1:]))
+            for name in ('A', 'B'):
+                write(root/name, [dict(id='S', prompt='首问', why='可能遗漏', notes='待确认',
+                    items=[dict(scene='一次', decision=name, left='左', right='右')])])
+            prepare(source, root/'A', root/'B', target)
+            other = root/'other'
+            other.write_text('补写', encoding='utf8')
+            for before, versions in [(other, record), (notes, (record[0], record[2], record[1]))]:
+                with self.assertRaisesRegex(ValueError, '试答前'):
+                    pool(target, before, versions)
+            pool(target, notes, record)
+            items = read(target/'owner-pool.json')['items']
+            write(root/'merge', [dict(keys=[i['key']], question=i['decision'], prior='') for i in items])
+            pack(target, root/'merge')
+            form = read(target/'ratings-form.json')
+            for k, question in read(target/'ballot.json').items():
+                form['ratings'][k] = dict(rating=5 if question=='B' else 2, change='影响记录')
+            write(root/'answers', form)
+            result = results(target, root/'answers', notes)
+            self.assertEqual(result['delta'], 1)
+            self.assertEqual(result['receipt'], form['receipt'])
+            write(root/'stale', dict(form, receipt='另一张问卷'))
+            with self.assertRaisesRegex(ValueError, '问卷'):
+                results(target, root/'stale', notes)
+            import json
+            path = target/'owner-map.json'
+            data = read(path)
+            a, b = data['groups'].values()
+            a['keys'], b['keys'] = b['keys'], a['keys']
+            path.write_text(json.dumps(data), encoding='utf8')
+            with self.assertRaisesRegex(ValueError, '归并'):
+                results(target, root/'answers', notes)
+
     def test_private_round(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
