@@ -15,7 +15,7 @@ from spec_only import keys, label, require, digest
 
 
 def explore(data):
-    keys(data, 'source', 'flows cases space scope evidence paths contrast crossing')
+    keys(data, 'source', 'flows cases space scope evidence paths contrast crossing start')
     require(label(data['source']), '请保留完整原话')
     record = scan(data['source'], 'exercise')
     require('flows' not in data or isinstance(data['flows'], list), '动作对应需要数组')
@@ -28,6 +28,9 @@ def explore(data):
            else evidence_gap.initial(record['clauses']))
     if gap:
         out['evidence'] = gap
+    if 'start' in data:
+        from first_record import infer as prerequisites
+        out['start'] = prerequisites(data['source'], data['start'])
     if 'crossing' in data:
         from cross_check import infer as compare_signals
         out['crossing'] = compare_signals(data['source'], data['crossing'])
@@ -132,6 +135,9 @@ def brief(out):
                          '先查这个变化是否可行，再问结果。')
         else:
             lines.append('若保持全部样例结果不变，' + probe['reason'])
+    if 'start' in out:
+        from first_record import describe
+        lines.extend(describe(out['start']))
     if 'crossing' in out:
         crossing = out['crossing']
         lines.append(crossing['reason'])
