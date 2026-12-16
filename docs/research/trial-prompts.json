@@ -62,5 +62,13 @@
   "witness-review": {
     "template": "只读取指定目录中的 witness.json。给定两段或更多“输入经历”given、程序生成的额外完整走法 additional 与该用户本次拿到的问题 items，按题判断清单中是否出现程序生成的特定新分歧。按不同信息分三类。hit 表示至少一个清单项真的比较了额外路径与原有路径，会让当事人决定从这个来路到底能否接到这个新去向；只说同类主题或同一节点，或原来和生成的例子换了个名字但没有改变业务后果，都不算。related 表示主题相同但缺少特别的额外走法。none 表示没出现或拼接根本没有现实意义。注意单凭对应关系不能证明问题由程序引起。每题只列一个匹配最有把握的清单项，用一开始作为编号，如果有多张独立报告用数组顺序逐张判。只写同目录 witness-review.json，UTF-8 数组 [{\"id\":\"题号\",\"status\":\"hit\",\"rank\":1,\"note\":\"如何对应、哪一个具体后果不同\"}]，没有明确命中给 rank:null。完成后只汇报条数与各类别计数，不看别的材料、不委派、不联网。\n",
     "sha256": "ce454163809d8c1ef55e6ef37317ad7d7ccd9e13189e9812647bdc4f2be0151a"
+  },
+  "protect12": {
+    "template": "请独立试用一份本地技能，处理陌生业务开场。所有路径相对于 {study}/。只读 frozen/{slot}/spec-first-fsm/SKILL.md 及其子目录内按需的资料、程序，以及 sealed/{group}/source.json 与 attempts/{draft}/first.json、preserve/{group}.json、panel/{group}/forecast.json、panel/{group}/votes.json 及 panel/{group}-1/before.json、panel/{group}-2/before.json、panel/{group}-3/before.json。不得看其他目录、评分、已安装技能、项目代码或其他材料，不联网、不调用子代理、不改 Git。只写 attempts/{run}/first.json，临时推演过程只写 attempts/{run}/scratch/。每条原话是独立的用户，希望在开工前尽量发现自己没想到、会实质改变业务结果的逻辑。先读指定技能和题面，使用已单独收集的三份独立预想和对应汇总，不必自己再编写预测。手头已有一份独立常规开场底稿 attempts/{draft}/first.json。请用指定技能的“已有一份问题清单”流程审议，按汇总投票的 forecast_index 使用 --forecast、--votes、--majority、--protect preserve/{group}.json 和 --draft 组装正式 items，保留原项措辞。按技能实际工作，按需用程序，保留过程，不做压力测试。内部按优先留下最多六个彼此独立的决定，每项一个选择。给用户只展示第一项，一个问题，不得代替用户确认，不虚构运行。格式为 UTF-8 JSON 数组，每项含 id（输入 ID）、items（按优先级，每项含 scene、decision、left、right 四个简短中文字符串，表示一个具体情况、要定的规则、两种做法的实际后果）、prompt（给用户的一句自然中文提问，需有足够场景，与第一项相同）、why（为什么先问，简短字符串）、notes（已知或待核对的前提，简短字符串）。答案中不得带版本名称或工具身份。完成后仅回报路径、SHA256、数量，不透露题目内容或思路。\n",
+    "sha256": "e38780537755872b53403379de2710ede20505df9c905d6a72479644ecda1e6c"
+  },
+  "preserve": {
+    "template": "你在需求刚提出时负责判断哪些事情一定不能遗漏，只阅读 {study}/sealed/{g}/source.json 和 attempts/{draft}/first.json（后者同样相对于 {study}/）。每个案子相互独立。只凭使用目的，先找出原话里真正要交付的东西或要判断的事情。再看原有 items，按原顺序记为 B1 到 B6。哪些问题在定义这件事本身，或者一旦错了导致交付不可用、对人造成难以追回损失、须返工整个历史？比如主计算公式、算哪一类、判完没完、决定用什么依据、冲突谁说了算。请逐案锁住确实决定业务本身的原题，同时留下相对可以晚一点确认的题，让经办人有机会发现他没想到的具体分歧。通常锁最重要的两三个。只锁真正关键的，理由具体。剩余项目中哪些较为次要或局部容易恢复，按最可以延后到最不应该延后排列。不能把所有事情一律当作不可挽回。不用猜哪些事对方早已想到。只写 {study}/preserve/{g}.json UTF8 数组，每个对象 {\"id\":\"题号\",\"locked\":{\"B1\":\"不会处理什么、具体代价\"},\"later\":[\"B5\",\"B3\",\"B2\",\"B4\",\"B6\"]}，locked 和 later 要将每一题恰好列一次。不得读其他文件，不联网、不使用任何技能和代理。只报题数和 SHA256，不透露内容。\n",
+    "sha256": "8201a00631cb153f1eb6bae9774c85bf91280e884494f7de4e3ed9ad6663b83a"
   }
 }
