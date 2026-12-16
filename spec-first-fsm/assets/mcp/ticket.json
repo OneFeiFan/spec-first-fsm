@@ -1,0 +1,30 @@
+{
+  "requirement": "观众凭票入馆。",
+  "assumption": "暂按一张票只能入馆一次推演。",
+  "initial": "新票",
+  "records": {
+    "新票": "门外",
+    "在馆": "馆内",
+    "已出馆": "门外"
+  },
+  "steps": [
+    {
+      "source": "新票",
+      "action": "验票",
+      "target": "在馆",
+      "result": "放行"
+    },
+    {
+      "source": "在馆",
+      "action": "离馆",
+      "target": "已出馆",
+      "result": "离场"
+    },
+    {
+      "source": "已出馆",
+      "action": "验票",
+      "target": "已出馆",
+      "result": "拒绝"
+    }
+  ]
+}
