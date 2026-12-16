@@ -70,5 +70,13 @@
   "preserve": {
     "template": "你在需求刚提出时负责判断哪些事情一定不能遗漏，只阅读 {study}/sealed/{g}/source.json 和 attempts/{draft}/first.json（后者同样相对于 {study}/）。每个案子相互独立。只凭使用目的，先找出原话里真正要交付的东西或要判断的事情。再看原有 items，按原顺序记为 B1 到 B6。哪些问题在定义这件事本身，或者一旦错了导致交付不可用、对人造成难以追回损失、须返工整个历史？比如主计算公式、算哪一类、判完没完、决定用什么依据、冲突谁说了算。请逐案锁住确实决定业务本身的原题，同时留下相对可以晚一点确认的题，让经办人有机会发现他没想到的具体分歧。通常锁最重要的两三个。只锁真正关键的，理由具体。剩余项目中哪些较为次要或局部容易恢复，按最可以延后到最不应该延后排列。不能把所有事情一律当作不可挽回。不用猜哪些事对方早已想到。只写 {study}/preserve/{g}.json UTF8 数组，每个对象 {\"id\":\"题号\",\"locked\":{\"B1\":\"不会处理什么、具体代价\"},\"later\":[\"B5\",\"B3\",\"B2\",\"B4\",\"B6\"]}，locked 和 later 要将每一题恰好列一次。不得读其他文件，不联网、不使用任何技能和代理。只报题数和 SHA256，不透露内容。\n",
     "sha256": "8201a00631cb153f1eb6bae9774c85bf91280e884494f7de4e3ed9ad6663b83a"
+  },
+  "start13": {
+    "template": "请独立试用一份本地技能，处理陌生业务开场。所有路径相对于 {study}/。只读 frozen/{slot}/spec-first-fsm/SKILL.md 及其子目录内按需的资料、程序，以及 sealed/{group}/source.json 与 attempts/{draft}/first.json、primary/{group}.json、panel/{group}/forecast.json、panel/{group}/votes.json 及 panel/{group}-1/before.json、panel/{group}-2/before.json、panel/{group}-3/before.json。不得看其他目录、评分、已安装技能、项目代码或其他材料，不联网、不调用子代理、不改 Git。只写 attempts/{run}/first.json，临时推演过程只写 attempts/{run}/scratch/。每条原话是独立的用户，希望在开工前尽量发现自己没想到、会实质改变业务结果的逻辑。先读指定技能和题面，使用已单独收集的三份独立预想和对应汇总，不必自己再编写预测。手头已有一份独立常规开场底稿 attempts/{draft}/first.json。请用指定技能的“已有一份问题清单”流程审议，按汇总投票的 forecast_index 使用 --forecast、--votes、--protect primary/{group}.json 和 --draft 组装正式 items，保留原项措辞。按技能实际工作，按需用程序，保留过程，不做压力测试。内部按优先留下最多六个彼此独立的决定，每项一个选择。给用户只展示第一项，一个问题，不得代替用户确认，不虚构运行。格式为 UTF-8 JSON 数组，每项含 id（输入 ID）、items（按优先级，每项含 scene、decision、left、right 四个简短中文字符串，表示一个具体情况、要定的规则、两种做法的实际后果）、prompt（给用户的一句自然中文提问，需有足够场景，与第一项相同）、why（为什么先问，简短字符串）、notes（已知或待核对的前提，简短字符串）。答案中不得带版本名称或工具身份。完成后仅回报路径、SHA256、数量，不透露题目内容或思路。\n",
+    "sha256": "99b7a9f62f5405648fcd2f58e71d9e8d7db86e4ab702809a9623299e39abdc55"
+  },
+  "primary": {
+    "template": "只阅读 {study}/sealed/{g}/source.json 和 attempts/{draft}/first.json（后者同样相对于 {study}/）。每个案子独立。若需要先提醒一位负责交付的人，哪个决定错了会造成最难弥补的损失或必须推翻主设计？只选出这个首要风险，以每案 items 从1起记 B1 到 B6。将其余原题按最可后置到最应该保留的顺序排列，其余原题仍将另外做风险判断。只写 {study}/primary/{g}.json UTF8 数组，每个对象 {\"id\":\"题号\",\"locked\":{\"B1\":\"这个错误的具体代价\"},\"later\":[\"B5\",\"B3\",\"B2\",\"B4\",\"B6\"]}，locked 和 later 要将每一题恰好列一次。不得读任何其他文件，不联网、不使用任何技能和代理。只报题数和 SHA256，不透露内容。\n",
+    "sha256": "ae4753d74edfb96cbc464073f629db92d39f4815218e94b9e011a6f923e2431a"
   }
 }
