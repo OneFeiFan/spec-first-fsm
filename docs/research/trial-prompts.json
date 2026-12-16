@@ -78,5 +78,9 @@
   "primary": {
     "template": "只阅读 {study}/sealed/{g}/source.json 和 attempts/{draft}/first.json（后者同样相对于 {study}/）。每个案子独立。若需要先提醒一位负责交付的人，哪个决定错了会造成最难弥补的损失或必须推翻主设计？只选出这个首要风险，以每案 items 从1起记 B1 到 B6。将其余原题按最可后置到最应该保留的顺序排列，其余原题仍将另外做风险判断。只写 {study}/primary/{g}.json UTF8 数组，每个对象 {\"id\":\"题号\",\"locked\":{\"B1\":\"这个错误的具体代价\"},\"later\":[\"B5\",\"B3\",\"B2\",\"B4\",\"B6\"]}，locked 和 later 要将每一题恰好列一次。不得读任何其他文件，不联网、不使用任何技能和代理。只报题数和 SHA256，不透露内容。\n",
     "sha256": "ae4753d74edfb96cbc464073f629db92d39f4815218e94b9e011a6f923e2431a"
+  },
+  "first-review": {
+    "template": "只看指定目录的 first-record.json。按顺序逐份检查所给首次交付的推演 start 和结果 result 是否真的能在最后的 items 中找到直接对应的决定。hit 表示确实在比较 result 中列出的两种取得途径或直接问出现实中能否得到所需来源、哪一份决定结果；只涉及后续处理或与起点同主题但未核对来源的算 related。完全没有联系算 none。不是检验哪种规则正确。每张报告保留一项最准确的对应。只写同目录 first-record-review.json，UTF-8 数组 [{\"id\":\"题号\",\"status\":\"hit\",\"rank\":1,\"note\":\"具体哪一项及依据\"}]，rank 是从1开始的 items 序号，非 hit 写 null。只报条数及各类计数，不读其他材料，不调用其他人，不上网。\n",
+    "sha256": "2194ce173b34b53b78708af4f1fb82e98346d0bc349f1ced7be5e4a6d1e84fe2"
   }
 }

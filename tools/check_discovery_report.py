@@ -11,7 +11,8 @@ from blind_novelty import totals as added_totals
 def verify(data):
     require(len(data['judges']) == 2 and len(data['materials']) == 2, '评审或分组缺项')
     require(data['prompt_count'] == 24, '首问核对不全')
-    groups = list(data['materials'])
+    # Numeric folder 1 uses s11 ... s16 to disambiguate IDs from bare ranks.
+    groups = [('s' + name) if name.isdecimal() else name for name in data['materials']]
     outcomes = []
     for judge in data['judges']:
         cases = judge['paired']
