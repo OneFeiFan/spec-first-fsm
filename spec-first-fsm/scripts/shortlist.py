@@ -144,6 +144,7 @@ def main():
     parser.add_argument('--forecast', type=Path, help='将每个退后项对应到看原稿前独立写下的预测')
     parser.add_argument('--handoff', nargs=3, metavar=('NOTES', 'BASE', 'NEW'), type=Path,
                         help='按独立交付推演检查首要风险和覆盖数，输入清单、底稿对应、新增对应')
+    parser.add_argument('--majority', action='store_true', help='只将过半预想明确命中的原题后置')
     parser.add_argument('--votes', type=Path, help='可选，对照多份独立预想的原始理由')
     parser.add_argument('--draft', type=Path, help='绑定原稿，按计划直接组装最终清单')
     parser.add_argument('--out', type=Path, help='写入新文件，省略时输出到标准输出')
@@ -161,11 +162,17 @@ def main():
         if args.forecast:
             guesses = json.loads(args.forecast.read_text(encoding='utf-8-sig'), object_pairs_hook=unique)
             audit_forecasts(data, report, guesses)
+        require(not args.majority or args.votes, '--majority 需要多份独立预想，请提供 --votes')
         if args.votes:
             from forecast_panel import attach
             require(args.forecast and args.draft, '使用 --votes 时请同时提供 --forecast 和 --draft')
             panel = json.loads(args.votes.read_text(encoding='utf-8-sig'), object_pairs_hook=unique)
             attach(data, report, panel)
+            if args.majority:
+                for row in report if isinstance(report, list) else [report]:
+                    for old, refs in row['predictions'].items():
+                        require(2 * len(refs) > panel['readers'],
+                                f"{row['id']} 的 {old} 未获过半独立预想支持，请保留原问")
         if args.handoff:
             from handoff_coverage import attach as check_delivery
             require(args.draft, '使用 --handoff 请同时提供 --draft')

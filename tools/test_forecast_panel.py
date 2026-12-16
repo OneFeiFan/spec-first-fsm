@@ -52,6 +52,29 @@ class Panel(unittest.TestCase):
         with self.assertRaises(ValueError):
             attach(plan,dict(result,draft_hash='modified'),votes)
 
+    def test_majority_cli(self):
+        row = dict(scene='顾客到店',decision='谁领',left='本人',right='代领人')
+        draft = dict(id='琴行',items=[dict(row,decision='签收'),row])
+        swap = {'in':'N1','out':'B2','item':dict(row,scene='代领人持原单'), 'anticipated':1,
+                'familiar':'代领', 'preserve':'交付对象', 'difference':'有没有原单'}
+        plan = dict(id='琴行',base=['B1','B2'],locked={'B1':'签收'},order=['N1','B1'],swaps=[swap])
+        with TemporaryDirectory() as root:
+            cmd = [sys.executable, '-I', '-B', '-X', 'utf8', str(SCRIPTS/'shortlist.py'),
+                   'plan','--draft','draft','--forecast','before','--votes','votes','--majority']
+            for counts in ([self.one,self.two,self.three],[self.one,self.three]):
+                before, votes = aggregate(draft,counts)
+                # B2 has a tied vote when two readers participated. Use its real index.
+                swap['anticipated'] = votes['cases'][0]['forecast_index']['B2']
+                for k, v in [('draft',draft),('votes',votes),('before',before),('plan',plan)]:
+                    (Path(root)/k).write_text(json.dumps(v),encoding='utf8')
+                result = subprocess.run(cmd, cwd=root, capture_output=True)
+                if len(counts)==3:
+                    self.assertEqual(result.returncode,0,result.stderr)
+                    self.assertEqual(json.loads(result.stdout)['first']['id'],'N1')
+                else:
+                    self.assertNotEqual(result.returncode,0)
+                    self.assertIn('未获过半',result.stderr.decode('utf8'))
+
     def test_rejections(self):
         for other in [self.one, (self.two[0],dict(self.two[1],id='别的事')),
                       (self.two[0],dict(self.two[1],matches={'B1':[1,'a'],'B3':[1,'b']})),
