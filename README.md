@@ -1,6 +1,6 @@
 # spec-first-fsm
 
-**当前为本地研究分支。** 公开版是 v12.7。先看[本轮最值得试的例子](docs/research/README.md)，或用浏览器打开[年卡演练](docs/research/demo.html)。[四批对照](docs/research/trials.md)和[计算证据](docs/research/methods.md)分别记录改进与失误。切换 Git 分支不会改变已安装的技能。
+**当前为本地研究分支。** 公开版是 v12.7。先看[怎样从一句话发现遗漏](docs/research/discovery-use.md)和[各轮的得失](docs/research/discovery-results.md)。想了解早期推演，可以打开[年卡演练](docs/research/demo.html)和[计算证据](docs/research/methods.md)。切换 Git 分支不会改变已安装的技能。
 
 在设计数据库和接口之前，先找出一句需求里会让两个人做出不同决定的地方。这个 Codex 技能把分歧写成可计算的规则，用一个具体场景请业务方裁决。规则确定后，可以继续检查有限状态机、整理开发约束和核对已有实现。
 

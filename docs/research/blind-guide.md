@@ -131,9 +131,10 @@ python -I -B -X utf8 tools/panel_diagnostic.py --pair work/grades/Q work/panel/Q
 | 另做的交付推演 | handoff、handoff-match | 先写日常演示中未决定的事项，再看原稿 |
 | 第六到十一轮审议 | extend、forecast、panel9、walk10、boundary | 第六轮用 extend，第七和第八轮用 forecast，之后每轮依次用一个模板 |
 | 第十二轮独立保护和审议 | preserve、protect12 | 保护会话只看原话和原稿。另一个会话拿到保护意见与预想后再审议 |
-| 第十三轮首要风险和审议 | primary、start13 | 独立审阅只标首要风险，审议多查首次交付需要的起点 |
+| 第十三、十四轮首要风险和审议 | primary、start13 | 独立审阅只标首要风险，审议多查首次交付需要的起点。第十四轮按对应快照另做双向核对 |
+| 第十五轮独立保护和审议 | display15、start13 | 先判断首要风险和纯显示项。审议方仍用原版底稿、三份封存的独立预想及审阅意见 |
 | 两位独立评审 | open、match、pre | 每阶段都等两人写完并封存再继续。首轮只有 open 和 pre |
-| 额外的程序结果复核 | witness-review、cross-review | 检查程序推导和实际问题有无对应，不参与打分 |
+| 额外的程序结果复核 | witness-review、cross-review、first-review | 检查程序推导和实际问题有无对应，不参与打分 |
 
 各模板只供相应会话使用。把所有模板一起贴给试答方会透露评测方式。成对试答时，两个版本各自的代号是 `{slot}`，本次答卷和已写出的底稿分别用 `{run}` 和 `{draft}`。用 `{group}` 或 `{g}` 标记当前题组，`{groups}` 表示两个题组，`{n}` 和 `{j}` 分别是独立预想和评审的编号。
 
