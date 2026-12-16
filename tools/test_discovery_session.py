@@ -17,6 +17,9 @@ class DiscoverySession(unittest.TestCase):
     def test_grounded(self):
         self.run_session("17")
 
+    def test_independent(self):
+        self.run_session("18")
+
     def run_session(self, trial):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as log:
             folder = Path(tmp) / "一次试用"
@@ -35,8 +38,8 @@ class DiscoverySession(unittest.TestCase):
                 session.write(folder / p, [dict(id="Q", matches={"B1": [1, "判断题字"]})])
             guard = dict(id="Q", locked={"B1": "影响收录"}, later=[], cosmetic={})
             task = (folder / "tasks/2-protect.txt").read_text(encoding="utf8")
-            self.assertEqual("contingent" in task, trial == "17")
-            if trial == "17":
+            self.assertEqual("contingent" in task, int(trial) >= 16)
+            if int(trial) >= 16:
                 guard["contingent"] = {}
             session.write(folder / session.PROTECTION, [guard])
             session.review(folder)
@@ -46,6 +49,9 @@ class DiscoverySession(unittest.TestCase):
             self.assertIn("attempts/A/first.json", task)
             self.assertIn("primary/Q.json", task)
             self.assertNotIn("{study}", task)
+            self.assertEqual("--independent" in task, int(trial) >= 18)
+            prediction = (folder / "tasks/1-reader-1.txt").read_text(encoding="utf8")
+            self.assertEqual("少写界面控件" in prediction, int(trial) >= 18)
             draft[0]["prompt"] = "审议首问？"
             session.write(folder / "attempts/B/first.json", draft)
             log.seek(0)

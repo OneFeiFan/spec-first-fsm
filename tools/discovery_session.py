@@ -21,6 +21,7 @@ TRIALS = {
     "15": (VERSIONS["research"], "display15"),
     "16": ("0b5d808b85b6d73c9c3fcc97a7208dce4add0e2e", "ground16"),
     "17": ("331ad4ed5d984d2772ceb4372bdb07b34cd4fac7", "ground16"),
+    "18": ("b290d886ee746f3ed1dd17e9775dd3aaee494f06", "ground16"),
 }
 PANEL = ("Q-1", "Q-2", "Q-3")
 SOURCE = "sealed/Q/source.json"
@@ -80,7 +81,7 @@ def start(folder, text, trial="15"):
     write(folder / "source-seal.json", fingerprint(folder, session_files(folder)))
     instructions(folder, "1-draft", "trial", slot="original", run="A")
     for n in ("1", "2", "3"):
-        instructions(folder, "1-reader-" + n, "predict", n=n)
+        instructions(folder, "1-reader-" + n, "predict18" if int(trial) >= 18 else "predict", n=n)
     print("把 tasks 中 1 开头的四份说明分别交给四个独立会话。收齐底稿和三份预想后用 match。")
 
 
@@ -135,7 +136,8 @@ def review(folder):
     write(out / "votes.json", votes)
     write(folder / "review-seal.json", fingerprint(folder, [
         *session_files(folder), DRAFT, *BEFORE, *MATCHES, PROTECTION, "panel/Q/forecast.json", "panel/Q/votes.json"]))
-    instructions(folder, "3-review", "start13", slot="research", run="B")
+    current = (folder/"version.json").exists() and int(read(folder/"version.json")["round"]) >= 18
+    instructions(folder, "3-review", "start18" if current else "start13", slot="research", run="B")
     print("把 3-review 交给新的审议会话。完成后用 first 查看首问，保留其余材料。")
 
 
