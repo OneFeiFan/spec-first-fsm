@@ -15,7 +15,7 @@ from spec_only import keys, label, require, digest
 
 
 def explore(data):
-    keys(data, 'source', 'flows cases space scope evidence paths')
+    keys(data, 'source', 'flows cases space scope evidence paths contrast')
     require(label(data['source']), '请保留完整原话')
     record = scan(data['source'], 'exercise')
     require('flows' not in data or isinstance(data['flows'], list), '动作对应需要数组')
@@ -28,6 +28,9 @@ def explore(data):
            else evidence_gap.initial(record['clauses']))
     if gap:
         out['evidence'] = gap
+    if 'contrast' in data:
+        from independent_results import separate
+        out['contrast'] = separate(data['source'], data['contrast'])
     if 'paths' in data:
         from path_context import infer as path_report
         out['paths'] = path_report(data['source'], data['paths'])
@@ -72,6 +75,8 @@ def brief(out):
         lines.append('有动作没找到对应先例，仍须用两次实际办理的差异检查。')
     if 'evidence' in out:
         lines.append(out['evidence']['note'])
+    if 'contrast' in out:
+        lines.append(out['contrast']['note'])
     if 'paths' in out:
         lines.append(out['paths']['note'])
     if 'scope' in out:
