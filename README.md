@@ -6,6 +6,8 @@
 
 **货已经拣好，但还没复核，司机现在能装车吗？** 原话说复核以后能装车，却没说复核是不是必经步骤。两种做法都能解释原来的例子，司机得到的答复却相反。这就是值得在开工前问清楚的事。
 
+**研究进展**　[模型怎样发现缺失的变量和概念](docs/research/missing-concepts.md)用会议室预约解释哪些遗漏可以推导、哪些需要人来决定。可在[研究分支](https://github.com/OneFeiFan/spec-first-fsm/tree/codex/knowledge-exploration)查看实验代码和[十八轮对照结果](https://github.com/OneFeiFan/spec-first-fsm/blob/codex/knowledge-exploration/docs/research/discovery-results.md)。主分支的技能保持 v12.7。
+
 ## 第一次使用
 
 已经装好技能，可以在 Codex 里直接说下面这段话，换掉最后一句即可。
