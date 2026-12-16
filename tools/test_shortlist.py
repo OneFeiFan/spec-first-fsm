@@ -22,6 +22,27 @@ def plan(**fields):
 
 
 class Shortlist(unittest.TestCase):
+    def test_from_draft(self):
+        from shortlist import render
+        row = dict(scene='现场',decision='如何办',left='先等',right='现在办')
+        old = dict(id='配送', items=[row, dict(row,decision='如何通知')])
+        alt = dict(row,scene='另一种场景',decision='谁能签字')
+        p = plan(base=['B1','B2'], order=['N1','B1'], swaps=[change(out='B2', item=alt)])
+        r = render([p],[old])[0]
+        self.assertEqual(r['items'],[alt,row])
+        self.assertEqual(r['first'],dict(id='N1',**alt))
+        self.assertEqual(render(p,old),r)
+        with self.assertRaises(ValueError):
+            render(p, dict(old,items=[row]))
+        with self.assertRaises(ValueError):
+            render(p, dict(old,id='其他'))
+        p['swaps'][0]['item']=row
+        with self.assertRaises(ValueError):
+            render(p,old)
+        del p['swaps'][0]['item']
+        with self.assertRaises(ValueError):
+            render(p,old)
+
     def test_keep_and_replace(self):
         order = ['N2', 'B1', 'N1', 'B5', 'B4', 'B6']
         swaps = [change(out='B3'), change('N2', out='B2')]

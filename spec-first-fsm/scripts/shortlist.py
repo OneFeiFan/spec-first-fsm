@@ -1,11 +1,11 @@
-"""合并内部决定清单，按指定顺序列出至多六项。只校验编号和说明是否齐全。"""
+"""合并内部决定清单，按指定顺序列出至多六项。可选绑定原稿，照原文取出保留项。"""
 import argparse
 import json
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from spec_only import keys, label, require, unique
+from spec_only import digest, keys, label, require, unique
 
 
 BASE = tuple(f'B{i}' for i in range(1, 7))
@@ -25,7 +25,7 @@ def shortlist(plan):
     require(isinstance(swaps, list), 'swaps 应为数组，没有安全替换时填 []')
     replaced, added = {}, {}
     for swap in swaps:
-        keys(swap, 'in familiar preserve difference', 'out')
+        keys(swap, 'in familiar preserve difference', 'out item')
         old, new = swap.get('out'), swap['in']
         require(new in NEW and new not in added, 'in 只能使用尚未用过的 N1 至 N6 编号')
         for field in ('familiar', 'preserve', 'difference'):
@@ -77,14 +77,51 @@ def merge(data):
     return reports
 
 
+def render(plans, draft):
+    """Project each original row verbatim. Adding a question never edits a kept one."""
+    reports = merge(plans)
+    multiple = isinstance(plans, list)
+    require(multiple == isinstance(draft, list), '原稿与计划都应为单案或都为数组')
+    sources = {}
+    for row in draft if multiple else [draft]:
+        keys(row, 'id items', 'prompt notes why')
+        require(label(row['id']) and row['id'] not in sources, '原稿编号缺失或重复')
+        sources[row['id']] = row['items']
+    tasks = plans if multiple else [plans]
+    require(sources.keys() == {plan['id'] for plan in tasks}, '计划与原稿须逐案对应')
+    for plan, report in zip(tasks, reports if multiple else [reports]):
+        items = sources[plan['id']]
+        require(isinstance(items, list) and plan['base'] == list(BASE[:len(items)])
+                and len(items) == len(plan['base']), '必须按原顺序完整列出所有原题编号')
+        by_id = dict(zip(plan['base'], items))
+        for change in plan['swaps']:
+            require('item' in change, '绑定原稿时，新项必须有完整引用的场景与后果')
+            by_id[change['in']] = change['item']
+        for row in by_id.values():
+            keys(row, 'scene decision left right')
+            require(all(map(label, row.values())) and row['left'].strip() != row['right'].strip(),
+                    '场景、决定和两种不同结果不可缺失')
+        report['items'] = [by_id[k] for k in plan['order']]
+        require(len({digest(row) for row in report['items']}) == len(report['items']), '有完全相同的决定重复占位')
+        report['draft_hash'] = digest(items)
+        report['first'] = dict(id=plan['order'][0], **report['items'][0])
+    return reports
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('plan', type=Path, help='一份 JSON 计划或计划数组')
+    parser.add_argument('--draft', type=Path, help='绑定原稿，按计划直接组装最终清单')
     parser.add_argument('--out', type=Path, help='写入新文件，省略时输出到标准输出')
     args = parser.parse_args()
     try:
         data = json.loads(args.plan.read_text(encoding='utf-8-sig'), object_pairs_hook=unique)
-        result = json.dumps(merge(data), ensure_ascii=False, indent=2)
+        if args.draft:
+            draft = json.loads(args.draft.read_text(encoding='utf-8-sig'), object_pairs_hook=unique)
+            report = render(data, draft)
+        else:
+            report = merge(data)
+        result = json.dumps(report, ensure_ascii=False, indent=2)
         if args.out:
             with args.out.open('x', encoding='utf-8') as dst:
                 print(result, file=dst)
