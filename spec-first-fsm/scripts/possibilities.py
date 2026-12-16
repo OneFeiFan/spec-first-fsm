@@ -36,13 +36,18 @@ def explore(data):
             continue
         spec = data[branch]
         keys(spec, 'anchor rows' if branch == 'cases' else 'anchor worlds',
-             'domains' if branch == 'cases' else 'observed confirmed requires')
+             'domains protected' if branch == 'cases' else 'observed confirmed requires')
         anchor = spec['anchor']
         require(label(anchor) and anchor in data['source'], '推想须指出原话依据')
         payload = {k: v for k, v in spec.items() if k != 'anchor'}
         if branch == 'cases':
+            protected = payload.pop('protected', None)
             result = derive(payload)
             result['probe'] = discriminate(payload, result)
+            if 'protected' in spec:
+                from reconsider import challenge
+                require(isinstance(protected, list), '逐项指出不能反转的现场，纯假设用空列表')
+                result['counterproposal'] = challenge(payload, result, protected)
         else:
             result = analyze(**payload)
         out[branch] = dict(result, anchor=anchor, assumed=True)
@@ -78,6 +83,34 @@ def brief(out):
             lines.append(f"K{i} 可以区分样例的依据为 " + '、'.join(terms))
         if len(case['extra_keys']) > 6:
             lines.append('这里只列前六种组合，完整结果见报告。')
+        if 'counterproposal' in case:
+            report = case['counterproposal']
+            interview = report['interview']
+            options = [x for x in report['checks'] if x['minimum'] is not None]
+            if interview['ranked']:
+                pick = interview['ranked'][0]
+                focus = pick['question']
+                lines.append(f"先核实现场 {focus} 的结果，候选包括 {pick['options']}。")
+                options = [x for x in options if any(c['id'] == focus for alt in x['alternatives']
+                                                    for c in alt['changes'])]
+            elif interview['status'] == 'unknown':
+                lines.append(interview['reason'])
+            if options:
+                weakest = min(options, key=lambda x:x['minimum'])
+                col = case['columns'][weakest['drop']]
+                name = col['read'][0] if 'read' in col else '与'.join(col['same'])+'是否相同'
+                lines.append(f"在组合 {weakest['key']} 中不看「{name}」，至少要改 {weakest['minimum']} 条假想结果。")
+                for alternative in weakest['alternatives']:
+                    changes = alternative['changes']
+                    change = changes[0]
+                    tail = '' if len(changes) == 1 else f"等共 {len(changes)} 条，完整改动须一并考虑"
+                    lines.append(f"假如 {change['id']} 从「{change['before']}」变成「{change['after']}」{tail}。")
+                lines.append('先核对这些变化是否违背原话，再比较谁会受影响。改动少不代表处理更好。')
+            elif report['checks']:
+                pair = report['checks'][0]['conflicts'][0]['pair']
+                lines.append(f"保留受保护结果时无法在原组合中省掉这些区别，例如现场 {pair}。")
+            else:
+                lines.append(report['note'])
         probe = case['probe']
         if probe['status'] == 'ask':
             q = probe['ranked'][0]
@@ -85,7 +118,7 @@ def brief(out):
             lines.append(f"从 {scene['start']} 只换 {scene['change']}，不同解释得到 {q['options']}。"
                          '先查这个变化是否可行，再问结果。')
         else:
-            lines.append(probe['reason'])
+            lines.append('若保持全部样例结果不变，' + probe['reason'])
     if 'space' in out:
         space = out['space']
         lines.append(space['reason'])
@@ -112,6 +145,7 @@ def main():
     print(brief(out))
     statuses = [out.get('space', {}).get('status'), out.get('cases', {}).get('probe', {}).get('status')]
     statuses.append(out.get('scope', {}).get('status'))
+    statuses.append(out.get('cases', {}).get('counterproposal', {}).get('interview', {}).get('status'))
     return 3 if 'unknown' in statuses else 0
 
 
