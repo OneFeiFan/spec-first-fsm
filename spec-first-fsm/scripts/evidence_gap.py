@@ -2,6 +2,7 @@
 from itertools import product
 import re
 
+from analogies import hold_for_review
 from distinctions import derive
 from hypothesis_space import analyze
 from spec_only import keys, label, require
@@ -16,7 +17,7 @@ _ONE = '支持'
 
 
 def locate(clauses):
-    if any(_CAUTION.search(unit['quote']) for unit in clauses.values()):
+    if hold_for_review(clauses) or any(_CAUTION.search(unit['quote']) for unit in clauses.values()):
         return None
     for source, row in clauses.items():
         match = _VERDICT.search(row['quote'])

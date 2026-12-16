@@ -102,12 +102,11 @@ def analyze(worlds, confirmed=None, requires=None, observed=None):
 
     if any(answer not in questions.get(q, ()) for q, answer in confirmed.items()):
         return dict(result, status='revise', reason='回答超出候选表，请保留原话并补充解释')
-    for q in confirmed:
-        for parent, allowed in requires.get(q, {}).items():
-            if parent not in confirmed:
-                return dict(result, status='blocked', reason='已有回答的前提尚未确认')
-            if confirmed[parent] not in allowed:
-                return dict(result, status='conflict', reason='已有回答与其前提冲突')
+    dependencies = [(p, allowed) for q in confirmed for p, allowed in requires.get(q, {}).items()]
+    if any(p in confirmed and confirmed[p] not in allowed for p, allowed in dependencies):
+        return dict(result, status='conflict', reason='已有回答与其前提冲突')
+    if any(p not in confirmed for p, _ in dependencies):
+        return dict(result, status='blocked', reason='已有回答的前提尚未确认')
 
     eligible = sorted(q for q in questions if all(confirmed.get(p) in allowed
                       for p, allowed in requires.get(q, {}).items()))

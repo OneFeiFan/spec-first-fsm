@@ -21,6 +21,9 @@ def explore(data):
     require('flows' not in data or isinstance(data['flows'], list), '动作对应需要数组')
     out = dict(source_hash=record['text_hash'], input_hash=digest(data), clauses=record['clauses'],
                analogies=propose(record, data.get('flows')), adopted=False, frozen=False)
+    if out['analogies']['basis'] == 'hold':
+        out['status'] = 'review'
+        return out
     gap = (evidence_gap.infer(data['source'], data['evidence']) if 'evidence' in data
            else evidence_gap.initial(record['clauses']))
     if gap:
@@ -49,6 +52,8 @@ def explore(data):
 def brief(out):
     lines = ['内部推想，尚未采纳。先核实每个现场确实可能出现。']
     analogies = out['analogies']
+    if analogies['basis'] == 'hold':
+        return '原话可能有暂缓事项。先核对范围和最新答复，本次不生成候选。'
     if analogies['basis'] == 'adjacent_hints':
         lines.append('相邻用词可能并无联系，请核实前一步交出的东西是不是后一步要用的。')
     for hit in analogies['suggested']:

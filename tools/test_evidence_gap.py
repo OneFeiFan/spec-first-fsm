@@ -31,6 +31,17 @@ class Gaps(unittest.TestCase):
         self.assertFalse(result['ambiguous'])
         self.assertFalse(result['space']['ranked'])
 
+    def test_deferred_question_does_not_reenter(self):
+        for note in ['是否归档，以后再说。','登记和分配暂缓，别问。','登记后分配，先放一放。']:
+            result = explore(dict(source=note))
+            self.assertFalse(result['analogies']['suggested'])
+            self.assertEqual(result['status'], 'review')
+            self.assertNotIn('evidence', result)
+            self.assertIn('暂缓', brief(result))
+        active = explore(dict(source='先登记再分配。是否交接？'))
+        self.assertTrue(active['analogies']['suggested'])
+        self.assertIn('evidence', active)
+
     def test_partial_and_constraints(self):
         data=dict(source='核对邮袋。',evidence=dict(anchor='核对',grounds=['签收','扫码'],closed=['扫码']))
         result=explore(data)['evidence']

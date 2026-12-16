@@ -72,6 +72,14 @@ class HypothesisSpace(unittest.TestCase):
         self.assertEqual(analyze(worlds, dict(channel='mail'), requires)['status'], 'blocked')
         self.assertEqual(analyze(worlds, dict(channel='mail', enabled='no'), requires)['status'], 'conflict')
 
+    def test_conflict_precedes_missing_dependency(self):
+        worlds = dict(a=world('send', P='yes', Q='yes', R='yes'),
+                      b=world('save', P='no', Q='yes'))
+        for order in ('PQ','QP'):
+            parents = {name:['yes'] for name in order}
+            report = analyze(worlds, dict(P='no', R='yes'), dict(R=parents))
+            self.assertEqual(report['status'], 'conflict')
+
     def test_fail_closed(self):
         worlds = dict(a=world('send', who='a', when='early'), b=world('save', who='b', when='late'))
         for status, r in [

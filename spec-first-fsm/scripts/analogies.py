@@ -1,5 +1,14 @@
 """Transfer a distinction across two linked actions, never a source-domain policy."""
+import re
+
+from reply_review import HOLD
 from spec_only import keys, label, require
+
+
+def hold_for_review(clauses):
+    """A pause cue blocks a fresh suggestion, not a decision about its scope."""
+    return any(re.search(HOLD + r'|别(?:再)?[问提]|暂不讨论|先不讨论', c['quote']) for c in clauses.values())
+
 
 # A relation A supplies a value on which B relies. Surface nouns do not participate.
 # Each precedent supplies a coincidence to break and two observations to compare.
@@ -53,6 +62,8 @@ ASPECTS = {'input':'input', 'decision':'decision', 'order':'compare', 'effect':'
 def propose(record, flows=None):
     """Map two supplied roles, or suggest pairs for inspection using surface cues."""
     clauses = record['clauses']
+    if hold_for_review(clauses):
+        return dict(basis='hold', suggested=[], unmatched=[], adopted=False)
     explicit = flows is not None
     if not explicit:
         cues = record['ordinary_cues']
