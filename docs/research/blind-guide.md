@@ -19,10 +19,25 @@ python -I -B -X utf8 tools/blind_discovery.py seal work/A/blind work/A/open1.jso
 python -I -B -X utf8 tools/blind_discovery.py score work/A/blind work/A/pre1.json work/A/pre2.json --out work/A/result.json
 ~~~
 
-第二组用不同的目录。最后运行下列命令。程序对两位评分人分别给出结果，`quantitative_pass` 只代表数字门槛。
+第二组用不同的目录。首轮最后运行下列命令。程序对两位评分人分别给出结果，`quantitative_pass` 只代表数字门槛。
 
 ~~~powershell
 python -I -B -X utf8 tools/blind_discovery.py summary work/A/blind work/B/blind --out work/both.json
+~~~
+
+## 校准后另加的一步
+
+按[事前记录的修订](discovery-calibration.md)，后续轮次在试答前每案先由独立模拟负责人记录四条已经考虑过的规则。各题用 `id` 和 `known`，其中 `known` 是四个非空短句组成的数组。两位评审须先按原流程完成开放评分，**在 seal 之后、给出预设之前**才能看这份记录。每位评审用自己原先的语义组名标出哪些已被想到。匹配编号从 1 开始，未匹配的组省略。
+
+~~~json
+[{"id":"C1","matches":{"接手时间":2}}]
+~~~
+
+对每组执行一次封存。每组之后才能执行上文的 score。最终用下列第二条命令汇总同一版本的两组。
+
+~~~powershell
+python -I -B -X utf8 tools/blind_novelty.py seal work/C/blind work/C/prior.json work/C/match1.json work/C/match2.json
+python -I -B -X utf8 tools/blind_novelty.py summary work/C/blind work/D/blind --out work/round2.json
 ~~~
 
 ## 一条真实需求

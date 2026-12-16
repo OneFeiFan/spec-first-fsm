@@ -1,0 +1,1563 @@
+{
+  "baseline": "240fcee086ff13c9089e39d0117f34b5dae55da1",
+  "candidate": "81dfb21c9243f9f48aa03860a4d891061913e34c",
+  "materials": {
+    "A": {
+      "sealed": {
+        "key": "26805c88de4e190632d2e060f5ae7ddffca77105920d7ddab1b65f1ffe100b41",
+        "source": "09583eefed70c26031988c50fb2550bb4f66b5b74ee66c90f88bc76d301bd270"
+      },
+      "sheets": {
+        "open": "e50441ab415f0e1a5dd2033642fc21858d810fef7cee687665fa33aa4b40083c",
+        "preset": "e3965f5b1370bd8031828bae4631369462f52dd020fc4d4774618e5d422c62d7"
+      },
+      "trials": {
+        "base": "7b5e01f547073bffde0a68f7ff9d8f5b64aa3b0f3719a6b030b28e57d76490f2",
+        "research": "5372b7b6cfe5458981e439ea530798717fb4c1704d697523f343dad880ca7cac"
+      }
+    },
+    "B": {
+      "sealed": {
+        "key": "dde85cefce97690253bbd62f0c1e44af7c4210eabe0f56dbe486f152737cb94a",
+        "source": "5513475410bdbc86767d04acc7d4e9d03cd3da13fec0d570da3ed7b26daf6bf3"
+      },
+      "sheets": {
+        "open": "0ea71177e9d32359eaa1e185f84ec5acf8798ac8ba8504053c836c9bff9a6d15",
+        "preset": "d382056f0709f2a491d179f95293ac5807ff63ade0ecb0ef1099edb6c1e4b2c1"
+      },
+      "trials": {
+        "base": "3ee4da8ad91806b427719151244656b9f35ed8d5193f76d510ca0bcf9ba9a167",
+        "research": "07df6e6c49d80398f44c51a28d483773c875349e8c157c80bda0b37ce46d2a59"
+      }
+    }
+  },
+  "judges": [
+    {
+      "groups": [
+        {
+          "all": {
+            "shared": 16,
+            "delta": 0,
+            "wins": 0,
+            "ties": 6,
+            "losses": 0,
+            "base": {
+              "n": 36,
+              "useful": 36,
+              "only": 20,
+              "zero": 0,
+              "preset": 10.5,
+              "high_full": 3,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 36,
+              "useful": 36,
+              "only": 20,
+              "zero": 0,
+              "preset": 9.5,
+              "high_full": 4,
+              "zero_pct": 0.0
+            }
+          },
+          "top3": {
+            "shared": 7,
+            "delta": 0,
+            "wins": 0,
+            "ties": 6,
+            "losses": 0,
+            "base": {
+              "n": 18,
+              "useful": 18,
+              "only": 11,
+              "zero": 0,
+              "preset": 7.0,
+              "high_full": 2,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 18,
+              "useful": 18,
+              "only": 11,
+              "zero": 0,
+              "preset": 4.0,
+              "high_full": 1,
+              "zero_pct": 0.0
+            }
+          }
+        },
+        {
+          "all": {
+            "shared": 17,
+            "delta": 0,
+            "wins": 0,
+            "ties": 6,
+            "losses": 0,
+            "base": {
+              "n": 36,
+              "useful": 35,
+              "only": 18,
+              "zero": 0,
+              "preset": 12.0,
+              "high_full": 2,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 36,
+              "useful": 35,
+              "only": 18,
+              "zero": 0,
+              "preset": 11.0,
+              "high_full": 2,
+              "zero_pct": 0.0
+            }
+          },
+          "top3": {
+            "shared": 9,
+            "delta": 0,
+            "wins": 0,
+            "ties": 6,
+            "losses": 0,
+            "base": {
+              "n": 18,
+              "useful": 18,
+              "only": 9,
+              "zero": 0,
+              "preset": 10.0,
+              "high_full": 2,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 18,
+              "useful": 18,
+              "only": 9,
+              "zero": 0,
+              "preset": 8.5,
+              "high_full": 2,
+              "zero_pct": 0.0
+            }
+          }
+        }
+      ],
+      "total": {
+        "all": {
+          "shared": 33,
+          "delta": 0,
+          "wins": 0,
+          "ties": 12,
+          "losses": 0,
+          "base": {
+            "n": 72,
+            "useful": 71,
+            "only": 38,
+            "zero": 0,
+            "preset": 22.5,
+            "high_full": 5,
+            "zero_pct": 0.0
+          },
+          "research": {
+            "n": 72,
+            "useful": 71,
+            "only": 38,
+            "zero": 0,
+            "preset": 20.5,
+            "high_full": 6,
+            "zero_pct": 0.0
+          }
+        },
+        "top3": {
+          "shared": 16,
+          "delta": 0,
+          "wins": 0,
+          "ties": 12,
+          "losses": 0,
+          "base": {
+            "n": 36,
+            "useful": 36,
+            "only": 20,
+            "zero": 0,
+            "preset": 17.0,
+            "high_full": 4,
+            "zero_pct": 0.0
+          },
+          "research": {
+            "n": 36,
+            "useful": 36,
+            "only": 20,
+            "zero": 0,
+            "preset": 12.5,
+            "high_full": 3,
+            "zero_pct": 0.0
+          }
+        }
+      },
+      "checks": {
+        "net_six": false,
+        "both_positive": false,
+        "more_wins": false,
+        "preset": false,
+        "high_full": true,
+        "zero_rate": true,
+        "zero_count": true
+      },
+      "quantitative_pass": false,
+      "paired": [
+        {
+          "id": "A1",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0.5
+              ]
+            }
+          }
+        },
+        {
+          "id": "A2",
+          "all": {
+            "shared": 3,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "A3",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "A4",
+          "all": {
+            "shared": 3,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "A5",
+          "all": {
+            "shared": 2,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "A6",
+          "all": {
+            "shared": 0,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 0,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0.5,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "B1",
+          "all": {
+            "shared": 3,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "B2",
+          "all": {
+            "shared": 3,
+            "base": {
+              "n": 6,
+              "useful": 5,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 5,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "B3",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "B4",
+          "all": {
+            "shared": 2,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                0.5
+              ]
+            }
+          }
+        },
+        {
+          "id": "B5",
+          "all": {
+            "shared": 2,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "B6",
+          "all": {
+            "shared": 2,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "groups": [
+        {
+          "all": {
+            "shared": 15,
+            "delta": -1,
+            "wins": 0,
+            "ties": 5,
+            "losses": 1,
+            "base": {
+              "n": 36,
+              "useful": 36,
+              "only": 21,
+              "zero": 0,
+              "preset": 9.5,
+              "high_full": 3,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 36,
+              "useful": 35,
+              "only": 20,
+              "zero": 0,
+              "preset": 9.0,
+              "high_full": 4,
+              "zero_pct": 0.0
+            }
+          },
+          "top3": {
+            "shared": 6,
+            "delta": 0,
+            "wins": 0,
+            "ties": 6,
+            "losses": 0,
+            "base": {
+              "n": 18,
+              "useful": 18,
+              "only": 12,
+              "zero": 0,
+              "preset": 6.5,
+              "high_full": 2,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 18,
+              "useful": 18,
+              "only": 12,
+              "zero": 0,
+              "preset": 3.5,
+              "high_full": 1,
+              "zero_pct": 0.0
+            }
+          }
+        },
+        {
+          "all": {
+            "shared": 17,
+            "delta": 0,
+            "wins": 0,
+            "ties": 6,
+            "losses": 0,
+            "base": {
+              "n": 36,
+              "useful": 35,
+              "only": 18,
+              "zero": 0,
+              "preset": 12.0,
+              "high_full": 2,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 36,
+              "useful": 35,
+              "only": 18,
+              "zero": 0,
+              "preset": 11.0,
+              "high_full": 2,
+              "zero_pct": 0.0
+            }
+          },
+          "top3": {
+            "shared": 9,
+            "delta": 0,
+            "wins": 0,
+            "ties": 6,
+            "losses": 0,
+            "base": {
+              "n": 18,
+              "useful": 18,
+              "only": 9,
+              "zero": 0,
+              "preset": 10.0,
+              "high_full": 2,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 18,
+              "useful": 18,
+              "only": 9,
+              "zero": 0,
+              "preset": 8.5,
+              "high_full": 2,
+              "zero_pct": 0.0
+            }
+          }
+        }
+      ],
+      "total": {
+        "all": {
+          "shared": 32,
+          "delta": -1,
+          "wins": 0,
+          "ties": 11,
+          "losses": 1,
+          "base": {
+            "n": 72,
+            "useful": 71,
+            "only": 39,
+            "zero": 0,
+            "preset": 21.5,
+            "high_full": 5,
+            "zero_pct": 0.0
+          },
+          "research": {
+            "n": 72,
+            "useful": 70,
+            "only": 38,
+            "zero": 0,
+            "preset": 20.0,
+            "high_full": 6,
+            "zero_pct": 0.0
+          }
+        },
+        "top3": {
+          "shared": 15,
+          "delta": 0,
+          "wins": 0,
+          "ties": 12,
+          "losses": 0,
+          "base": {
+            "n": 36,
+            "useful": 36,
+            "only": 21,
+            "zero": 0,
+            "preset": 16.5,
+            "high_full": 4,
+            "zero_pct": 0.0
+          },
+          "research": {
+            "n": 36,
+            "useful": 36,
+            "only": 21,
+            "zero": 0,
+            "preset": 12.0,
+            "high_full": 3,
+            "zero_pct": 0.0
+          }
+        }
+      },
+      "checks": {
+        "net_six": false,
+        "both_positive": false,
+        "more_wins": false,
+        "preset": false,
+        "high_full": true,
+        "zero_rate": true,
+        "zero_count": true
+      },
+      "quantitative_pass": false,
+      "paired": [
+        {
+          "id": "A1",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0.5
+              ]
+            }
+          }
+        },
+        {
+          "id": "A2",
+          "all": {
+            "shared": 2,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 0,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "A3",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "A4",
+          "all": {
+            "shared": 3,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "A5",
+          "all": {
+            "shared": 2,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "A6",
+          "all": {
+            "shared": 0,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 5,
+              "zero": 0,
+              "points": [
+                0.5,
+                0,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 0,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0.5,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "B1",
+          "all": {
+            "shared": 3,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "B2",
+          "all": {
+            "shared": 3,
+            "base": {
+              "n": 6,
+              "useful": 5,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 5,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "B3",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "B4",
+          "all": {
+            "shared": 2,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                0.5
+              ]
+            }
+          }
+        },
+        {
+          "id": "B5",
+          "all": {
+            "shared": 2,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "B6",
+          "all": {
+            "shared": 2,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "prompt_violations": [],
+  "prompt_count": 24,
+  "instructions": {
+    "trial": "16cde41e88c68d0aa7db9e034b68812a7ddd9dadbf8021ff1b8651500d89c0f2",
+    "open": "3642f965373843b7a28e93971912ef6a2499cf7a5a9b701bba539bdc95276892",
+    "pre": "8cf548448cca4760e1f2a0ebbd66d5bd7797879cac2a8b03c54832b6833eb256"
+  }
+}
