@@ -129,7 +129,7 @@ def audit_forecasts(plans, reports, forecasts):
             old = change.get('out')
             if old is None:
                 continue
-            if old in report.get('cosmetic', {}) and 'anticipated' not in change:
+            if (old in report.get('cosmetic', {}) or old in report.get('contingent', {})) and 'anticipated' not in change:
                 continue
             n = change.get('anticipated')
             require(type(n) is int and 1 <= n <= len(prior),
@@ -148,7 +148,7 @@ def protect(plans, reports, witness):
     require(sources.keys() == {p['id'] for p in tasks}, '独立保护记录与原稿的题号不一致')
     for plan, report in zip(tasks, reports if isinstance(plans, list) else [reports]):
         note = sources[plan['id']]
-        keys(note, 'id locked later', 'cosmetic')
+        keys(note, 'id locked later', 'cosmetic contingent')
         fixed, later = note['locked'], note['later']
         require(isinstance(fixed, dict) and fixed and all(map(label, fixed.values()))
                 and isinstance(later, list) and all(map(label, later))
@@ -157,6 +157,14 @@ def protect(plans, reports, witness):
         local = note.get('cosmetic', {})
         require(isinstance(local, dict) and local.keys() <= set(later) and all(map(label,local.values())),
                 '只改变显示的项目须在可后置清单，且须指出不变的结果')
+        conditional = note.get('contingent', {})
+        require(isinstance(conditional, dict) and len(conditional) <= 1
+                and conditional.keys() <= set(later) and conditional.keys().isdisjoint(local)
+                and all(map(label, conditional.values())), '最多一项依赖额外结构，须可后置，不能同时是显示偏好')
+        if 'contingent' in note:
+            report['contingent'] = conditional
+            report['opening_exempt'] = 'B1' in conditional or 'B1' in local
+            report['review'].append('只要假设不成立就无法提问的项目须先问前提。将其延后不表示当事人想过。')
         if local:
             report['cosmetic'] = {k:v for k,v in local.items() if k not in plan['order']}
             report['review'].append('原项若会影响行动、数量、证据、交付或恢复，不能依据显示偏好退后。')
@@ -207,8 +215,9 @@ def main():
                     for old, refs in row['predictions'].items():
                         require(2 * len(refs) > panel['readers'],
                                 f"{row['id']} 的 {old} 未获过半独立预想支持，请保留原问")
-                    require(not (row.get('cosmetic', {}).keys() - row['predictions'].keys()),
-                            '--majority 同样适用于显示项，不接受无预测的后置')
+                    changed = {r['id'] for r in row['trace'] if r['action'] == 'replaced'}
+                    require(changed <= row['predictions'].keys(),
+                            '--majority 同样适用于显示项和特殊假设，不接受无预测的后置')
         if args.handoff:
             from handoff_coverage import attach as check_delivery
             require(args.draft, '使用 --handoff 请同时提供 --draft')
