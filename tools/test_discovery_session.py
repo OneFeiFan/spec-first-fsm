@@ -12,9 +12,16 @@ import discovery_session as session
 
 class DiscoverySession(unittest.TestCase):
     def test_handoff(self):
+        self.run_session("15")
+
+    def test_grounded(self):
+        self.run_session("17")
+
+    def run_session(self, trial):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as log:
             folder = Path(tmp) / "一次试用"
-            session.start(folder, "我想查作品")
+            session.start(folder, "我想查作品", trial)
+            self.assertEqual(session.read(folder / "version.json")["research"], session.TRIALS[trial][0])
             self.assertEqual(len(list((folder / "tasks").glob("*.txt"))), 4)
             with self.assertRaises(FileExistsError):
                 session.start(folder, "第二件事")
@@ -26,8 +33,12 @@ class DiscoverySession(unittest.TestCase):
             session.match(folder)
             for p in session.MATCHES:
                 session.write(folder / p, [dict(id="Q", matches={"B1": [1, "判断题字"]})])
-            session.write(folder / session.PROTECTION, [dict(id="Q", locked={"B1": "影响收录"},
-                                                           later=[], cosmetic={})])
+            guard = dict(id="Q", locked={"B1": "影响收录"}, later=[], cosmetic={})
+            task = (folder / "tasks/2-protect.txt").read_text(encoding="utf8")
+            self.assertEqual("contingent" in task, trial == "17")
+            if trial == "17":
+                guard["contingent"] = {}
+            session.write(folder / session.PROTECTION, [guard])
             session.review(folder)
             self.assertEqual(session.read(folder / "panel/Q/votes.json")["cases"][0]["votes"], {"B1": 3})
             task = (folder / "tasks/3-review.txt").read_text(encoding="utf8")

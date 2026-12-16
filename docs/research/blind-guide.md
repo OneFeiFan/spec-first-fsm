@@ -141,7 +141,7 @@ python -I -B -X utf8 tools/panel_diagnostic.py --pair work/grades/Q work/panel/Q
 | 第十二轮独立保护和审议 | preserve、protect12 | 保护会话只看原话和原稿。另一个会话拿到保护意见与预想后再审议 |
 | 第十三、十四轮首要风险和审议 | primary、start13 | 独立审阅只标首要风险，审议多查首次交付需要的起点。第十四轮按对应快照另做双向核对 |
 | 第十五轮独立保护和审议 | display15、start13 | 先判断首要风险和纯显示项。审议方仍用原版底稿、三份封存的独立预想及审阅意见 |
-| 第十六轮独立保护和审议 | ground16、start13 | 先判断首要风险、纯显示和额外结构假设，审议按快照检查同一对象上的条件重合及首问依据 |
+| 第十六、十七轮独立保护和审议 | ground16、start13 | 先判断首要风险、纯显示和额外结构假设，审议按快照检查同一对象上的条件重合及首问依据 |
 | 两位独立评审 | open、match、pre | 每阶段都等两人写完并封存再继续。首轮只有 open 和 pre |
 | 额外的程序结果复核 | witness-review、cross-review、first-review | 检查程序推导和实际问题有无对应，不参与打分 |
 
