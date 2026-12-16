@@ -96,7 +96,7 @@ def attach(plans, reports, panel):
         matched = {}
         for swap in task['swaps']:
             old = swap.get('out')
-            if old is None:
+            if old is None or (old in report.get('cosmetic', {}) and 'anticipated' not in swap):
                 continue
             require(old in lookup and lookup[old] == swap['anticipated'],
                     f'{old} 必须使用与它对应的独立预测编号')

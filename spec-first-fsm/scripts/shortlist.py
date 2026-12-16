@@ -129,6 +129,8 @@ def audit_forecasts(plans, reports, forecasts):
             old = change.get('out')
             if old is None:
                 continue
+            if old in report.get('cosmetic', {}) and 'anticipated' not in change:
+                continue
             n = change.get('anticipated')
             require(type(n) is int and 1 <= n <= len(prior),
                     f'{old} 须指向一条先前写下的预测，找不到就保留原问')
@@ -146,12 +148,18 @@ def protect(plans, reports, witness):
     require(sources.keys() == {p['id'] for p in tasks}, '独立保护记录与原稿的题号不一致')
     for plan, report in zip(tasks, reports if isinstance(plans, list) else [reports]):
         note = sources[plan['id']]
-        keys(note, 'id locked later')
+        keys(note, 'id locked later', 'cosmetic')
         fixed, later = note['locked'], note['later']
         require(isinstance(fixed, dict) and fixed and all(map(label, fixed.values()))
                 and isinstance(later, list) and all(map(label, later))
                 and len(later) + len(fixed) == len(plan['base'])
                 and set(fixed).union(later) == set(plan['base']), '每个原项必须标为保护或可以稍后核实')
+        local = note.get('cosmetic', {})
+        require(isinstance(local, dict) and local.keys() <= set(later) and all(map(label,local.values())),
+                '只改变显示的项目须在可后置清单，且须指出不变的结果')
+        if local:
+            report['cosmetic'] = {k:v for k,v in local.items() if k not in plan['order']}
+            report['review'].append('原项若会影响行动、数量、证据、交付或恢复，不能依据显示偏好退后。')
         missing = set(fixed) - set(plan['order'])
         require(not missing, f"{plan['id']} 这些独立保护的原项必须保留原文 {sorted(missing)}")
         report['protected'] = dict(source=digest(note), locked=fixed,
@@ -178,6 +186,10 @@ def main():
             report = render(data, draft)
         else:
             report = merge(data)
+        if args.protect:
+            require(args.draft, '使用 --protect 请同时提供 --draft')
+            protect(data, report, json.loads(args.protect.read_text(encoding='utf-8-sig'),
+                                             object_pairs_hook=unique))
         with_link = any('anticipated' in s for p in (data if isinstance(data, list) else [data])
                         for s in p['swaps'])
         require(not with_link or args.forecast, '计划包含事前预测编号，请传入 --forecast')
@@ -195,10 +207,8 @@ def main():
                     for old, refs in row['predictions'].items():
                         require(2 * len(refs) > panel['readers'],
                                 f"{row['id']} 的 {old} 未获过半独立预想支持，请保留原问")
-        if args.protect:
-            require(args.draft, '使用 --protect 请同时提供 --draft')
-            protect(data, report, json.loads(args.protect.read_text(encoding='utf-8-sig'),
-                                             object_pairs_hook=unique))
+                    require(not (row.get('cosmetic', {}).keys() - row['predictions'].keys()),
+                            '--majority 同样适用于显示项，不接受无预测的后置')
         if args.handoff:
             from handoff_coverage import attach as check_delivery
             require(args.draft, '使用 --handoff 请同时提供 --draft')

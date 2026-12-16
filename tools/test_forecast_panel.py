@@ -52,6 +52,33 @@ class Panel(unittest.TestCase):
         with self.assertRaises(ValueError):
             attach(plan,dict(result,draft_hash='modified'),votes)
 
+    def test_defer_display_only(self):
+        row = dict(scene='第七行已经做完',decision='标记哪个数字',left='完成7',right='接着做8')
+        draft = dict(id='进度',items=[dict(row,decision='何时算完成'),row])
+        swap = {'in':'N1','out':'B2','item':dict(row,scene='发现第七行做错了',decision='进度是否退回',
+                left='撤销第七行',right='留在原处修正'),'familiar':'只有显示差异',
+                'preserve':'两种提示都从8开始','difference':'返工时从哪开始'}
+        plan = dict(id='进度',base=['B1','B2'],locked={'B1':'完成条件'},order=['N1','B1'],swaps=[swap])
+        guard = dict(id='进度',locked={'B1':'完成条件'},later=['B2'],cosmetic={'B2':'两边都从第八行开始'})
+        votes = [(dict(id='进度',anticipated=[s]),dict(id='进度',matches={})) for s in ('谁记','记到哪')]
+        before, panel = aggregate(draft,votes)
+        with TemporaryDirectory() as folder:
+            cmd=[sys.executable,'-B','-I','-X','utf8',str(SCRIPTS/'shortlist.py'),'plan','--draft','draft',
+                 '--forecast','forecast','--votes','votes']
+            for key,data in [('plan',plan),('draft',draft),('guard',guard),('forecast',before),('votes',panel)]:
+                (Path(folder)/key).write_text(json.dumps(data),encoding='utf8')
+            run = lambda more: subprocess.run(cmd+more,cwd=folder,capture_output=True)
+            self.assertNotEqual(run([]).returncode,0)
+            ok = run(['--protect','guard'])
+            self.assertEqual(ok.returncode,0,ok.stderr)
+            report = json.loads(ok.stdout)
+            self.assertEqual(report['cosmetic'],guard['cosmetic'])
+            self.assertFalse(report['predictions'] or report['anticipated'])
+            self.assertNotEqual(run(['--protect','guard','--majority']).returncode,0)
+            guard['cosmetic']={'B1':'不能动'}
+            (Path(folder)/'guard').write_text(json.dumps(guard),encoding='utf8')
+            self.assertNotEqual(run(['--protect','guard']).returncode,0)
+
     def test_majority_cli(self):
         row = dict(scene='顾客到店',decision='谁领',left='本人',right='代领人')
         draft = dict(id='琴行',items=[dict(row,decision='签收'),row])
