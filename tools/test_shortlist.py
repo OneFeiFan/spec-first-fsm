@@ -22,6 +22,22 @@ def plan(**fields):
 
 
 class Shortlist(unittest.TestCase):
+    def test_anticipated_choice(self):
+        from shortlist import audit_forecasts
+        p = plan(swaps=[change(out='B1', anticipated=1)],locked={'B2':'关系权利'},
+                 order=['B2','N1','B3','B4','B5','B6'])
+        r = merge(p)
+        f = dict(id='配送',anticipated=['哪天发货'])
+        audit_forecasts(p,r,f)
+        self.assertEqual(r['anticipated'], {'B1':'哪天发货'})
+        with self.assertRaises(ValueError):
+            audit_forecasts([p], [r], [dict(f,id='退货')])
+        with self.assertRaises(ValueError):
+            audit_forecasts(p,r,dict(f,anticipated=[]))
+        p['swaps'][0]['anticipated'] = True
+        with self.assertRaises(ValueError):
+            audit_forecasts(p,r,f)
+
     def test_from_draft(self):
         from shortlist import render
         row = dict(scene='现场',decision='如何办',left='先等',right='现在办')

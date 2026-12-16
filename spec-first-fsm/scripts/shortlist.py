@@ -25,7 +25,7 @@ def shortlist(plan):
     require(isinstance(swaps, list), 'swaps 应为数组，没有安全替换时填 []')
     replaced, added = {}, {}
     for swap in swaps:
-        keys(swap, 'in familiar preserve difference', 'out item')
+        keys(swap, 'in familiar preserve difference', 'out item anticipated')
         old, new = swap.get('out'), swap['in']
         require(new in NEW and new not in added, 'in 只能使用尚未用过的 N1 至 N6 编号')
         for field in ('familiar', 'preserve', 'difference'):
@@ -108,9 +108,40 @@ def render(plans, draft):
     return reports
 
 
+def audit_forecasts(plans, reports, forecasts):
+    """Require a link for replaced questions without claiming the forecast is true."""
+    many = isinstance(plans, list)
+    require(many == isinstance(forecasts, list), '事前预测与清单数量不一致')
+    by_id = {}
+    for case in forecasts if many else [forecasts]:
+        keys(case, 'id anticipated')
+        name, terms = case['id'], case['anticipated']
+        require(label(name) and name not in by_id and isinstance(terms, list)
+                and all(map(label, terms)) and len(set(s.strip() for s in terms)) == len(terms),
+                '每案事前预测应有编号和独立短句，无法预测时给空列表')
+        by_id[name] = terms
+    batch = plans if many else [plans]
+    require(set(by_id) == {p['id'] for p in batch}, '预测编号与清单不一致')
+    for plan, report in zip(batch, reports if many else [reports]):
+        prior = by_id[plan['id']]
+        evidence = {}
+        for change in plan['swaps']:
+            old = change.get('out')
+            if old is None:
+                continue
+            n = change.get('anticipated')
+            require(type(n) is int and 1 <= n <= len(prior),
+                    f'{old} 须指向一条先前写下的预测，找不到就保留原问')
+            evidence[old] = prior[n-1]
+        report['anticipated'] = evidence
+        report['forecast_hash'] = digest(prior)
+        report['review'].append('预测不能代替本人反馈。逐项核对是否真是同一决定，检查预测记录的时间与来源。')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('plan', type=Path, help='一份 JSON 计划或计划数组')
+    parser.add_argument('--forecast', type=Path, help='将每个退后项对应到看原稿前独立写下的预测')
     parser.add_argument('--draft', type=Path, help='绑定原稿，按计划直接组装最终清单')
     parser.add_argument('--out', type=Path, help='写入新文件，省略时输出到标准输出')
     args = parser.parse_args()
@@ -121,6 +152,12 @@ def main():
             report = render(data, draft)
         else:
             report = merge(data)
+        with_link = any('anticipated' in s for p in (data if isinstance(data, list) else [data])
+                        for s in p['swaps'])
+        require(not with_link or args.forecast, '计划包含事前预测编号，请传入 --forecast')
+        if args.forecast:
+            guesses = json.loads(args.forecast.read_text(encoding='utf-8-sig'), object_pairs_hook=unique)
+            audit_forecasts(data, report, guesses)
         result = json.dumps(report, ensure_ascii=False, indent=2)
         if args.out:
             with args.out.open('x', encoding='utf-8') as dst:
