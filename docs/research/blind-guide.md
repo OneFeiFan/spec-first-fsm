@@ -64,7 +64,7 @@ Expand-Archive -LiteralPath "$run/candidate.zip" -DestinationPath "$run/candidat
 python -I -B -X utf8 tools/check_discovery_report.py docs/research/discovery-AB.json
 ~~~
 
-这个命令只读归档的数字，检查逐案汇总与两个版本的数字门槛。它不重复试答，无法判断当时的语义评分是否妥当，也不验证负责人反馈。
+这个命令检查逐案汇总与两个版本的数字门槛，另行列出首问审阅中记载的违规数量。若研究版有违规，即使数字过线也要先解决问题。它不重复试答，无法判断语义评分和首问审阅是否妥当，也不验证负责人反馈。
 
 ## 一条真实需求
 

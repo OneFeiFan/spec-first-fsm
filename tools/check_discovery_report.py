@@ -1,4 +1,4 @@
-"""Verify numerical consistency only. No trial, skill or solver is re-executed."""
+"""Check archived counts and display the separate first-question audit. No trials run."""
 from pathlib import Path
 import argparse
 import sys
@@ -56,12 +56,33 @@ def verify(data):
     return all(outcomes)
 
 
+def audit_summary(data):
+    """Summarize the existing independent review, without rejudging any question."""
+    rows = data['prompt_violations']
+    require(isinstance(rows, list), '需要首问违规记录，未发现时用空数组')
+    cases = {c['id'] for c in data['judges'][0]['paired']}
+    seen = set()
+    for row in rows:
+        key = row['version'], row['case']
+        codes = row['violations']
+        require(key[0] in ('base', 'research') and key[1] in cases and key not in seen
+                and isinstance(codes, list) and codes
+                and all(type(code) is int and 1 <= code <= 4 for code in codes),
+                '首问违规记录的版本、编号或类别有误')
+        seen.add(key)
+    return '首问审阅记录中，原版和研究版分别有 {} 和 {} 个首问违规。'.format(
+        *(sum(side == version for side, _ in seen) for version in ('base', 'research')))
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('report', type=Path)
     args = parser.parse_args()
     try:
-        passed = verify(read(args.report))
+        data = read(args.report)
+        passed = verify(data)
+        audit = audit_summary(data)
         print('逐项汇总一致。两位评审的数字门槛' + ('都已达到。' if passed else '未全部达到。'))
+        print(audit)
     except (KeyError, ValueError, TypeError, OSError) as exc:
         sys.exit(str(exc))
