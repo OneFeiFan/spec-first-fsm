@@ -33,7 +33,25 @@
 
 > 在本地 spec-first-fsm 仓库，用第十五轮的流程找我可能漏掉的决定。请按 docs/research/blind-guide.md 展开 v12.7 的 240fcee 和研究版 0290abc，别切换分支。用 docs/research/trial-prompts.json 里对应的模板。只给每个会话它该看的文件。先让原版写底稿，另开三份只读原话的独立预想，封存后再分别对照底稿。让另一位助手只看原话和底稿，指出最要紧的风险。最后由研究版审议，保留替换依据和需要回来确认的事项。只向我问一个会改变结果的问题，等我回答再继续。没有独立会话时请说明缺了哪些步骤。我想把几家博物馆的藏品放在一起，让人按作者和年代找作品。
 
-主持人先建本地私有的工作目录。按[评测说明](blind-guide.md)中的模板表分发 trial、predict、associate、display15 和 start13。预想对照完，按[汇总步骤](../../spec-first-fsm/references/forecast-panel.md)生成 forecast 和 votes。独立保护意见另存为 primary。审议时同时传入 `--draft`、`--forecast`、`--votes` 和 `--protect`。日常使用到这里就能开始对话。盲评时才需要另请人命题、评分和填写新颖性反馈。
+### 让助手代办材料交接
+
+在含有上述两次提交的仓库根目录，让主持对话的助手用[本地命令](../../tools/discovery_session.py)准备和分发。每轮用一个新名称。运行第一行后，输入一句原话并回车。也可在第一行末尾加 `--source 原话.txt` 从 UTF-8 纯文本读取。无需提供业务代码。每次等上一轮的会话写好结果再执行下一行。
+
+~~~powershell
+python -I -B -X utf8 tools/discovery_session.py start museum-1
+python -I -B -X utf8 tools/discovery_session.py match museum-1
+python -I -B -X utf8 tools/discovery_session.py review museum-1
+python -I -B -X utf8 tools/discovery_session.py first museum-1
+~~~
+
+| 执行完 | 主持对话的助手接着做什么 |
+|---|---|
+| start | 把 1-draft 和三份 1-reader 各交给一个新会话，等待四份独立结果 |
+| match | 三份 2-reader 按编号发回对应会话。2-protect 交新会话独立判断首要风险 |
+| review | 预想汇总和保护意见已备好，把 3-review 交给新的审议会话 |
+| first | 只显示审议首问。先核对有没有误读原话、一次问两件事或替当事人决定，再发给本人 |
+
+脚本负责整理材料与核对封存摘要，模型会话由助手调度。只有一个会话时，仍可按页首例子推演，但无法复现完整对照。所有原文保存在 `work/discovery/museum-1/`，已排除在 Git 之外。任务文件的相对路径按其中指定的目录解析。分发时只给指定文件，别把整个目录交给试答方。文件保存在同一台电脑，分工约定本身不提供权限隔离。版本选择和各会话的详细分工见[评测说明](blind-guide.md)。
 
 ### 如果讨论只剩几分钟
 
