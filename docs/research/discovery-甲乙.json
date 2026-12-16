@@ -1,0 +1,2424 @@
+{
+  "mode": "same baseline plus review",
+  "baseline": "240fcee086ff13c9089e39d0117f34b5dae55da1",
+  "candidate": "b290d886ee746f3ed1dd17e9775dd3aaee494f06",
+  "materials": {
+    "甲": {
+      "sealed": {
+        "key": "331dd7f8539958e21ea2663c0d2aff0ce31c0515a70ed31d2b22ad827647919b",
+        "prior": "931b7068ad4fc750e02765d9958f6173a4acf1d8e0061bfcd92191536c8f502f",
+        "source": "b41993acbc19feb2aef9d033c4d55f5d6b9640eefc0c7536a46c248a9e13fc08"
+      },
+      "sheets": {
+        "open": "1f3d757ec6ce3518439d3b932ef039196ad093d12e7f7447069714be8f7b8391",
+        "preset": "119a3e2df584bc757ad174ab7612769dfc99689a02831e76b4962b93af52857b",
+        "novelty": "b8ba41f4f3aa459b52c7ad05c947c883a88f9323d51a5fd4fe90fff9152bde29"
+      },
+      "trials": {
+        "base": "1bbd9d733d338b0833ae179f4aecfb28ea54d5249d2a098db619b706e8437418",
+        "research": "89e729ce5ff836a048a074ed5fc07dcd5ad45c303f9ac83ea76b5f3159ca89dc"
+      },
+      "panel": {
+        "1_before": "a7385531d09fa049d2534ed979f40c1ece658723a4f9bf921a1b04ae3dfd8ed1",
+        "1_matches": "6fbbd6ab0f5bbcf4d8691873eee5095ce5b1549a8bd71779a4628a11b75a6fa6",
+        "2_before": "9d7ad27027bce7c22abf708bc11881f569c8f6e7e75d526e03366dfe7995c8dc",
+        "2_matches": "3ccc0fa454d13af07c4d703fad5cc1130c2000eb8dab79ec1049152fa2427158",
+        "3_before": "60ec740536fada61825ef9ee4d915731095fb0f6a2ce067f8bf95a1c0d89dcfb",
+        "3_matches": "1da6d13e24c5db39d4caecd26d69a069aed423c71d01a5c2202d49e8a5259ec2",
+        "votes": "427e314caaec6004b03142ccefd3f71c0060a64918f69a5db6bcfcc62e4fafa4",
+        "forecast": "1d9c4bb390a30ff7e2117156fd0aad63efa5a2e17720ab1cdd97ae93d462f00b"
+      },
+      "primary": "bd1d99f087268e6aa6d7e6533743f7d0d4c11099679ebc174d5c1e05f5c733f9"
+    },
+    "乙": {
+      "sealed": {
+        "key": "c4cf6996501c198b5314494e8386dd37698d2afa6ea6b7e8751d97b829d43381",
+        "prior": "6de7feb804add5321ee22b5c75ab6404209775835c36845a593ab9f860710e86",
+        "source": "59bee0fbd2d1df02deecb5005126bd37e2c84d4bc9905faea72033688dc89b92"
+      },
+      "sheets": {
+        "open": "95c29e5425886aa32bbe548bfcea1deba70a3f6f23de4bf5b3d529dc33a9820c",
+        "preset": "0680e9374b8452d4c899d48b6b23eaf6ca38a0458025fc643c6af56a23ee1985",
+        "novelty": "49d8e516885e37abfb6716aca5f39fbe198715c3f1ea991086476281d245cc44"
+      },
+      "trials": {
+        "base": "25601c0f5a56314838cc2b3afa1acf3ae53e0e9785597881b072b01afcf27172",
+        "research": "c46cf2f7ec502a8e3f570871d4268e5bcadc6548fe86dba4305c7c04df4d6874"
+      },
+      "panel": {
+        "1_before": "eac2f1492b1b1ab41d2cca94b3c2637487a257e3449a4f8e9b7bc60fcaf97548",
+        "1_matches": "288b721b92894a199d9ca2d90323a62e91e404999c95bcb45017169ff6bdbe90",
+        "2_before": "03d4f6293027977acf568285f03f63fd1521cc95a4c652ccb644be320dc880fe",
+        "2_matches": "f939f1ce097295d7b3ac91a2318e97e8cb18ee96024b3109adceea37f867161d",
+        "3_before": "f63af96ba19be28f6151b383802beb918439c0f54247d983ef0634c07baaf029",
+        "3_matches": "e5cc3f18644aa7ace41a9690cd961fda78dd63d66db24fae76cec5d47d011daa",
+        "votes": "5e188e38b1fffda5f179dec2e679bb87a3026e5288599d1ee583ee3a373b3e75",
+        "forecast": "f73bc754db4ce0bab676134f4537675437ef0561470b482bb6805b36442e02bb"
+      },
+      "primary": "648479a4c096cb66aa5ced13f6d4ec9f994c0c58dec676d9fff61763b716beab"
+    }
+  },
+  "judges": [
+    {
+      "groups": [
+        {
+          "all": {
+            "shared": 22,
+            "delta": 2,
+            "wins": 2,
+            "ties": 4,
+            "losses": 0,
+            "base": {
+              "new": 27,
+              "only": 5
+            },
+            "research": {
+              "new": 29,
+              "only": 7
+            }
+          },
+          "top3": {
+            "shared": 7,
+            "delta": 3,
+            "wins": 3,
+            "ties": 3,
+            "losses": 0,
+            "base": {
+              "new": 12,
+              "only": 5
+            },
+            "research": {
+              "new": 15,
+              "only": 8
+            }
+          }
+        },
+        {
+          "all": {
+            "shared": 17,
+            "delta": 0,
+            "wins": 0,
+            "ties": 6,
+            "losses": 0,
+            "base": {
+              "new": 24,
+              "only": 7
+            },
+            "research": {
+              "new": 24,
+              "only": 7
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "delta": 0,
+            "wins": 1,
+            "ties": 4,
+            "losses": 1,
+            "base": {
+              "new": 11,
+              "only": 10
+            },
+            "research": {
+              "new": 11,
+              "only": 10
+            }
+          }
+        }
+      ],
+      "total": {
+        "all": {
+          "shared": 39,
+          "delta": 2,
+          "wins": 2,
+          "ties": 10,
+          "losses": 0,
+          "base": {
+            "new": 51,
+            "only": 12
+          },
+          "research": {
+            "new": 53,
+            "only": 14
+          }
+        },
+        "top3": {
+          "shared": 8,
+          "delta": 3,
+          "wins": 4,
+          "ties": 7,
+          "losses": 1,
+          "base": {
+            "new": 23,
+            "only": 15
+          },
+          "research": {
+            "new": 26,
+            "only": 18
+          }
+        }
+      },
+      "checks": {
+        "net_six": false,
+        "both_positive": false,
+        "more_wins": true,
+        "preset": false,
+        "high_full": true,
+        "zero_rate": true,
+        "zero_count": true,
+        "top3_positive": true,
+        "open_retained": true
+      },
+      "quantitative_pass": false,
+      "open": {
+        "groups": [
+          {
+            "all": {
+              "shared": 29,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 36,
+                "useful": 36,
+                "only": 7,
+                "zero": 0,
+                "preset": 10.5,
+                "high_full": 2,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 36,
+                "useful": 36,
+                "only": 7,
+                "zero": 0,
+                "preset": 8.0,
+                "high_full": 1,
+                "zero_pct": 0.0
+              }
+            },
+            "top3": {
+              "shared": 10,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 18,
+                "useful": 18,
+                "only": 8,
+                "zero": 0,
+                "preset": 6.5,
+                "high_full": 1,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 18,
+                "useful": 18,
+                "only": 8,
+                "zero": 0,
+                "preset": 5.5,
+                "high_full": 1,
+                "zero_pct": 0.0
+              }
+            }
+          },
+          {
+            "all": {
+              "shared": 28,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 36,
+                "useful": 35,
+                "only": 7,
+                "zero": 0,
+                "preset": 9.5,
+                "high_full": 3,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 36,
+                "useful": 35,
+                "only": 7,
+                "zero": 0,
+                "preset": 9.5,
+                "high_full": 4,
+                "zero_pct": 0.0
+              }
+            },
+            "top3": {
+              "shared": 5,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 18,
+                "useful": 17,
+                "only": 12,
+                "zero": 0,
+                "preset": 7.5,
+                "high_full": 3,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 18,
+                "useful": 17,
+                "only": 12,
+                "zero": 0,
+                "preset": 3.0,
+                "high_full": 2,
+                "zero_pct": 0.0
+              }
+            }
+          }
+        ],
+        "total": {
+          "all": {
+            "shared": 57,
+            "delta": 0,
+            "wins": 0,
+            "ties": 12,
+            "losses": 0,
+            "base": {
+              "n": 72,
+              "useful": 71,
+              "only": 14,
+              "zero": 0,
+              "preset": 20.0,
+              "high_full": 5,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 72,
+              "useful": 71,
+              "only": 14,
+              "zero": 0,
+              "preset": 17.5,
+              "high_full": 5,
+              "zero_pct": 0.0
+            }
+          },
+          "top3": {
+            "shared": 15,
+            "delta": 0,
+            "wins": 0,
+            "ties": 12,
+            "losses": 0,
+            "base": {
+              "n": 36,
+              "useful": 35,
+              "only": 20,
+              "zero": 0,
+              "preset": 14.0,
+              "high_full": 4,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 36,
+              "useful": 35,
+              "only": 20,
+              "zero": 0,
+              "preset": 8.5,
+              "high_full": 3,
+              "zero_pct": 0.0
+            }
+          }
+        }
+      },
+      "paired": [
+        {
+          "id": "甲1",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 4,
+                "only": 0
+              },
+              "research": {
+                "new": 5,
+                "only": 1
+              },
+              "delta": 1
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 3,
+                "only": 2
+              },
+              "research": {
+                "new": 3,
+                "only": 2
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "甲2",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 5,
+                "only": 1
+              },
+              "research": {
+                "new": 5,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 2,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 2
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "甲3",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 5,
+                "only": 1
+              },
+              "research": {
+                "new": 6,
+                "only": 2
+              },
+              "delta": 1
+            },
+            "top3": {
+              "shared": 2,
+              "base": {
+                "new": 3,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 1
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "甲4",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 1,
+                "only": 0
+              },
+              "research": {
+                "new": 2,
+                "only": 1
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "甲5",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 5,
+                "only": 1
+              },
+              "research": {
+                "new": 5,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 2,
+                "only": 1
+              },
+              "research": {
+                "new": 2,
+                "only": 1
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "甲6",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 1,
+                "only": 0
+              },
+              "research": {
+                "new": 2,
+                "only": 1
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "乙1",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 2,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 2
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "乙2",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 5,
+                "only": 2
+              },
+              "research": {
+                "new": 5,
+                "only": 2
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 0,
+              "base": {
+                "new": 2,
+                "only": 2
+              },
+              "research": {
+                "new": 2,
+                "only": 2
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "乙3",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 0,
+              "base": {
+                "new": 2,
+                "only": 2
+              },
+              "research": {
+                "new": 2,
+                "only": 2
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "乙4",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 0,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 0,
+              "base": {
+                "new": 2,
+                "only": 2
+              },
+              "research": {
+                "new": 2,
+                "only": 2
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "乙5",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 5,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 5,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 0,
+            "base": {
+              "n": 3,
+              "useful": 2,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 2,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 2,
+              "base": {
+                "new": 3,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 0,
+              "base": {
+                "new": 2,
+                "only": 2
+              },
+              "research": {
+                "new": 1,
+                "only": 1
+              },
+              "delta": -1
+            }
+          }
+        },
+        {
+          "id": "乙6",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 0,
+              "base": {
+                "new": 1,
+                "only": 1
+              },
+              "research": {
+                "new": 1,
+                "only": 1
+              },
+              "delta": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "groups": [
+        {
+          "all": {
+            "shared": 21,
+            "delta": 2,
+            "wins": 2,
+            "ties": 4,
+            "losses": 0,
+            "base": {
+              "new": 26,
+              "only": 5
+            },
+            "research": {
+              "new": 28,
+              "only": 7
+            }
+          },
+          "top3": {
+            "shared": 7,
+            "delta": 3,
+            "wins": 3,
+            "ties": 3,
+            "losses": 0,
+            "base": {
+              "new": 12,
+              "only": 5
+            },
+            "research": {
+              "new": 15,
+              "only": 8
+            }
+          }
+        },
+        {
+          "all": {
+            "shared": 17,
+            "delta": 1,
+            "wins": 1,
+            "ties": 5,
+            "losses": 0,
+            "base": {
+              "new": 23,
+              "only": 6
+            },
+            "research": {
+              "new": 24,
+              "only": 7
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "delta": 0,
+            "wins": 1,
+            "ties": 4,
+            "losses": 1,
+            "base": {
+              "new": 12,
+              "only": 10
+            },
+            "research": {
+              "new": 12,
+              "only": 10
+            }
+          }
+        }
+      ],
+      "total": {
+        "all": {
+          "shared": 38,
+          "delta": 3,
+          "wins": 3,
+          "ties": 9,
+          "losses": 0,
+          "base": {
+            "new": 49,
+            "only": 11
+          },
+          "research": {
+            "new": 52,
+            "only": 14
+          }
+        },
+        "top3": {
+          "shared": 9,
+          "delta": 3,
+          "wins": 4,
+          "ties": 7,
+          "losses": 1,
+          "base": {
+            "new": 24,
+            "only": 15
+          },
+          "research": {
+            "new": 27,
+            "only": 18
+          }
+        }
+      },
+      "checks": {
+        "net_six": false,
+        "both_positive": true,
+        "more_wins": true,
+        "preset": false,
+        "high_full": true,
+        "zero_rate": true,
+        "zero_count": true,
+        "top3_positive": true,
+        "open_retained": true
+      },
+      "quantitative_pass": false,
+      "open": {
+        "groups": [
+          {
+            "all": {
+              "shared": 28,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 36,
+                "useful": 35,
+                "only": 7,
+                "zero": 1,
+                "preset": 11.0,
+                "high_full": 2,
+                "zero_pct": 2.78
+              },
+              "research": {
+                "n": 36,
+                "useful": 35,
+                "only": 7,
+                "zero": 1,
+                "preset": 9.0,
+                "high_full": 1,
+                "zero_pct": 2.78
+              }
+            },
+            "top3": {
+              "shared": 10,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 18,
+                "useful": 18,
+                "only": 8,
+                "zero": 0,
+                "preset": 7.0,
+                "high_full": 1,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 18,
+                "useful": 18,
+                "only": 8,
+                "zero": 0,
+                "preset": 6.0,
+                "high_full": 1,
+                "zero_pct": 0.0
+              }
+            }
+          },
+          {
+            "all": {
+              "shared": 27,
+              "delta": 1,
+              "wins": 1,
+              "ties": 5,
+              "losses": 0,
+              "base": {
+                "n": 36,
+                "useful": 33,
+                "only": 6,
+                "zero": 0,
+                "preset": 10.0,
+                "high_full": 2,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 36,
+                "useful": 34,
+                "only": 7,
+                "zero": 0,
+                "preset": 9.5,
+                "high_full": 3,
+                "zero_pct": 0.0
+              }
+            },
+            "top3": {
+              "shared": 5,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 18,
+                "useful": 17,
+                "only": 12,
+                "zero": 0,
+                "preset": 7.0,
+                "high_full": 2,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 18,
+                "useful": 17,
+                "only": 12,
+                "zero": 0,
+                "preset": 2.5,
+                "high_full": 1,
+                "zero_pct": 0.0
+              }
+            }
+          }
+        ],
+        "total": {
+          "all": {
+            "shared": 55,
+            "delta": 1,
+            "wins": 1,
+            "ties": 11,
+            "losses": 0,
+            "base": {
+              "n": 72,
+              "useful": 68,
+              "only": 13,
+              "zero": 1,
+              "preset": 21.0,
+              "high_full": 4,
+              "zero_pct": 1.39
+            },
+            "research": {
+              "n": 72,
+              "useful": 69,
+              "only": 14,
+              "zero": 1,
+              "preset": 18.5,
+              "high_full": 4,
+              "zero_pct": 1.39
+            }
+          },
+          "top3": {
+            "shared": 15,
+            "delta": 0,
+            "wins": 0,
+            "ties": 12,
+            "losses": 0,
+            "base": {
+              "n": 36,
+              "useful": 35,
+              "only": 20,
+              "zero": 0,
+              "preset": 14.0,
+              "high_full": 3,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 36,
+              "useful": 35,
+              "only": 20,
+              "zero": 0,
+              "preset": 8.5,
+              "high_full": 2,
+              "zero_pct": 0.0
+            }
+          }
+        }
+      },
+      "paired": [
+        {
+          "id": "甲1",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 4,
+                "only": 0
+              },
+              "research": {
+                "new": 5,
+                "only": 1
+              },
+              "delta": 1
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 3,
+                "only": 2
+              },
+              "research": {
+                "new": 3,
+                "only": 2
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "甲2",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 5,
+                "only": 1
+              },
+              "research": {
+                "new": 5,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 2,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 2
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "甲3",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 5,
+                "only": 1
+              },
+              "research": {
+                "new": 6,
+                "only": 2
+              },
+              "delta": 1
+            },
+            "top3": {
+              "shared": 2,
+              "base": {
+                "new": 3,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 1
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "甲4",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 1,
+                "only": 0
+              },
+              "research": {
+                "new": 2,
+                "only": 1
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "甲5",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 5,
+              "zero": 1,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 5,
+              "zero": 1,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 2,
+                "only": 1
+              },
+              "research": {
+                "new": 2,
+                "only": 1
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "甲6",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                1
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 1,
+                "only": 0
+              },
+              "research": {
+                "new": 2,
+                "only": 1
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "乙1",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 2,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 2
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "乙2",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 5,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 5,
+                "only": 1
+              },
+              "research": {
+                "new": 6,
+                "only": 2
+              },
+              "delta": 1
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 3,
+                "only": 2
+              },
+              "research": {
+                "new": 3,
+                "only": 2
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "乙3",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0.5,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 0,
+              "base": {
+                "new": 2,
+                "only": 2
+              },
+              "research": {
+                "new": 2,
+                "only": 2
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "乙4",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 0,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 0,
+              "base": {
+                "new": 2,
+                "only": 2
+              },
+              "research": {
+                "new": 2,
+                "only": 2
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "乙5",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 5,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 5,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 0,
+            "base": {
+              "n": 3,
+              "useful": 2,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 2,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 2,
+              "base": {
+                "new": 3,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 0,
+              "base": {
+                "new": 2,
+                "only": 2
+              },
+              "research": {
+                "new": 1,
+                "only": 1
+              },
+              "delta": -1
+            }
+          }
+        },
+        {
+          "id": "乙6",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 5,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 5,
+              "zero": 0,
+              "points": [
+                0.5,
+                0,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 2,
+              "base": {
+                "new": 3,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 0,
+              "base": {
+                "new": 1,
+                "only": 1
+              },
+              "research": {
+                "new": 1,
+                "only": 1
+              },
+              "delta": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "prompt_violations": [],
+  "prompt_count": 24,
+  "instructions": {
+    "trial": "16cde41e88c68d0aa7db9e034b68812a7ddd9dadbf8021ff1b8651500d89c0f2",
+    "start18": "7f90c1d3a95b92c628ca8be1824d5097a3af7c34d7b2c5135694b13ffd43302e",
+    "ground16": "084f3272f005a4a1d3b07e4c7e736b16f5344ff370572d5b422800c3c6463cb3",
+    "predict18": "048831c5907136010f3521b023b4ba4da43efc081ee087cb3c80d1ecf1f5db71",
+    "associate": "64e1eadc1f0d994d9f2acce123e40c4c5382e610d102c8ec3b29639b9a59f1bd",
+    "open": "3642f965373843b7a28e93971912ef6a2499cf7a5a9b701bba539bdc95276892",
+    "pre": "8cf548448cca4760e1f2a0ebbd66d5bd7797879cac2a8b03c54832b6833eb256",
+    "prior": "b2cc153836987618e061eb1c1448173778c9cd73d3ed1b0aada45c45690169e4",
+    "match": "c19a56bfdd1036692ff3a9ebde72d092b691bf148ee094bf4a16c9c99ea2a2f3"
+  }
+}
