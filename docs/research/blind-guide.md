@@ -78,3 +78,14 @@ python -I -B -X utf8 tools/blind_owner.py score work/U/blind work/U/ratings.json
 ~~~
 
 事前已知的行即使后来评价高也不计新增。同一人同一题看过后就不再当作首次。真实记录、题面和逐字答卷只留在本地。
+
+## 事后追踪换掉的题
+
+有封存底稿并且已完成所有盲评时，可另算哪些原项逐字保留、哪些原项被改写或移出，以及这些位置中有多少是模拟负责人已经考虑过的。示例目录换成两个已封存的题组。
+
+~~~powershell
+python -I -B -X utf8 tools/review_diagnostic.py work/grades/K work/grades/L
+~~~
+
+`unchanged` 比较场景、决定和两项结果，忽略顺序。相同的两项若被同一评审划入不同语义组、分在有用界线两侧或预设命中分不同，分别计入 `different_group`、`different_value` 和 `different_target`。改一个字也算一次移出、一次补入。这些都是位置数，不能代替逐案按意义去重的正式评分。
+

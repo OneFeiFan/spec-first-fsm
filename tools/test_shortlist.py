@@ -38,6 +38,28 @@ class Shortlist(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit_forecasts(p,r,f)
 
+    def test_cli_linked_draft(self):
+        origin = dict(scene='衣物已送到门店', decision='什么时候取',
+                      left='当天取走', right='修好再取')
+        prior = dict(id='改衣', anticipated=['如何通知客人'])
+        alt = dict(scene='顾客带来两件衣服，只改好一件', decision='能否分别领取',
+                   left='只交还已改好的那一件', right='两件都好再一起取')
+        first = dict(id='改衣', items=[origin, dict(origin, decision='如何通知客人')])
+        review = plan(id='改衣', base=['B1', 'B2'], order=['N1', 'B1'],
+                      swaps=[change(out='B2', anticipated=1, item=alt)])
+        with TemporaryDirectory() as folder:
+            for name, doc in [('plan', review), ('draft', first), ('before', prior)]:
+                (Path(folder) / name).write_text(json.dumps([doc]), encoding='utf-8')
+            command = [sys.executable, '-I', '-B', '-X', 'utf8', str(SCRIPTS / 'shortlist.py'),
+                       'plan', '--draft', 'draft']
+            rejected = subprocess.run(command, cwd=folder, capture_output=True)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn('--forecast', rejected.stderr.decode('utf-8'))
+            data = subprocess.check_output(command + ['--forecast', 'before'], cwd=folder)
+            result, = json.loads(data)
+            self.assertEqual(result['items'], [alt, origin])
+            self.assertEqual(result['anticipated'], {'B2': '如何通知客人'})
+
     def test_from_draft(self):
         from shortlist import render
         row = dict(scene='现场',decision='如何办',left='先等',right='现在办')
