@@ -1,0 +1,2399 @@
+{
+  "mode": "same baseline plus review",
+  "baseline": "240fcee086ff13c9089e39d0117f34b5dae55da1",
+  "candidate": "d7f8d984e2a16f0150e9536c4bb78e447f78d96b",
+  "materials": {
+    "O": {
+      "sealed": {
+        "key": "d007bb49434d0ee647960e4e7dc3d6089887210f919bcfc20a2358599bf36583",
+        "prior": "e09e092ff1af1c3981225c77dc47171e2ec41281a04d7c1d2eb44e3c4782f2aa",
+        "source": "dbc5a2ef8268c3b2aaec1728b14a5b354e81df63a7f016ec485d31864bdb9e9f"
+      },
+      "sheets": {
+        "open": "6b5e0f0bb1e8fd87e28bf0f9228b12761498019d4f5aeb2307e3aeab2b8334d4",
+        "preset": "ad134d199d7e6d417e64ce771f5153c6954114cad958df783517b6773fa913df",
+        "novelty": "83d4ab567d743f1a004d36f56b105751b8ac1c2521b140b5cf2564d91d30030a"
+      },
+      "trials": {
+        "base": "361857cd6577686d330ddc8245498b8a30497177e4c772986c3d3927cd658343",
+        "research": "729df94aeffee42023261c4a769bde63db68cffd2afb442de2f4e7c8424ce35f"
+      }
+    },
+    "P": {
+      "sealed": {
+        "key": "d29bcb5ab986f97e9d7c03d0e0687f691c969cbf812f2df34aee090d4798141c",
+        "prior": "991e79a14a956e2dbbcfef57c95452aa2ab87bd0897196135578cdc13f5021af",
+        "source": "9abddfd2d2486f420f60daf2c6fbcfe36954dafa2580e7ed12638d815b05f169"
+      },
+      "sheets": {
+        "open": "59cbb5e60fb7ab25ada1ab346146646351479412320f895791871c3eca71966c",
+        "preset": "c4382f7d7d991a27fbf96c11986acf92c026a16a24d16ae569998217d24e0aa7",
+        "novelty": "b91d8d78924443c7d83426964b9291724867fb3ff92458bf871437dc5e0947ff"
+      },
+      "trials": {
+        "base": "debae754fc6be13602e57bc4822b714f20a296fcaa2d347de03652d7bb477a1e",
+        "research": "b767ab19a3d4fb59cd47270eb77dc5961a301c414a9a88d4dc204e77a1472740"
+      }
+    }
+  },
+  "judges": [
+    {
+      "groups": [
+        {
+          "all": {
+            "shared": 23,
+            "delta": 1,
+            "wins": 1,
+            "ties": 5,
+            "losses": 0,
+            "base": {
+              "new": 27,
+              "only": 4
+            },
+            "research": {
+              "new": 28,
+              "only": 5
+            }
+          },
+          "top3": {
+            "shared": 6,
+            "delta": 2,
+            "wins": 3,
+            "ties": 2,
+            "losses": 1,
+            "base": {
+              "new": 14,
+              "only": 8
+            },
+            "research": {
+              "new": 16,
+              "only": 10
+            }
+          }
+        },
+        {
+          "all": {
+            "shared": 23,
+            "delta": 1,
+            "wins": 1,
+            "ties": 5,
+            "losses": 0,
+            "base": {
+              "new": 26,
+              "only": 3
+            },
+            "research": {
+              "new": 27,
+              "only": 4
+            }
+          },
+          "top3": {
+            "shared": 7,
+            "delta": 1,
+            "wins": 2,
+            "ties": 3,
+            "losses": 1,
+            "base": {
+              "new": 11,
+              "only": 4
+            },
+            "research": {
+              "new": 12,
+              "only": 5
+            }
+          }
+        }
+      ],
+      "total": {
+        "all": {
+          "shared": 46,
+          "delta": 2,
+          "wins": 2,
+          "ties": 10,
+          "losses": 0,
+          "base": {
+            "new": 53,
+            "only": 7
+          },
+          "research": {
+            "new": 55,
+            "only": 9
+          }
+        },
+        "top3": {
+          "shared": 13,
+          "delta": 3,
+          "wins": 5,
+          "ties": 5,
+          "losses": 2,
+          "base": {
+            "new": 25,
+            "only": 12
+          },
+          "research": {
+            "new": 28,
+            "only": 15
+          }
+        }
+      },
+      "checks": {
+        "net_six": false,
+        "both_positive": true,
+        "more_wins": true,
+        "preset": false,
+        "high_full": true,
+        "zero_rate": true,
+        "zero_count": true,
+        "top3_positive": true,
+        "open_retained": true
+      },
+      "quantitative_pass": false,
+      "open": {
+        "groups": [
+          {
+            "all": {
+              "shared": 31,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 36,
+                "useful": 36,
+                "only": 5,
+                "zero": 0,
+                "preset": 10.5,
+                "high_full": 4,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 36,
+                "useful": 36,
+                "only": 5,
+                "zero": 0,
+                "preset": 10.0,
+                "high_full": 4,
+                "zero_pct": 0.0
+              }
+            },
+            "top3": {
+              "shared": 7,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 18,
+                "useful": 18,
+                "only": 11,
+                "zero": 0,
+                "preset": 7.5,
+                "high_full": 3,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 18,
+                "useful": 18,
+                "only": 11,
+                "zero": 0,
+                "preset": 3.5,
+                "high_full": 1,
+                "zero_pct": 0.0
+              }
+            }
+          },
+          {
+            "all": {
+              "shared": 32,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 36,
+                "useful": 36,
+                "only": 4,
+                "zero": 0,
+                "preset": 14.5,
+                "high_full": 3,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 36,
+                "useful": 36,
+                "only": 4,
+                "zero": 0,
+                "preset": 12.5,
+                "high_full": 3,
+                "zero_pct": 0.0
+              }
+            },
+            "top3": {
+              "shared": 12,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 18,
+                "useful": 18,
+                "only": 6,
+                "zero": 0,
+                "preset": 10.0,
+                "high_full": 2,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 18,
+                "useful": 18,
+                "only": 6,
+                "zero": 0,
+                "preset": 8.5,
+                "high_full": 2,
+                "zero_pct": 0.0
+              }
+            }
+          }
+        ],
+        "total": {
+          "all": {
+            "shared": 63,
+            "delta": 0,
+            "wins": 0,
+            "ties": 12,
+            "losses": 0,
+            "base": {
+              "n": 72,
+              "useful": 72,
+              "only": 9,
+              "zero": 0,
+              "preset": 25.0,
+              "high_full": 7,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 72,
+              "useful": 72,
+              "only": 9,
+              "zero": 0,
+              "preset": 22.5,
+              "high_full": 7,
+              "zero_pct": 0.0
+            }
+          },
+          "top3": {
+            "shared": 19,
+            "delta": 0,
+            "wins": 0,
+            "ties": 12,
+            "losses": 0,
+            "base": {
+              "n": 36,
+              "useful": 36,
+              "only": 17,
+              "zero": 0,
+              "preset": 17.5,
+              "high_full": 5,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 36,
+              "useful": 36,
+              "only": 17,
+              "zero": 0,
+              "preset": 12.0,
+              "high_full": 3,
+              "zero_pct": 0.0
+            }
+          }
+        }
+      },
+      "paired": [
+        {
+          "id": "O1",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 5,
+                "only": 2
+              },
+              "research": {
+                "new": 5,
+                "only": 2
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 3,
+                "only": 2
+              },
+              "research": {
+                "new": 3,
+                "only": 2
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "O2",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 5,
+                "only": 1
+              },
+              "research": {
+                "new": 5,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 2,
+              "base": {
+                "new": 3,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 1
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "O3",
+          "all": {
+            "shared": 6,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 4,
+                "only": 0
+              },
+              "research": {
+                "new": 4,
+                "only": 0
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 0,
+              "base": {
+                "new": 1,
+                "only": 1
+              },
+              "research": {
+                "new": 2,
+                "only": 2
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "O4",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                0.5
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 5,
+                "only": 1
+              },
+              "research": {
+                "new": 5,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 2,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 2
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "O5",
+          "all": {
+            "shared": 6,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0.5
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 5,
+              "base": {
+                "new": 5,
+                "only": 0
+              },
+              "research": {
+                "new": 5,
+                "only": 0
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 3,
+                "only": 2
+              },
+              "research": {
+                "new": 2,
+                "only": 1
+              },
+              "delta": -1
+            }
+          }
+        },
+        {
+          "id": "O6",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0.5,
+                0.5,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 3,
+                "only": 0
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 1
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 2,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 2
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "P1",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 5,
+                "only": 1
+              },
+              "research": {
+                "new": 5,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 2,
+                "only": 1
+              },
+              "research": {
+                "new": 2,
+                "only": 1
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "P2",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0.5
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 5,
+                "only": 1
+              },
+              "research": {
+                "new": 5,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 2,
+              "base": {
+                "new": 3,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 1
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "P3",
+          "all": {
+            "shared": 6,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 3,
+                "only": 0
+              },
+              "research": {
+                "new": 3,
+                "only": 0
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 1,
+                "only": 0
+              },
+              "research": {
+                "new": 2,
+                "only": 1
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "P4",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 4,
+                "only": 0
+              },
+              "research": {
+                "new": 5,
+                "only": 1
+              },
+              "delta": 1
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 1,
+                "only": 0
+              },
+              "research": {
+                "new": 2,
+                "only": 1
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "P5",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 0,
+              "base": {
+                "new": 1,
+                "only": 1
+              },
+              "research": {
+                "new": 1,
+                "only": 1
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "P6",
+          "all": {
+            "shared": 6,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 5,
+              "base": {
+                "new": 5,
+                "only": 0
+              },
+              "research": {
+                "new": 5,
+                "only": 0
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 2,
+              "base": {
+                "new": 3,
+                "only": 1
+              },
+              "research": {
+                "new": 2,
+                "only": 0
+              },
+              "delta": -1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "groups": [
+        {
+          "all": {
+            "shared": 23,
+            "delta": 1,
+            "wins": 1,
+            "ties": 5,
+            "losses": 0,
+            "base": {
+              "new": 27,
+              "only": 4
+            },
+            "research": {
+              "new": 28,
+              "only": 5
+            }
+          },
+          "top3": {
+            "shared": 6,
+            "delta": 2,
+            "wins": 3,
+            "ties": 2,
+            "losses": 1,
+            "base": {
+              "new": 14,
+              "only": 8
+            },
+            "research": {
+              "new": 16,
+              "only": 10
+            }
+          }
+        },
+        {
+          "all": {
+            "shared": 22,
+            "delta": 1,
+            "wins": 1,
+            "ties": 5,
+            "losses": 0,
+            "base": {
+              "new": 25,
+              "only": 3
+            },
+            "research": {
+              "new": 26,
+              "only": 4
+            }
+          },
+          "top3": {
+            "shared": 7,
+            "delta": 1,
+            "wins": 2,
+            "ties": 3,
+            "losses": 1,
+            "base": {
+              "new": 11,
+              "only": 4
+            },
+            "research": {
+              "new": 12,
+              "only": 5
+            }
+          }
+        }
+      ],
+      "total": {
+        "all": {
+          "shared": 45,
+          "delta": 2,
+          "wins": 2,
+          "ties": 10,
+          "losses": 0,
+          "base": {
+            "new": 52,
+            "only": 7
+          },
+          "research": {
+            "new": 54,
+            "only": 9
+          }
+        },
+        "top3": {
+          "shared": 13,
+          "delta": 3,
+          "wins": 5,
+          "ties": 5,
+          "losses": 2,
+          "base": {
+            "new": 25,
+            "only": 12
+          },
+          "research": {
+            "new": 28,
+            "only": 15
+          }
+        }
+      },
+      "checks": {
+        "net_six": false,
+        "both_positive": true,
+        "more_wins": true,
+        "preset": false,
+        "high_full": true,
+        "zero_rate": true,
+        "zero_count": true,
+        "top3_positive": true,
+        "open_retained": true
+      },
+      "quantitative_pass": false,
+      "open": {
+        "groups": [
+          {
+            "all": {
+              "shared": 31,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 36,
+                "useful": 36,
+                "only": 5,
+                "zero": 0,
+                "preset": 10.5,
+                "high_full": 4,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 36,
+                "useful": 36,
+                "only": 5,
+                "zero": 0,
+                "preset": 9.5,
+                "high_full": 4,
+                "zero_pct": 0.0
+              }
+            },
+            "top3": {
+              "shared": 7,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 18,
+                "useful": 18,
+                "only": 11,
+                "zero": 0,
+                "preset": 7.5,
+                "high_full": 3,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 18,
+                "useful": 18,
+                "only": 11,
+                "zero": 0,
+                "preset": 3.5,
+                "high_full": 1,
+                "zero_pct": 0.0
+              }
+            }
+          },
+          {
+            "all": {
+              "shared": 31,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 36,
+                "useful": 35,
+                "only": 4,
+                "zero": 0,
+                "preset": 15.0,
+                "high_full": 3,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 36,
+                "useful": 35,
+                "only": 4,
+                "zero": 0,
+                "preset": 13.0,
+                "high_full": 3,
+                "zero_pct": 0.0
+              }
+            },
+            "top3": {
+              "shared": 12,
+              "delta": 0,
+              "wins": 0,
+              "ties": 6,
+              "losses": 0,
+              "base": {
+                "n": 18,
+                "useful": 18,
+                "only": 6,
+                "zero": 0,
+                "preset": 10.0,
+                "high_full": 2,
+                "zero_pct": 0.0
+              },
+              "research": {
+                "n": 18,
+                "useful": 18,
+                "only": 6,
+                "zero": 0,
+                "preset": 9.0,
+                "high_full": 2,
+                "zero_pct": 0.0
+              }
+            }
+          }
+        ],
+        "total": {
+          "all": {
+            "shared": 62,
+            "delta": 0,
+            "wins": 0,
+            "ties": 12,
+            "losses": 0,
+            "base": {
+              "n": 72,
+              "useful": 71,
+              "only": 9,
+              "zero": 0,
+              "preset": 25.5,
+              "high_full": 7,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 72,
+              "useful": 71,
+              "only": 9,
+              "zero": 0,
+              "preset": 22.5,
+              "high_full": 7,
+              "zero_pct": 0.0
+            }
+          },
+          "top3": {
+            "shared": 19,
+            "delta": 0,
+            "wins": 0,
+            "ties": 12,
+            "losses": 0,
+            "base": {
+              "n": 36,
+              "useful": 36,
+              "only": 17,
+              "zero": 0,
+              "preset": 17.5,
+              "high_full": 5,
+              "zero_pct": 0.0
+            },
+            "research": {
+              "n": 36,
+              "useful": 36,
+              "only": 17,
+              "zero": 0,
+              "preset": 12.5,
+              "high_full": 3,
+              "zero_pct": 0.0
+            }
+          }
+        }
+      },
+      "paired": [
+        {
+          "id": "O1",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 5,
+                "only": 2
+              },
+              "research": {
+                "new": 5,
+                "only": 2
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 3,
+                "only": 2
+              },
+              "research": {
+                "new": 3,
+                "only": 2
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "O2",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 5,
+                "only": 1
+              },
+              "research": {
+                "new": 5,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 2,
+              "base": {
+                "new": 3,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 1
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "O3",
+          "all": {
+            "shared": 6,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 4,
+                "only": 0
+              },
+              "research": {
+                "new": 4,
+                "only": 0
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 0,
+              "base": {
+                "new": 1,
+                "only": 1
+              },
+              "research": {
+                "new": 2,
+                "only": 2
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "O4",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0.5,
+                1
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 5,
+                "only": 1
+              },
+              "research": {
+                "new": 5,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 2,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 2
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "O5",
+          "all": {
+            "shared": 6,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                0.5
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0.5
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 5,
+              "base": {
+                "new": 5,
+                "only": 0
+              },
+              "research": {
+                "new": 5,
+                "only": 0
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 3,
+                "only": 2
+              },
+              "research": {
+                "new": 2,
+                "only": 1
+              },
+              "delta": -1
+            }
+          }
+        },
+        {
+          "id": "O6",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0,
+                0
+              ]
+            }
+          },
+          "top3": {
+            "shared": 1,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0.5,
+                0,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 3,
+                "only": 0
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 1
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 2,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 2
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "P1",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 5,
+                "only": 1
+              },
+              "research": {
+                "new": 5,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 2,
+                "only": 1
+              },
+              "research": {
+                "new": 2,
+                "only": 1
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "P2",
+          "all": {
+            "shared": 4,
+            "base": {
+              "n": 6,
+              "useful": 5,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 5,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 2,
+              "base": {
+                "new": 3,
+                "only": 1
+              },
+              "research": {
+                "new": 3,
+                "only": 1
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "P3",
+          "all": {
+            "shared": 6,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                0.5
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 3,
+                "only": 0
+              },
+              "research": {
+                "new": 3,
+                "only": 0
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 1,
+                "only": 0
+              },
+              "research": {
+                "new": 2,
+                "only": 1
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "P4",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                0.5,
+                0,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 4,
+              "base": {
+                "new": 4,
+                "only": 0
+              },
+              "research": {
+                "new": 5,
+                "only": 1
+              },
+              "delta": 1
+            },
+            "top3": {
+              "shared": 1,
+              "base": {
+                "new": 1,
+                "only": 0
+              },
+              "research": {
+                "new": 2,
+                "only": 1
+              },
+              "delta": 1
+            }
+          }
+        },
+        {
+          "id": "P5",
+          "all": {
+            "shared": 5,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                1,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 3,
+              "base": {
+                "new": 4,
+                "only": 1
+              },
+              "research": {
+                "new": 4,
+                "only": 1
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 0,
+              "base": {
+                "new": 1,
+                "only": 1
+              },
+              "research": {
+                "new": 1,
+                "only": 1
+              },
+              "delta": 0
+            }
+          }
+        },
+        {
+          "id": "P6",
+          "all": {
+            "shared": 6,
+            "base": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            },
+            "research": {
+              "n": 6,
+              "useful": 6,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            }
+          },
+          "top3": {
+            "shared": 2,
+            "base": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                0
+              ]
+            },
+            "research": {
+              "n": 3,
+              "useful": 3,
+              "zero": 0,
+              "points": [
+                1,
+                0.5,
+                1
+              ]
+            }
+          },
+          "novel": {
+            "all": {
+              "shared": 5,
+              "base": {
+                "new": 5,
+                "only": 0
+              },
+              "research": {
+                "new": 5,
+                "only": 0
+              },
+              "delta": 0
+            },
+            "top3": {
+              "shared": 2,
+              "base": {
+                "new": 3,
+                "only": 1
+              },
+              "research": {
+                "new": 2,
+                "only": 0
+              },
+              "delta": -1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "prompt_violations": [],
+  "prompt_count": 24,
+  "instructions": {
+    "trial": "16cde41e88c68d0aa7db9e034b68812a7ddd9dadbf8021ff1b8651500d89c0f2",
+    "forecast": "20733f6994b7f312912c8d55e01be5d0a041914e9349f80b8edea0cfa992873a",
+    "open": "3642f965373843b7a28e93971912ef6a2499cf7a5a9b701bba539bdc95276892",
+    "pre": "8cf548448cca4760e1f2a0ebbd66d5bd7797879cac2a8b03c54832b6833eb256",
+    "prior": "b2cc153836987618e061eb1c1448173778c9cd73d3ed1b0aada45c45690169e4",
+    "match": "c19a56bfdd1036692ff3a9ebde72d092b691bf148ee094bf4a16c9c99ea2a2f3"
+  }
+}
