@@ -40,6 +40,14 @@ python -I -B -X utf8 tools/blind_novelty.py seal work/C/blind work/C/prior.json 
 python -I -B -X utf8 tools/blind_novelty.py summary work/C/blind work/D/blind --out work/round2.json
 ~~~
 
+## 只拿到数字档案时
+
+~~~powershell
+python -I -B -X utf8 tools/check_discovery_report.py docs/research/discovery-AB.json
+~~~
+
+这个命令只读归档的数字，检查逐案汇总与两个版本的数字门槛。它不重复试答，无法判断当时的语义评分是否妥当，也不验证负责人反馈。
+
 ## 一条真实需求
 
 这项评测要在给任何例子之前单独记下负责人已经考虑过的事情。试答只拿一句原话。没有办法保留这份记录就放弃首次发现的归因，问题仍然可以用于讨论。
