@@ -30,6 +30,28 @@ class Panel(unittest.TestCase):
         self.assertIn('凭什么放行', guesses['anticipated'][0])
         self.assertNotIn('地点', guesses['anticipated'][0])
 
+    def test_bind_votes_to_choice(self):
+        from forecast_panel import attach
+        from shortlist import render, audit_forecasts
+        row = dict(scene='代领人到店',decision='是否放行',left='交还',right='暂存')
+        draft = dict(id='琴行',items=[dict(row,decision='签收方式'),row])
+        alternative = dict(row,decision='一次能否只取一件')
+        swap = dict(out='B2', **{'in':'N1'}, item=alternative, anticipated=1,
+                    familiar='领琴凭据', preserve='保留核对取件资格', difference='部分交付')
+        plan = dict(id='琴行',base=['B1','B2'],locked={'B1':'需要签收'},
+                    order=['N1','B1'],swaps=[swap])
+        forecast, votes = aggregate(draft,[self.one,self.two,self.three])
+        result = render(plan,draft)
+        audit_forecasts(plan,result,forecast)
+        attach(plan,result,votes)
+        self.assertEqual(len(result['predictions']['B2']),2)
+        swap['anticipated'] = 2
+        audit_forecasts(plan,result,forecast)
+        with self.assertRaises(ValueError):
+            attach(plan,result,votes)
+        with self.assertRaises(ValueError):
+            attach(plan,dict(result,draft_hash='modified'),votes)
+
     def test_rejections(self):
         for other in [self.one, (self.two[0],dict(self.two[1],id='别的事')),
                       (self.two[0],dict(self.two[1],matches={'B1':[1,'a'],'B3':[1,'b']})),

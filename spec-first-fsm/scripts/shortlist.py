@@ -142,6 +142,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('plan', type=Path, help='一份 JSON 计划或计划数组')
     parser.add_argument('--forecast', type=Path, help='将每个退后项对应到看原稿前独立写下的预测')
+    parser.add_argument('--votes', type=Path, help='可选，对照多份独立预想的原始理由')
     parser.add_argument('--draft', type=Path, help='绑定原稿，按计划直接组装最终清单')
     parser.add_argument('--out', type=Path, help='写入新文件，省略时输出到标准输出')
     args = parser.parse_args()
@@ -158,6 +159,11 @@ def main():
         if args.forecast:
             guesses = json.loads(args.forecast.read_text(encoding='utf-8-sig'), object_pairs_hook=unique)
             audit_forecasts(data, report, guesses)
+        if args.votes:
+            from forecast_panel import attach
+            require(args.forecast and args.draft, '使用 --votes 时请同时提供 --forecast 和 --draft')
+            panel = json.loads(args.votes.read_text(encoding='utf-8-sig'), object_pairs_hook=unique)
+            attach(data, report, panel)
         result = json.dumps(report, ensure_ascii=False, indent=2)
         if args.out:
             with args.out.open('x', encoding='utf-8') as dst:

@@ -65,12 +65,51 @@ def aggregate(draft, files):
         preferred = [b for b in chosen if tally[b] * 2 > len(bundles)]
         anticipated = [b + ' ' + ' / '.join(item['predicted'] for item in evidence[b]) for b in chosen]
         printable.append(dict(id=case, anticipated=anticipated))
-        report.append(dict(id=case, draft_hash=digest(items), votes=tally, majority=preferred,
+        report.append(dict(id=case, draft_hash=digest(items), forecast_hash=digest(anticipated),
+                           votes=tally, majority=preferred,
                            forecast_index={b:i for i,b in enumerate(chosen, 1)}, evidence=evidence))
     many = isinstance(draft, list)
     return (printable if many else printable[0],
             dict(readers=len(files), predictions=sorted(identities), cases=report,
                  caveat='意见可能来自同一模型。未提及不等于没想到，赞同数不能当作真实概率。'))
+
+
+def attach(plans, reports, panel):
+    """Preserve which blind readers actually predicted each deferred question."""
+    keys(panel, 'readers predictions cases caveat')
+    require(type(panel['readers']) is int and panel['readers'] >= 2
+            and isinstance(panel['predictions'], list)
+            and all(map(label, panel['predictions']))
+            and len(set(panel['predictions'])) == len(panel['predictions']) == panel['readers'],
+            '独立预想材料的数量或标识不符')
+    groups = indexed(panel['cases'])
+    tasks = plans if isinstance(plans, list) else [plans]
+    require(groups.keys() == {p['id'] for p in tasks}, '预测汇总与原稿的题号不符')
+    for task, report in zip(tasks, reports if isinstance(plans, list) else [reports]):
+        group = groups[task['id']]
+        require(report.get('draft_hash') and report.get('forecast_hash')
+                and group.get('draft_hash') == report['draft_hash']
+                and group.get('forecast_hash') == report['forecast_hash'], '预测汇总、预测或原稿前后不一致')
+        lookup = group.get('forecast_index')
+        evidence = group.get('evidence')
+        require(isinstance(lookup, dict) and isinstance(evidence, dict), '缺少预测对照依据')
+        matched = {}
+        for swap in task['swaps']:
+            old = swap.get('out')
+            if old is None:
+                continue
+            require(old in lookup and lookup[old] == swap['anticipated'],
+                    f'{old} 必须使用与它对应的独立预测编号')
+            refs = evidence.get(old)
+            require(isinstance(refs, list) and refs and all(isinstance(r, dict)
+                    and type(r.get('reader')) is int and 1 <= r['reader'] <= panel['readers']
+                    and label(r.get('predicted')) and label(r.get('reason')) for r in refs)
+                    and len({r['reader'] for r in refs}) == len(refs), '每份意见须有独立的匹配理由')
+            require(report['anticipated'][old] == old + ' ' + ' / '.join(r['predicted'] for r in refs),
+                    '原始意见与预测文本不符')
+            matched[old] = refs
+        report['predictions'] = matched
+        report['review'].append('独立预想只表示这几次试想的倾向，仍需核实各条意见是否对应同一决定。')
 
 
 def load(path):
