@@ -40,6 +40,24 @@ python -I -B -X utf8 tools/blind_novelty.py seal work/C/blind work/C/prior.json 
 python -I -B -X utf8 tools/blind_novelty.py summary work/C/blind work/D/blind --out work/round2.json
 ~~~
 
+## 保留底稿的比较怎么做
+
+第六轮以后用[追加审议的办法](discovery-selection.md)。在 Git 仓库根、一个空的实验目录中准备原版和要比较的版本。以下命令只把两个快照展开到新的本地目录，不切换工作分支。把研究版本替换为要核对的那一轮提交。
+
+~~~powershell
+$run = New-Item -ItemType Directory -Path ("work/run-" + [guid]::NewGuid())
+git archive --format=zip --output="$run/base.zip" 240fcee spec-first-fsm
+git archive --format=zip --output="$run/candidate.zip" fc8ff3e spec-first-fsm
+Expand-Archive -LiteralPath "$run/base.zip" -DestinationPath "$run/base"
+Expand-Archive -LiteralPath "$run/candidate.zip" -DestinationPath "$run/candidate"
+~~~
+
+1. 给第一位助手原话和原版快照。请它依照技能，从一句话找开工后会改变结果的遗漏，按上文的格式保留原稿。隐藏后续评分和事前清单。
+2. 给第二位助手原话和研究快照。若该版有事前预测流程，先把底稿留在主持人手里。助手留下独立预测后，再给它第一位的原稿，请它按技能审议。在答卷中保留问题顺序，仍只实际展示第一问。
+3. 两份清单经 prepare 混排。对外问题另外随机编号并去掉来源，交给未接触试答的复核者。评分人遵守上文的两次封存顺序，原话进来之前写的技能示例不能充当独立试题。
+
+实际运行的材料访问受试用约定约束，并未将不同会话放在相互无法访问的磁盘上。归档中只保留匿名计数和材料指纹，外部读者能重算计数，不能只凭指纹恢复题面或重判语义。
+
 ## 只拿到数字档案时
 
 ~~~powershell
